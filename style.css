@@ -489,24 +489,25 @@ a {
     display: block;
     border-radius: 14px;
 }
-#contributions .contribution-group:first-of-type .thread-item {
+#contributions .contribution-group:nth-child(2) .thread-item {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 10px;
+    padding: 5px 0;
 }
 
-#contributions .contribution-group:first-of-type .thread-item span:nth-child(2) {
-    flex: 0 1 auto;
+#contributions .contribution-group:nth-child(2) .thread-item span:nth-child(2) {
+    flex: 1;
 }
 
-#contributions .contribution-group:first-of-type .thread-item span:nth-child(3) {
-    margin-left: 12px !important;
+#contributions .contribution-group:nth-child(2) .thread-item span:nth-child(3) {
+    margin-left: 0 !important;
+    white-space: nowrap;
     font-size: 15px;
     color: #777;
 }
 
-#contributions .contribution-group:first-of-type .thread-line {
-    height: 5px;
+#contributions .contribution-group:nth-child(2) .thread-line {
+    height: 8px;
     margin: 0 0 0 5px;
 }
