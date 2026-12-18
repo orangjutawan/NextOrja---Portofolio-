@@ -489,3 +489,15 @@ a {
     display: block;
     border-radius: 14px;
 }
+#contributions .contribution-group:first-of-type .thread-item {
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+}
+
+#contributions .contribution-group:first-of-type .thread-line {
+    height: 8px;
+    margin: 0 0 0 5px;
+}
