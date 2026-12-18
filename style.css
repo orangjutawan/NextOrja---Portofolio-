@@ -489,6 +489,8 @@ a {
     display: block;
     border-radius: 14px;
 }
+
+/* PROJECT CONTRIBUTIONS — SECTION 01 */
 #contributions .contribution-group:nth-child(2) .thread-item {
     display: flex;
     align-items: center;
@@ -497,7 +499,7 @@ a {
 }
 
 #contributions .contribution-group:nth-child(2) .thread-item span:nth-child(2) {
-    flex: 1;
+    flex: 0 0 auto;
 }
 
 #contributions .contribution-group:nth-child(2) .thread-item span:nth-child(3) {
