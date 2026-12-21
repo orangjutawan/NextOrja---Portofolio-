@@ -1148,3 +1148,52 @@ body.night.raining .rain-layer{display:block}
 @keyframes rainfall{to{transform:translate(-38px,108vh) rotate(9deg)}}
 .skill-card{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.pet-slime span,.save-crystal,.lantern,.firefly,.raindrop,.coin{animation:none!important}.loading-bar i{animation-duration:.01s}}
+
+/* ===== audit + weather fixes synced from preview ===== */
+.contact .section-label{display:inline-block;width:max-content;max-width:100%}
+.xp-bar{padding-top:5px;padding-bottom:5px}.xp-tag{line-height:1;padding-top:2px}
+.pet-slime{left:14px}
+.stat-item strong{display:inline-flex;align-items:baseline;gap:2px;line-height:1}
+.save-crystal{font-size:58px}.save-point{padding:18px 28px}
+.contact{padding-top:76px;padding-bottom:44px}.footer-bottom{margin-top:38px}
+.toast{bottom:auto;top:74px}.levelup-banner{inset:auto;left:50%;top:86px;transform:translateX(-50%);background:rgba(16,22,19,.88);border:3px solid #ffcf3f;padding:14px 20px}
+@keyframes levelup{0%{opacity:0;transform:translateX(-50%) scale(.7)}18%{opacity:1;transform:translateX(-50%) scale(1.06)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%)}}
+.minimap{left:auto;right:10px;bottom:auto;top:42%;background:#101613;border-color:#000;box-shadow:4px 4px 0 rgba(0,0,0,.45);padding:4px;max-height:46vh}
+.minimap-toggle{background:#101613;color:#fff;border-color:#ffcf3f;font-size:9px;padding:6px 8px;width:58px}
+@media(min-width:701px){.minimap-toggle{width:64px}}
+.minimap-dots button{background:#1d2b22;color:#eafff2;border-color:#000}
+.weather-chip{font-family:var(--px);font-size:7px;color:#ffcf3f;text-align:center;padding:5px 2px 2px;letter-spacing:.5px}
+.tap-spark{width:10px;height:10px;background:#ffcf3f;border:2px solid #101613;font-size:0;animation:sparkburst .65s ease-out forwards}
+@keyframes sparkburst{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(90deg) scale(.4);opacity:0}}
+.tap-ring{position:fixed;z-index:150;width:18px;height:18px;border:4px solid #ffcf3f;box-shadow:0 0 0 2px #101613;pointer-events:none;transform:translate(-50%,-50%);animation:ringpop .6s ease-out forwards}
+@keyframes ringpop{to{width:74px;height:74px;opacity:0}}
+body.night .guild-board,body.night .contact{background-color:#0a3d24}
+body.night .about-me,body.night .status-panel,body.night .party-roster,body.night .marquee{background-color:#10261a;color:#eafff2}
+body.night .hero-copy,body.night .section p,body.night .skill-card p,body.night .quest p{color:#dff7e7}
+.night-ambience{display:block;position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+body:not(.night) .lantern,body:not(.night) .firefly{display:none}
+.snow-layer,.summer-layer{position:absolute;inset:0;display:none}
+body.weather-snow .snow-layer{display:block}
+body.weather-summer .summer-layer{display:block;background:radial-gradient(circle at 88% 6%,rgba(255,207,63,.35),transparent 34%)}
+.snowflake{position:absolute;top:-14px;width:7px;height:7px;background:#fff;border:1px solid #bfe3ff;animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translate(-46px,108vh) rotate(180deg)}}
+.sun-mote{position:absolute;width:7px;height:7px;background:#ffcf3f;box-shadow:0 0 12px 3px rgba(255,207,63,.65);animation:fireflydrift linear infinite alternate,fireflyblink 1.9s ease-in-out infinite alternate}
+body.raining .rain-layer{display:block}
+.raindrop{width:3px;height:22px;background:rgba(170,220,255,.9)}
+.lightning-flash{position:absolute;inset:0;background:#fff;opacity:0}
+.lightning-bolt{position:absolute;top:4vh;font-size:92px;opacity:0;filter:drop-shadow(0 0 18px #ffe89a)}
+.lightning-flash.strike{animation:flashbolt .55s steps(2) forwards}
+.lightning-bolt.strike{animation:boltshow .55s steps(2) forwards}
+@keyframes flashbolt{0%,100%{opacity:0}18%{opacity:.72}38%{opacity:.12}58%{opacity:.5}}
+@keyframes boltshow{0%,100%{opacity:0}20%,60%{opacity:1}}
+.about-me p{min-height:5.2em;cursor:pointer}
+.about-me p.typing::after{content:"▋";color:var(--green);animation:cursorblink .7s steps(1) infinite}
+@keyframes cursorblink{50%{opacity:0}}
+@media(max-width:700px){
+ .hud nav{gap:3px;justify-content:center}
+ .hud nav a,.sound-toggle{font-size:16px;padding:3px 5px 1px}
+ .posts-grid{grid-template-columns:1fr!important}
+ .contact{padding:68px 20px 40px}
+ .minimap{top:42%}
+}
+@media(prefers-reduced-motion:reduce){.snowflake,.sun-mote,.lightning-flash,.lightning-bolt,.tap-spark,.tap-ring{animation:none!important}}
