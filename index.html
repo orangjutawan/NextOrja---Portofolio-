@@ -36,6 +36,9 @@ try{
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="loading-screen" id="loading-screen" aria-hidden="true"><p class="loading-title">LOADING QUEST...</p><div class="loading-bar"><i></i></div></div>
+<div class="xp-bar" aria-hidden="true"><span class="xp-tag">XP</span><div class="xp-track"><i id="xp-fill"></i><b id="xp-tip">◆</b></div></div>
+<div class="night-ambience" aria-hidden="true"><span class="lantern lantern-1">🏮</span><span class="lantern lantern-2">🏮</span><span class="lantern lantern-3">🏮</span><span class="lantern lantern-4">🏮</span><div class="fireflies" id="fireflies"></div><div class="rain-layer" id="rain-layer"></div></div>
 
 <!-- ================= INTRO / TITLE SCREEN ================= -->
 <div class="intro" id="intro" role="dialog" aria-modal="true" tabindex="-1" aria-label="NextOrja — Web3 Adventure. Press Enter to open the portfolio.">
@@ -101,6 +104,9 @@ try{
         <a href="#education">EDUCATION</a>
         <a href="#contact">CONTACT</a>
         <button type="button" class="sound-toggle" id="music-toggle" aria-pressed="true" aria-label="Music on. Turn music off">♪ MUSIC ON</button>
+        <button type="button" class="sound-toggle" id="night-toggle" aria-pressed="false">☾ NIGHT</button>
+        <button type="button" class="sound-toggle" id="lang-toggle" aria-pressed="false">EN▸ID</button>
+        <button type="button" class="sound-toggle" id="share-btn">SHARE</button>
         <button type="button" class="sound-toggle" id="sfx-toggle" aria-pressed="true" aria-label="Sound effects on. Turn sound effects off">SFX ON</button>
     </nav>
 </div>
@@ -186,7 +192,7 @@ try{
                 </div>
 
                 <div class="hero-actions">
-                    <a href="#contact" class="btn btn-gold">HIRE ME</a>
+                    <a href="#contact" class="btn btn-gold" id="hire-me">HIRE ME</a>
                     <a href="#research" class="btn btn-ghost">VIEW RESEARCH ▼</a>
                 </div>
 
@@ -200,9 +206,9 @@ try{
                         <img src="avatar.png" alt="NextOrja Avatar" class="hero-avatar">
                         <span class="avatar-lv">LV.99</span>
                     </div>
-                    <p class="status-name">NEXTORJA</p>
+                    <p class="status-name">PLAYER</p>
                     <p class="player-hp">
-                        <span>PLAYER 1</span>
+                        <span>NEXTORJA</span>
                         <span class="hp-tag">HP</span>
                         <span class="hearts" role="img" aria-label="HP 3.5 of 4 hearts"><span aria-hidden="true">♥</span><span aria-hidden="true">♥</span><span aria-hidden="true">♥</span><span class="heart-half" aria-hidden="true">♥</span></span>
                     </p>
@@ -716,12 +722,26 @@ try{
             <a href="https://discord.gg/twKM5QCW" target="_blank" rel="noopener noreferrer">Discord</a>
             <a href="mailto:isharnextorja@gmail.com">Email</a>
         </div>
+        <div class="save-point-wrap"><button type="button" class="save-point" id="save-point" aria-label="Save point: copy portfolio link"><span class="save-crystal" aria-hidden="true">◆</span><span>SAVE POINT</span><small>tap to copy link</small></button></div>
         <div class="footer-bottom">
             <span>© 2026 NextOrja — Web3 Research, Content &amp; Community</span>
-            <span aria-hidden="true">PRESS START ▶</span>
         </div>
     </div>
 </footer>
+
+<button type="button" class="press-start-btn" id="press-start-btn">PRESS START</button>
+<div class="minimap" id="minimap"><button type="button" class="minimap-toggle" id="minimap-toggle" aria-expanded="false">PETA</button><div class="minimap-dots" id="minimap-dots"></div></div>
+<div class="pet-slime" id="pet-slime" aria-hidden="true"><span></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="levelup-banner" id="levelup-banner" aria-hidden="true">LEVEL UP!<small>LV.99 → LV.100</small></div>
+<div class="coin-layer" id="coin-layer" aria-hidden="true"></div>
+<div class="dialog-backdrop" id="dialog-backdrop" hidden>
+  <div class="rpg-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <button type="button" class="dialog-close" id="dialog-close" aria-label="Close">×</button>
+    <div class="dialog-head"><img src="avatar.png" alt="" aria-hidden="true"><h3 id="dialog-title">Choose your quest:</h3></div>
+    <div class="dialog-options" id="dialog-options"></div>
+  </div>
+</div>
 
 <script>
 /* Intro / title screen: only the PRESS ENTER button (or the
@@ -732,17 +752,16 @@ try{
 (function () {
     var intro = document.getElementById('intro');
     if (!intro) return;
-    if (document.documentElement.classList.contains('intro-seen')) {
-        intro.remove();
-        return;
-    }
+    var seenBefore = document.documentElement.classList.contains('intro-seen');
+    if (seenBefore) { intro.style.display = 'none'; }
     var enterBtn = document.getElementById('intro-enter');
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var done = false;
+    var done = seenBefore;
     var pressing = false;
     /* Focus the dialog itself so Enter/Esc work right away and Tab
        reaches the buttons, without a focus ring on first paint. */
-    try { intro.focus({ preventScroll: true }); } catch (e) { intro.focus(); }
+    if (!seenBefore) { try { intro.focus({ preventScroll: true }); } catch (e) { intro.focus(); } }
+    window.__nextorjaShowIntro = function () { done = false; pressing = false; intro.classList.remove('leaving','pressed'); intro.style.display = ''; document.documentElement.classList.remove('intro-seen'); document.documentElement.classList.add('intro-lock'); window.scrollTo(0,0); try { intro.focus({ preventScroll: true }); } catch (e) { intro.focus(); } document.dispatchEvent(new CustomEvent('nextorja:intro-show')); };
     function dismiss() {
         if (done) return;
         done = true;
@@ -757,7 +776,7 @@ try{
             }
         }
         if (reduced) {
-            intro.remove();
+            intro.style.display = 'none';
             enterPortfolio();
             return;
         }
@@ -775,7 +794,7 @@ try{
         void black.offsetWidth; /* commit opacity:0 before fading */
         black.classList.add('to-black');
         window.setTimeout(function () {
-            intro.remove();
+            intro.style.display = 'none';
             enterPortfolio();
             window.setTimeout(function () {
                 black.classList.remove('to-black');
@@ -1026,7 +1045,10 @@ try{
     var MUSIC_VOL = 0.18; /* true background: press/scroll sounds sit clearly on top */
     /* one 16th note: a dotted-quarter beat at 90 BPM holds
        six of them, so a 6/8 bar is 12 steps */
-    var STEP_DUR = 60 / 90 / 6;
+    var STEP_BASE = 60 / 90 / 6;
+    var STEP_DUR = STEP_BASE;
+    window.__nextorjaSetTempo = function (f) { STEP_DUR = STEP_BASE * f; };
+    window.__nextorjaAudio = function () { return { ctx: ctx, sfxOn: sfxOn, musicOn: musicOn, ensure: ensureCtx }; };
     var LOOP_STEPS = 48;         /* 4 bars x 12 steps */
     /* per bar: [bass root (MIDI), chord tones] */
     var BARS = [
@@ -1788,5 +1810,83 @@ try{
     });
 })();
 </script>
+
+<script>
+/* Synced preview feature pack */
+(function(){
+"use strict";
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(s,r){return (r||document).querySelector(s)} function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function audio(){return window.__nextorjaAudio?window.__nextorjaAudio():null}
+var toastTimer=0;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},3400)}
+/* loading */
+window.setTimeout(function(){var l=$('#loading-screen');if(l){l.classList.add('done');setTimeout(function(){l.remove()},420)}},reduced?60:950);
+/* XP bar + slime + minimap active */
+var xpFill=$('#xp-fill'),xpTip=$('#xp-tip'),slime=$('#pet-slime'),ticking=false;
+function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;var h=document.documentElement;var max=h.scrollHeight-innerHeight;var p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;xpFill.style.width=(p*100)+'%';xpTip.style.left=(p*100)+'%';if(slime)slime.style.top=(18+p*62)+'%';})}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+/* PRESS START back to intro */
+$('#press-start-btn').addEventListener('click',function(){if(window.__nextorjaShowIntro)window.__nextorjaShowIntro()});
+/* fluctuating stat bars */
+var statState=$$('.stat[data-value]').map(function(el){return{el:el,base:+el.getAttribute('data-value'),cur:+el.getAttribute('data-value'),fill:el.querySelector('.bar i'),pct:el.querySelector('.stat-pct')}});
+if(!reduced)setInterval(function(){statState.forEach(function(s){var r=s.el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;s.cur=Math.max(s.base-5,Math.min(s.base+5,s.cur+Math.round((Math.random()*5)-2.5)));if(s.fill)s.fill.style.width=s.cur+'%';if(s.pct)s.pct.textContent=s.cur+'%'})},1700);
+/* typewriter bubbles + typing clicks */
+var bubbles=$$('.speech-bubble').map(function(el){return{el:el,lines:el.innerHTML.split(/<br\s*\/?>/i).map(function(x){var d=document.createElement('div');d.innerHTML=x;return d.textContent})}});
+var typeTimers=[];
+function typeClick(ch){var a=audio();if(!a||!a.sfxOn||!a.ctx||a.ctx.state!=='running')return;var ctx=a.ctx,t=ctx.currentTime;try{var len=ctx.sampleRate*0.03,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);var src=ctx.createBufferSource();src.buffer=buf;var f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=ch===' '?900:1900+Math.random()*700;var g=ctx.createGain();g.gain.setValueAtTime(ch===' '?0.035:0.055,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.035);src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);var o=ctx.createOscillator(),og=ctx.createGain();o.type='triangle';o.frequency.value=620+Math.random()*260;og.gain.setValueAtTime(0.02,t);og.gain.exponentialRampToValueAtTime(0.0001,t+0.03);o.connect(og);og.connect(ctx.destination);o.start(t);o.stop(t+0.04)}catch(e){}}
+function runTypewriter(){typeTimers.forEach(clearTimeout);typeTimers=[];if(reduced)return;var delay=250;bubbles.forEach(function(b){b.el.textContent='';var full=b.lines.join('\n');for(var i=0;i<full.length;i++){(function(i){typeTimers.push(setTimeout(function(){var part=full.slice(0,i+1);b.el.innerHTML=part.replace(/\n/g,'<br>');typeClick(full[i])},delay+i*42))})(i)}delay+=full.length*42+420})}
+runTypewriter();document.addEventListener('nextorja:intro-show',runTypewriter);
+/* tap sparkle */
+document.addEventListener('pointerdown',function(e){if(reduced)return;var s=document.createElement('span');s.className='tap-spark';s.textContent='✦';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(function(){s.remove()},600)},{passive:true});
+/* konami + avatar taps */
+function coinRain(){if(reduced){toast('SECRET FOUND!');return}var layer=$('#coin-layer');for(var i=0;i<42;i++){var c=document.createElement('span');c.className='coin';c.style.left=(Math.random()*98)+'vw';c.style.animationDuration=(1.5+Math.random()*1.5)+'s';c.style.animationDelay=(Math.random()*.7)+'s';layer.appendChild(c);(function(c){setTimeout(function(){c.remove()},3800)})(c)}toast('SECRET FOUND!');$$('.hero-avatar,.intro-avatar').forEach(function(a){a.classList.remove('avatar-dance');void a.offsetWidth;a.classList.add('avatar-dance')})}
+var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'],kpos=0;
+document.addEventListener('keydown',function(e){var k=e.key.length===1?e.key.toLowerCase():e.key;kpos=(k===konami[kpos])?kpos+1:(k===konami[0]?1:0);if(kpos===konami.length){kpos=0;coinRain()}});
+var taps=0,tapTimer=0;
+$$('.hero-avatar,.intro-portrait').forEach(function(el){el.addEventListener('pointerdown',function(){taps++;clearTimeout(tapTimer);tapTimer=setTimeout(function(){taps=0},1600);if(taps>=5){taps=0;coinRain()}})});
+/* dialogs */
+var backdrop=$('#dialog-backdrop'),dTitle=$('#dialog-title'),dOpts=$('#dialog-options');
+function openDialog(title,options,body){dTitle.textContent=title;dOpts.innerHTML='';if(body){var p=document.createElement('p');p.textContent=body;dOpts.appendChild(p)}(options||[]).forEach(function(o){var el=document.createElement(o.href?'a':'button');el.textContent=o.label;if(o.href){el.href=o.href;if(o.href.indexOf('http')===0){el.target='_blank';el.rel='noopener noreferrer'}}else el.type='button';if(o.onClick)el.addEventListener('click',o.onClick);dOpts.appendChild(el)});backdrop.hidden=false;$('#dialog-close').focus()}
+function closeDialog(){backdrop.hidden=true}
+$('#dialog-close').addEventListener('click',closeDialog);
+backdrop.addEventListener('pointerdown',function(e){if(e.target===backdrop)closeDialog()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!backdrop.hidden)closeDialog()});
+var hire=$('#hire-me');if(hire)hire.addEventListener('click',function(e){e.preventDefault();openDialog('Choose your quest:',[{label:'▶ X / Twitter',href:'https://x.com/NextOrja'},{label:'▶ Telegram',href:'https://t.me/NextOrja'},{label:'▶ Discord',href:'https://discord.gg/twKM5QCW'},{label:'▶ Email',href:'mailto:isharnextorja@gmail.com'}])});
+function copyLink(){var url=location.href;function done(){toast('LINK COPIED!')}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){fallback()})}else fallback();function fallback(){var ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}}
+$('#share-btn').addEventListener('click',function(){var url=encodeURIComponent(location.href),txt=encodeURIComponent('NextOrja — Web3 Creator');openDialog('Share this quest:',[{label:'▶ Copy link',onClick:function(){copyLink();closeDialog()}},{label:'▶ Share to X',href:'https://twitter.com/intent/tweet?text='+txt+'&url='+url},{label:'▶ Share to Telegram',href:'https://t.me/share/url?url='+url+'&text='+txt}])});
+$('#save-point').addEventListener('click',copyLink);
+/* inventory */
+var skillInfo={'Web3 Project Research':'Deep dives into Web3 projects: fundamentals, ecosystem, roadmap and positioning.','On-chain Research':'Reading on-chain data, TVL, wallets and activity to find real signals.','Tokenomics Analysis':'Supply, emissions, incentives and value flow — who earns, who pays.','Educational Content':'Crypto 101 series turning complex topics into simple lessons.','Visual Content':'Threads and visuals that make research easy to scan and share.','Community Engagement':'Head Officer and admin roles keeping communities active and safe.'};
+$$('.skill-card').forEach(function(card){card.setAttribute('tabindex','0');card.setAttribute('role','button');function open(){var name=card.querySelector('h3').textContent.trim();openDialog('INVENTORY — '+name,[],skillInfo[name]||'Skill unlocked.')}card.addEventListener('click',open);card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
+/* minimap */
+var sections=[['#skills','SKILLS'],['#experience','QUESTS'],['#research','RESEARCH'],['#education','EDUCATION'],['#contact','CONTACT']];
+var dots=$('#minimap-dots');
+sections.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent='◆ '+s[1];b.addEventListener('click',function(){var t=$(s[0]);if(t)t.scrollIntoView({behavior:reduced?'auto':'smooth'})});dots.appendChild(b)});
+$('#minimap-toggle').addEventListener('click',function(){var m=$('#minimap');m.classList.toggle('open');this.setAttribute('aria-expanded',String(m.classList.contains('open')))});
+/* night + weather + rain sound */
+var fireflies=$('#fireflies');for(var i=0;i<22;i++){var f=document.createElement('span');f.className='firefly';f.style.left=(Math.random()*96)+'vw';f.style.top=(Math.random()*92)+'vh';f.style.animationDuration=(3+Math.random()*4)+'s,1.7s';fireflies.appendChild(f)}
+var rainLayer=$('#rain-layer');for(var j=0;j<55;j++){var r=document.createElement('span');r.className='raindrop';r.style.left=(Math.random()*100)+'vw';r.style.animationDuration=(.55+Math.random()*.5)+'s';r.style.animationDelay=(-Math.random())+'s';rainLayer.appendChild(r)}
+var rainNodes=null;
+function rainSound(on){var a=audio();if(on&&a&&a.sfxOn&&a.ctx&&a.ctx.state==='running'&&!rainNodes){try{var ctx=a.ctx,len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0),last=0;for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3}var src=ctx.createBufferSource();src.buffer=buf;src.loop=true;var flt=ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=900;var g=ctx.createGain();g.gain.value=0.018;src.connect(flt);flt.connect(g);g.connect(ctx.destination);src.start();rainNodes={src:src,g:g}}catch(e){}}else if(!on&&rainNodes){try{rainNodes.src.stop()}catch(e){}rainNodes=null}}
+function setNight(on){document.body.classList.toggle('night',on);var b=$('#night-toggle');b.setAttribute('aria-pressed',String(on));b.textContent=on?'☀ DAY':'☾ NIGHT';try{sessionStorage.setItem('nextorja-night',on?'1':'0')}catch(e){}if(!on){document.body.classList.remove('raining');rainSound(false)}}
+$('#night-toggle').addEventListener('click',function(){setNight(!document.body.classList.contains('night'))});
+try{if(sessionStorage.getItem('nextorja-night')==='1')setNight(true)}catch(e){}
+setInterval(function(){if(!document.body.classList.contains('night'))return;var rain=Math.random()<0.45;document.body.classList.toggle('raining',rain);rainSound(rain)},14000);
+/* achievement + level up */
+var achieved=false;try{achieved=sessionStorage.getItem('nextorja-achieved')==='1'}catch(e){}
+if(achieved){var lv=$('.avatar-lv');if(lv)lv.textContent='LV.100'}
+var footer=$('#contact');
+if(footer&&'IntersectionObserver' in window){var fo=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&!achieved){achieved=true;try{sessionStorage.setItem('nextorja-achieved','1')}catch(e){}toast('QUEST COMPLETE: Portfolio Explored');var b=$('#levelup-banner');b.classList.add('show');var lv2=$('.avatar-lv');if(lv2)lv2.textContent='LV.100';setTimeout(function(){b.classList.remove('show')},2700);fo.disconnect()}})},{threshold:.35});fo.observe(footer)}
+/* BGM variation per section */
+if('IntersectionObserver' in window&&window.__nextorjaSetTempo){var tempos={'skills':1,'experience':.94,'research':1.05,'education':.9,'contact':.96};var so=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&tempos[en.target.id])window.__nextorjaSetTempo(tempos[en.target.id])})},{threshold:.25});Object.keys(tempos).forEach(function(id){var el=document.getElementById(id);if(el)so.observe(el)})}
+/* language EN/ID */
+var dict={'SKILLS':'KEAHLIAN','QUESTS':'MISI','EDUCATION':'EDUKASI','CONTACT':'KONTAK','HIRE ME':'REKRUT SAYA','VIEW RESEARCH ▼':'LIHAT RISET ▼','WHAT I CAN DO':'YANG BISA SAYA LAKUKAN','WEB3 EXPERIENCE':'PENGALAMAN WEB3','RESEARCH':'RISET','PROJECT CONTRIBUTIONS':'KONTRIBUSI PROYEK','OTHER POSTS':'POSTINGAN LAIN','ABOUT ME':'TENTANG SAYA','OPEN TO QUESTS':'TERBUKA UNTUK MISI','Research Posts':'Postingan Riset','Project Roles':'Peran Proyek','Communities':'Komunitas','PRESS START':'TEKAN START','SHARE':'BAGIKAN','Choose your quest:':'Pilih misimu:','tap PRESS ENTER to start':'ketuk PRESS ENTER untuk mulai','Areas where I can contribute across Web3 research,':'Area kontribusi saya di riset Web3,','Open to Web3 opportunities & collaborations.':'Terbuka untuk peluang & kolaborasi Web3.','Research, content, community, and ecosystem contribution.':'Riset, konten, komunitas, dan kontribusi ekosistem.'};
+var originals=new Map(),lang='en';
+function applyLang(){var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(function(n){if(!originals.has(n))originals.set(n,n.nodeValue);var orig=originals.get(n),key=orig.trim();if(lang==='id'&&dict[key])n.nodeValue=orig.replace(key,dict[key]);else n.nodeValue=orig});document.documentElement.lang=lang==='id'?'id':'en';var b=$('#lang-toggle');b.textContent=lang==='id'?'ID▸EN':'EN▸ID';b.setAttribute('aria-pressed',String(lang==='id'))}
+$('#lang-toggle').addEventListener('click',function(){lang=lang==='en'?'id':'en';applyLang();toast(lang==='id'?'BAHASA: INDONESIA':'LANGUAGE: ENGLISH')});
+})();
+</script>
+
 </body>
 </html>
