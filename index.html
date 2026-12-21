@@ -1,736 +1,1650 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NextOrja — Web3 Creator</title>
-
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<script>
+/* Title screen shows once per session: decide before first paint
+   so a refresh in the same session never flashes the intro. */
+try{
+    if(window.sessionStorage.getItem('nextorja-intro-seen')==='1'){
+        document.documentElement.classList.add('intro-seen');
+    }else{
+        document.documentElement.classList.add('intro-lock');
+    }
+}catch(e){
+    document.documentElement.classList.add('intro-lock');
+}
+</script>
+<noscript><style>.intro{display:none!important}</style></noscript>
+<link rel="icon" type="image/png" href="avatar.png">
+<title>NextOrja — Web3 Creator</title>
+<meta name="description" content="NextOrja is a Web3 & crypto content creator and researcher: project research, on-chain research, tokenomics analysis, educational content, and community engagement.">
+<meta name="theme-color" content="#16834a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NextOrja — Web3 Creator">
+<meta property="og:description" content="Web3 & crypto content creator and researcher: project research, on-chain research, tokenomics analysis, educational content, and community engagement.">
+<meta property="og:image" content="avatar.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NextOrja — Web3 Creator">
+<meta name="twitter:description" content="Web3 & crypto content creator and researcher: project research, on-chain research, tokenomics analysis, educational content, and community engagement.">
+<meta name="twitter:image" content="avatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <!-- =========================
-         HERO
-    ========================== -->
-    <header class="hero">
+<!-- ================= INTRO / TITLE SCREEN ================= -->
+<div class="intro" id="intro" role="dialog" aria-modal="true" tabindex="-1" aria-label="NextOrja — Web3 Adventure. Press Enter to open the portfolio.">
+    <svg class="intro-spark intro-spark-tl" viewBox="0 0 64 64" fill="#ffffff" aria-hidden="true">
+        <path d="M14 2h4v8h8v4h-8v8h-4v-8H6v-4h8z" fill="#ffcf3f"/>
+        <path d="M42 24h3v6h6v3h-6v6h-3v-6h-6v-3h6z" opacity=".9"/>
+        <rect x="8" y="38" width="4" height="4" fill="#ffcf3f" opacity=".8"/><rect x="16" y="46" width="4" height="4" opacity=".6"/>
+        <rect x="48" y="8" width="4" height="4" opacity=".8"/>
+    </svg>
+    <svg class="intro-spark intro-spark-tr" viewBox="0 0 64 64" fill="#ffffff" aria-hidden="true">
+        <path d="M44 2h4v8h8v4h-8v8h-4v-8h-8v-4h8z" opacity=".9"/>
+        <path d="M16 24h3v6h6v3h-6v6h-3v-6H7v-3h6z" fill="#ffcf3f"/>
+        <rect x="50" y="38" width="4" height="4" fill="#ffcf3f" opacity=".8"/><rect x="42" y="46" width="4" height="4" opacity=".6"/>
+        <rect x="10" y="8" width="4" height="4" opacity=".8"/>
+    </svg>
+    <svg class="intro-spark intro-spark-bl" viewBox="0 0 64 64" fill="#ffffff" aria-hidden="true">
+        <path d="M14 30h4v8h8v4h-8v8h-4v-8H6v-4h8z" fill="#ffcf3f" opacity=".9"/>
+        <rect x="40" y="14" width="4" height="4" opacity=".7"/><rect x="48" y="24" width="4" height="4" fill="#ffcf3f" opacity=".7"/>
+        <rect x="8" y="8" width="4" height="4" opacity=".6"/>
+    </svg>
+    <svg class="intro-spark intro-spark-br" viewBox="0 0 64 64" fill="#ffffff" aria-hidden="true">
+        <path d="M44 30h4v8h8v4h-8v8h-4v-8h-8v-4h8z" fill="#ffcf3f" opacity=".9"/>
+        <rect x="16" y="14" width="4" height="4" opacity=".7"/><rect x="8" y="24" width="4" height="4" fill="#ffcf3f" opacity=".7"/>
+        <rect x="50" y="8" width="4" height="4" opacity=".6"/>
+    </svg>
+    <div class="intro-inner">
+        <img src="avatar.png" alt="" aria-hidden="true" class="intro-avatar">
+        <span class="intro-shadow" aria-hidden="true"></span>
+        <p class="intro-badge">◆ WEB3 ADVENTURE ★</p>
+        <p class="intro-title">NEXTORJA</p>
+        <p class="intro-subtitle">Web3 &amp; Crypto Content Creator</p>
+        <button type="button" class="intro-enter" id="intro-enter">▶ PRESS ENTER</button>
+        <p class="intro-tap">or tap anywhere</p>
+    </div>
+    <button type="button" class="intro-skip" id="intro-skip">SKIP »</button>
+</div>
 
-        <div class="hero-content">
-            <img src="avatar.png" alt="NextOrja Avatar" class="hero-avatar">
+<!-- ================= HUD ================= -->
+<div class="hud">
+    <nav aria-label="Menu">
+        <a href="#skills">SKILLS</a>
+        <a href="#experience">QUESTS</a>
+        <a href="#research">RESEARCH</a>
+        <a href="#contact">CONTACT</a>
+        <button type="button" class="sound-toggle" id="music-toggle" aria-pressed="true" aria-label="Music on. Turn music off">♪ MUSIC ON</button>
+        <button type="button" class="sound-toggle" id="sfx-toggle" aria-pressed="true" aria-label="Sound effects on. Turn sound effects off">SFX ON</button>
+    </nav>
+</div>
 
-            <p class="eyebrow">INDEPENDENT WEB3 CREATOR</p>
-
-            <h1>NEXTORJA</h1>
-
-            <h2>Web3 &amp; Crypto Content Creator</h2>
-
-            <div class="about-me">
-                <h3>ABOUT ME</h3>
-
-                <p>
-                    I’m a Web3 content creator and researcher focused on
-                    exploring crypto projects, on-chain data, and emerging
-                    ecosystems. I turn complex Web3 topics into clear
-                    research, educational content, and visual stories.
-                </p>
+<!-- ================= HERO / GUILD LEADERBOARD ================= -->
+<header class="hero">
+    <div class="guild-board">
+        <div class="hero-decor" aria-hidden="true">
+            <!-- sparkles, top corners -->
+            <svg class="decor-spark-tl" viewBox="0 0 64 64" fill="#ffffff">
+                <path d="M14 2h4v8h8v4h-8v8h-4v-8H6v-4h8z" opacity=".9"/>
+                <path d="M42 24h3v6h6v3h-6v6h-3v-6h-6v-3h6z" fill="#ffcf3f"/>
+                <rect x="8" y="38" width="4" height="4" opacity=".7"/><rect x="16" y="46" width="4" height="4" opacity=".5"/>
+                <rect x="48" y="8" width="4" height="4" fill="#ffcf3f" opacity=".8"/>
+            </svg>
+            <svg class="decor-spark-tr" viewBox="0 0 64 64" fill="#ffffff">
+                <path d="M44 2h4v8h8v4h-8v8h-4v-8h-8v-4h8z" opacity=".9"/>
+                <path d="M16 24h3v6h6v3h-6v6h-3v-6H7v-3h6z" fill="#ffcf3f"/>
+                <rect x="50" y="38" width="4" height="4" opacity=".7"/><rect x="42" y="46" width="4" height="4" opacity=".5"/>
+                <rect x="10" y="8" width="4" height="4" fill="#ffcf3f" opacity=".8"/>
+            </svg>
+            <!-- blockchain cubes + network nodes, bottom-left -->
+            <svg class="decor-cubes" viewBox="0 0 270 190" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5">
+                <g fill="rgba(255,255,255,.07)">
+                    <path d="M18 96l34-18 34 18v38l-34 18-34-18z"/>
+                    <path d="M86 132l28-15 28 15v32l-28 15-28-15z"/>
+                    <path d="M52 34l24-13 24 13v27l-24 13-24-13z"/>
+                </g>
+                <path d="M18 96l34 18 34-18M52 114v38M86 132l28 15 28-15M114 147v32M52 34l24 13 24-13M76 47v27"/>
+                <path d="M86 96l44-26 40 14 34-30" stroke-dasharray="5 6" stroke="rgba(255,207,63,.65)"/>
+                <path d="M142 164l52-34 40 10" stroke-dasharray="5 6" stroke="rgba(255,255,255,.45)"/>
+                <g fill="#ffcf3f" stroke="none">
+                    <rect x="126" y="66" width="8" height="8"/><rect x="166" y="80" width="8" height="8"/>
+                    <rect x="200" y="50" width="8" height="8"/><rect x="190" y="126" width="7" height="7"/>
+                    <rect x="230" y="136" width="7" height="7"/>
+                </g>
+                <g fill="#ffffff" stroke="none" opacity=".8">
+                    <rect x="150" y="118" width="5" height="5"/><rect x="36" y="164" width="5" height="5"/>
+                </g>
+            </svg>
+            <!-- candlestick silhouette, bottom-right -->
+            <svg class="decor-candles" viewBox="0 0 190 170">
+                <g stroke="rgba(255,255,255,.6)" stroke-width="2.5">
+                    <path d="M22 118V62M52 104V44M82 92V34M112 78V26M142 64V16M170 52V8"/>
+                </g>
+                <g fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="2.5">
+                    <rect x="13" y="84" width="18" height="26"/>
+                    <rect x="73" y="52" width="18" height="30"/>
+                    <rect x="133" y="30" width="18" height="26"/>
+                </g>
+                <g fill="rgba(255,207,63,.28)" stroke="rgba(255,207,63,.6)" stroke-width="2.5">
+                    <rect x="43" y="62" width="18" height="30"/>
+                    <rect x="103" y="42" width="18" height="28"/>
+                    <rect x="161" y="20" width="18" height="24"/>
+                </g>
+                <path d="M6 146l44-16 42-14 44-18 48-20" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.5" stroke-dasharray="5 6"/>
+            </svg>
+        </div>
+        <div class="board-top">
+            <span class="guild-crest" aria-hidden="true"><svg viewBox="0 0 16 14" aria-hidden="true" focusable="false"><rect x="1" y="3" width="3" height="7" fill="#101613"/><rect x="6" y="1" width="4" height="9" fill="#101613"/><rect x="12" y="3" width="3" height="7" fill="#101613"/><rect x="1" y="9" width="14" height="3" fill="#101613"/><rect x="3" y="10" width="2" height="1" fill="#ffcf3f"/><rect x="7" y="10" width="2" height="1" fill="#ffcf3f"/><rect x="11" y="10" width="2" height="1" fill="#ffcf3f"/></svg></span>
+            <div>
+                <p class="board-kicker">WEB3 ADVENTURE</p>
+                <p class="board-title">GUILD LEADERBOARD</p>
             </div>
-
+            <span class="board-season">★ WEB3 SEASON</span>
         </div>
 
-        <a href="#contact" class="hire-button">HIRE ME</a>
+        <div class="board-body">
+            <div class="hero-copy">
+                <p class="eyebrow">★ INDEPENDENT WEB3 CREATOR</p>
+                <h1 tabindex="-1">NEXTORJA</h1>
+                <h2 class="class-plate"><b>Web3 &amp; Crypto</b> Content Creator</h2>
 
-    </header>
+                <div class="about-me">
+                    <h3>ABOUT ME</h3>
+                    <p>
+                        I’m a Web3 content creator and researcher focused on
+                        exploring crypto projects, on-chain data, and emerging
+                        ecosystems. I turn complex Web3 topics into clear
+                        research, educational content, and visual stories.
+                    </p>
+                    <span class="cursor" aria-hidden="true">▼</span>
+                </div>
 
+                <div class="hero-actions">
+                    <a href="#contact" class="btn btn-gold">HIRE ME</a>
+                    <a href="#research" class="btn btn-ghost">VIEW RESEARCH ▼</a>
+                </div>
 
-    <main>
+            </div>
 
-        <!-- =========================
-              WHAT I CAN DO
-        ========================== -->
-    <section class="section what-i-can-do">
+            <aside class="status-panel" aria-label="Character status">
+                <div class="status-head"><span><span class="rank-no">★ RANK #1</span> · CHARACTER STATUS</span><span class="p1">P1</span></div>
+                <div class="status-body">
+                    <div class="avatar-frame">
+                        <span class="avatar-rank">♛ #1</span>
+                        <img src="avatar.png" alt="NextOrja Avatar" class="hero-avatar">
+                        <span class="avatar-lv">LV.99</span>
+                    </div>
+                    <p class="status-name">NEXTORJA</p>
+                    <p class="player-hp">
+                        <span>PLAYER 1</span>
+                        <span class="hp-tag">HP</span>
+                        <span class="hearts" role="img" aria-label="HP 3.5 of 4 hearts"><span aria-hidden="true">♥</span><span aria-hidden="true">♥</span><span aria-hidden="true">♥</span><span class="heart-half" aria-hidden="true">♥</span></span>
+                    </p>
+                    <div class="status-bars">
+                        <div class="stat" data-value="89">
+                            <div class="stat-row"><label>RESEARCH</label><span class="stat-pct pct-green">89%</span></div>
+                            <div class="bar"><i class="fill-green" style="--w:89%"></i></div>
+                        </div>
+                        <div class="stat" data-value="92">
+                            <div class="stat-row"><label>CONTENT</label><span class="stat-pct pct-gold">92%</span></div>
+                            <div class="bar"><i class="fill-gold" style="--w:92%"></i></div>
+                        </div>
+                        <div class="stat" data-value="80">
+                            <div class="stat-row"><label>COMMUNITY</label><span class="stat-pct pct-blue">80%</span></div>
+                            <div class="bar"><i class="fill-blue" style="--w:80%"></i></div>
+                        </div>
+                    </div>
+                    <div class="status-badges">
+                        <span class="status-badge badge-open"><i>●</i> OPEN TO QUESTS</span>
+                        <span class="status-badge badge-guild">★ WEB3 GUILD</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+    </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+        <span>RESEARCH ★ CONTENT ★ COMMUNITY ★ TOKENOMICS ★ ON-CHAIN ★ EDUCATION ★ VISUAL STORIES ★&nbsp;</span>
+        <span>RESEARCH ★ CONTENT ★ COMMUNITY ★ TOKENOMICS ★ ON-CHAIN ★ EDUCATION ★ VISUAL STORIES ★&nbsp;</span>
+    </div>
+</div>
+
+<main>
+
+<!-- ================= SKILL TREE ================= -->
+<section id="skills" class="section what-i-can-do">
     <div class="section-heading">
-        
+        <span class="chapter-tag">CH.01 — SKILL TREE</span>
         <h2>WHAT I CAN DO</h2>
-
         <p>
             Areas where I can contribute across Web3 research,
             content, community, and project communication.
         </p>
     </div>
-
-    <div class="thread-list">
-
-        <div class="thread-item">
-            <span class="dot">●</span>
-            <span>Web3 Project Research</span>
-        </div>
-
-        <div class="thread-line"></div>
-
-        <div class="thread-item">
-            <span class="dot">●</span>
-            <span>On-chain Research</span>
-        </div>
-
-        <div class="thread-line"></div>
-
-        <div class="thread-item">
-            <span class="dot">●</span>
-            <span>Tokenomics Analysis</span>
-        </div>
-
-        <div class="thread-line"></div>
-
-        <div class="thread-item">
-            <span class="dot">●</span>
-            <span>Educational Content</span>
-        </div>
-
-        <div class="thread-line"></div>
-
-        <div class="thread-item">
-            <span class="dot">●</span>
-            <span>Visual Content</span>
-        </div>
-
-        <div class="thread-line"></div>
-
-        <div class="thread-item">
-            <span class="dot">●</span>
-            <span>Community Engagement</span>
-        </div>
-
+    <div class="skill-grid">
+        <article class="skill-card">
+            <div class="skill-icon ic-green" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="7" height="2"/><rect x="2" y="4" width="2" height="6"/><rect x="9" y="4" width="2" height="6"/><rect x="3" y="10" width="7" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="13" y="13" width="2" height="2"/></svg></div>
+            <div><h3>Web3 Project Research</h3><p class="unlocked">SKILL UNLOCKED</p></div>
+        </article>
+        <article class="skill-card">
+            <div class="skill-icon ic-blue" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="4" height="4"/><rect x="10" y="2" width="4" height="4"/><rect x="6" y="10" width="4" height="4"/><rect x="6" y="3" width="4" height="2"/><rect x="7" y="6" width="2" height="4"/></svg></div>
+            <div><h3>On-chain Research</h3><p class="unlocked">SKILL UNLOCKED</p></div>
+        </article>
+        <article class="skill-card">
+            <div class="skill-icon ic-gold" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="9" width="3" height="5"/><rect x="6" y="6" width="3" height="8"/><rect x="10" y="3" width="3" height="11"/><rect x="1" y="14" width="14" height="2"/></svg></div>
+            <div><h3>Tokenomics Analysis</h3><p class="unlocked">SKILL UNLOCKED</p></div>
+        </article>
+        <article class="skill-card">
+            <div class="skill-icon ic-purple" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="2"/><rect x="3" y="12" width="10" height="2"/><rect x="3" y="2" width="2" height="12"/><rect x="11" y="2" width="2" height="12"/><rect x="7" y="4" width="2" height="8"/></svg></div>
+            <div><h3>Educational Content</h3><p class="unlocked">SKILL UNLOCKED</p></div>
+        </article>
+        <article class="skill-card">
+            <div class="skill-icon ic-red" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="2"/><rect x="2" y="12" width="12" height="2"/><rect x="2" y="2" width="2" height="12"/><rect x="12" y="2" width="2" height="12"/><rect x="10" y="4" width="2" height="2"/><path d="M4 12V10h2V8h2V6h2v4h2v2z"/></svg></div>
+            <div><h3>Visual Content</h3><p class="unlocked">SKILL UNLOCKED</p></div>
+        </article>
+        <article class="skill-card">
+            <div class="skill-icon ic-teal" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="10" width="12" height="2"/><rect x="2" y="3" width="2" height="9"/><rect x="12" y="3" width="2" height="9"/><rect x="4" y="12" width="2" height="3"/><rect x="5" y="7" width="2" height="2"/><rect x="9" y="7" width="2" height="2"/></svg></div>
+            <div><h3>Community Engagement</h3><p class="unlocked">SKILL UNLOCKED</p></div>
+        </article>
     </div>
+</section>
 
-        </section>
-
-        <!-- =========================
-             WEB3 EXPERIENCE
-        ========================== -->
-        <section id="experience" class="section web3-experience">
-
+<!-- ================= QUEST LOG ================= -->
+<section id="experience" class="section web3-experience">
     <div class="section-heading">
-        
+        <span class="chapter-tag">CH.02 — QUEST LOG</span>
         <h2>WEB3 EXPERIENCE</h2>
-
         <p>
             Experience contributing to Web3 communities through
             research, content creation, communication, and
             community activities.
         </p>
     </div>
-
-    <div class="thread-list">
-
-        <div class="thread-item">
-    <span class="dot">●</span>
-    <div>
-        <strong>Web3 Project Ambassador</strong>
-        <p>
-            X Content Creation · Community Engagement ·
-            Ecosystem Participation
-        </p>
-    </div>
-</div>
-
-<div class="thread-line"></div>
-
-        <div class="thread-item">
-            <span class="dot">●</span>
+    <div class="quest-list">
+        <div class="quest">
+            <span class="quest-marker" aria-hidden="true">▶</span>
+            <div>
+                <strong>Web3 Project Ambassador</strong>
+                <p>X Content Creation · Community Engagement · Ecosystem Participation</p>
+            </div>
+            <span class="quest-no">QUEST 01</span>
+        </div>
+        <div class="quest">
+            <span class="quest-marker" aria-hidden="true">▶</span>
             <div>
                 <strong>Plume Network</strong>
-                <p>
-                    Goofnluencer Program · Community participation ·
-                    Content creation · Ecosystem activities
-                </p>
+                <p>Goonfluencer Program · Community participation · Content creation · Ecosystem activities</p>
             </div>
+            <span class="quest-no">QUEST 02</span>
         </div>
-
-        <div class="thread-line"></div>
-
-        <div class="thread-item">
-            <span class="dot">●</span>
+        <div class="quest">
+            <span class="quest-marker" aria-hidden="true">▶</span>
             <div>
                 <strong>Seputar Investasi</strong>
-                <p>
-                    Telegram Community — Head Officer ·
-                    Community management · Member engagement
-                </p>
+                <p>Telegram Community — Head Officer · Community management · Member engagement</p>
             </div>
+            <span class="quest-no">QUEST 03</span>
         </div>
-
-        <div class="thread-line"></div>
-
-        <div class="thread-item">
-            <span class="dot">●</span>
+        <div class="quest">
+            <span class="quest-marker" aria-hidden="true">▶</span>
             <div>
                 <strong>Seputar R'Drop</strong>
-                <p>
-                    Telegram Community — Admin ·
-                    Community management · Member engagement
-                </p>
+                <p>Telegram Community — Admin · Community management · Member engagement</p>
             </div>
+            <span class="quest-no">QUEST 04</span>
         </div>
-
-    </div>
-
-        </section>
-
-        <!-- =========================
-             RESEARCH
-        ========================== -->
-        <section id="research" class="section research">
-
-            <div class="section-heading">
-                
-                <h2>RESEARCH</h2>
-
-                <p>
-                    Research focused on understanding Web3 projects,
-                    their ecosystems, token economics, and on-chain activity.
-                </p>
+        <div class="quest quest-locked">
+            <span class="quest-marker" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg></span>
+            <div>
+                <strong>Moderator</strong>
+                <p>Community Moderation — Coming Soon</p>
             </div>
-
-<div class="research-featured">
-    <h3>Featured Case Study: Pharos Network</h3>
-
-    <p>
-        An ongoing research case study exploring Pharos Network's
-        ecosystem, project fundamentals, market dynamics,
-        token economics, and on-chain activity.
-    </p>
-</div>
-            
-
-            <!-- Research Category 01 -->
-            <div class="research-category">
-
-                <h3>01 — Web3 Project Research</h3>
-
-                <div class="research-grid">
-
-                    
-<article class="research-card">
-    <h4>Project Overview</h4>
-
-    <a href="https://x.com/NextOrja/status/2079134117946593506"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="pharos-overview.jpg"
-             alt="Pharos Explore — What is Pharos?"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>Pharos · Project Research</span>
-        <a href="https://x.com/NextOrja/status/2079134117946593506"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
+            <span class="quest-no">QUEST 05 · LOCKED</span>
+        </div>
     </div>
-</article>
+</section>
 
-
-
-                    
-<article class="research-card">
-    <h4>Ecosystem Research</h4>
-
-    <a href="https://x.com/NextOrja/status/2082081642789965940"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="pharos-realfi.jpg"
-             alt="Pharos Explore — Why is Pharos Building RealFi?"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>Pharos · Ecosystem Research</span>
-        <a href="https://x.com/NextOrja/status/2082081642789965940"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-</article>
-
-
-
-                    
-<article class="research-card">
-    <h4>Project Fundamentals</h4>
-
-    <a href="https://x.com/NextOrja/status/2093635897749356545"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="pharos-fundamentals.jpg"
-             alt="Pharos — More Than Just Another L1"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>Pharos · Project Fundamentals</span>
-        <a href="https://x.com/NextOrja/status/2093635897749356545"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-</article>
-
-                </div>
-
-            </div>
-
-
-            <!-- Research Category 02 -->
-            <div class="research-category">
-
-                <h3>02 — On-chain &amp; Data Research</h3>
-
-                <div class="research-grid">
-
-                    
-<article class="research-card">
-    <h4>Pharos TVL Growth Analysis</h4>
-
-    <a href="https://x.com/NextOrja/status/2092808910822580399"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="pharos-tvl-analysis.jpg"
-             alt="Pharos TVL Growth Analysis"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>Pharos · On-chain Research</span>
-        <a href="https://x.com/NextOrja/status/2092808910822580399"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-</article>
-
-
-
-                    <article class="research-card">
-    <h4>Market Research</h4>
-
-    <a href="https://x.com/NextOrja/status/2096890752630759704"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="pharos-market-analysis.jpg"
-             alt="Pharos PROS Market Analysis"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>Pharos · Market Research</span>
-        <a href="https://x.com/NextOrja/status/2096890752630759704"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                    </article>
-
-
-                    <article class="research-card">
-    <h4>Tokenomics Analysis</h4>
-
-    <a href="https://x.com/NextOrja/status/2133728708137824598"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="pharos-tokenomics-analysis.jpg"
-             alt="Pharos Tokenomics Analysis"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>Pharos · Tokenomics Research</span>
-        <a href="https://x.com/NextOrja/status/2133728708137824598"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                    </article>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- =========================
-             EDUCATION
-        ========================== -->
-        <section id="education" class="section education">
-
-            <div class="section-heading">
-                
-                <h2>EDUCATION</h2>
-
-                <p>
-                    Breaking down Web3 and crypto concepts into simple,
-                    accessible educational content.
-                </p>
-            </div>
-
-            <div class="education-grid">
-
-            <article class="education-card">
-    <h3>Crypto 101 — Episode 10</h3>
-    <a href="https://x.com/NextOrja/status/2096914283519205597"
-       target="_blank"
-       rel="noopener noreferrer">
-
-         <img src="crypto-101-staking.jpg"
-             alt="Crypto 101 Episode 10"
-             class="education-image">
-    </a>
-
-    <div class="card-link">
-        <span>Crypto 101 — Apa Itu Staking?</span>
-        <a href="https://x.com/NextOrja/status/2096914283519205597"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                </article>
-            
-
-
-                <article class="education-card">
-    <h3>Crypto 101 — Episode 12</h3>
-
-    <a href="https://x.com/NextOrja/status/2112139702270857248"
-       target="_blank"
-       rel="noopener noreferrer">
-
-        <img src="crypto-101-restaking.jpg"
-             alt="Crypto 101 Episode 12 — Apa Itu Restaking?"
-             class="education-image">
-    </a>
-
-    <div class="card-link">
-        <span>Crypto 101 — Apa Itu Restaking?</span>
-        <a href="https://x.com/NextOrja/status/2112139702270857248"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                </article>
-
-
-                <article class="education-card">
-    <h3>Crypto 101 — Episode 8</h3>
-
-    <a href="https://x.com/NextOrja/status/2091867495183667440"
-       target="_blank"
-       rel="noopener noreferrer">
-
-        <img src="crypto-101-gas-fee.jpg"
-             alt="Crypto 101 Episode 8 — Apa Itu Gas Fee?"
-             class="education-image">
-    </a>
-
-    <div class="card-link">
-        <span>Crypto 101 — Apa Itu Gas Fee?</span>
-        <a href="https://x.com/NextOrja/status/2091867495183667440"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                </article>
-
-
-                 <article class="education-card">
-    <h3>Crypto 101 — Episode 7</h3>
-
-    <a href="https://x.com/NextOrja/status/2089307300909769163"
-       target="_blank"
-       rel="noopener noreferrer">
-
-        <img src="crypto-101-cryptocurrency.jpg"
-             alt="Crypto 101 Episode 7 — Apa Itu Cryptocurrency?"
-             class="education-image">
-    </a>
-
-    <div class="card-link">
-        <span>Crypto 101 — Apa Itu Cryptocurrency?</span>
-        <a href="https://x.com/NextOrja/status/2089307300909769163"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                </article>
-
-            </div>
-
-        </section>
-
-
-        <!-- =========================
-             PROJECT CONTRIBUTIONS
-        ========================== -->
-        
-<section id="contributions" class="section project-contributions">
-
+<!-- ================= RESEARCH ================= -->
+<section id="research" class="section research">
     <div class="section-heading">
-        
-        <h2>PROJECT CONTRIBUTIONS</h2>
+        <span class="chapter-tag">CH.03 — QUEST BOARD</span>
+        <h2>RESEARCH</h2>
+        <p>
+            Research focused on understanding Web3 projects,
+            their ecosystems, token economics, and on-chain activity.
+        </p>
+    </div>
 
+    <a class="research-featured" href="https://x.com/NextOrja/status/2079134117946593506" target="_blank" rel="noopener noreferrer" aria-label="Featured Case Study: Pharos Network di X">
+        <span class="main-quest">★ MAIN QUEST</span>
+        <h3>Featured Case Study: Pharos Network</h3>
+        <p>
+            An ongoing research case study exploring Pharos Network's
+            ecosystem, project fundamentals, market dynamics,
+            token economics, and on-chain activity.
+        </p>
+        <span class="featured-cue">View Case Study ▶</span>
+    </a>
+
+    <div class="research-category">
+        <h3>01 — Web3 Project Research</h3>
+        <div class="research-grid">
+            <article class="research-card">
+                <h4>Project Overview</h4>
+                <a href="https://x.com/NextOrja/status/2079134117946593506" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="pharos-overview.jpg" alt="One Step Forward with Pharos" loading="lazy">
+                </a>
+                <div class="card-link">
+                    <span>Pharos · Project Research</span>
+                    <a href="https://x.com/NextOrja/status/2079134117946593506" target="_blank" rel="noopener noreferrer" aria-label="Project Overview di X">▶</a>
+                </div>
+            </article>
+
+            <article class="research-card">
+                <h4>Ecosystem Research</h4>
+                <a href="https://x.com/NextOrja/status/2082081642789965940" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="pharos-realfi.jpg" alt="Lighting the Way for RealFi" loading="lazy">
+                </a>
+                <div class="card-link">
+                    <span>Pharos · Ecosystem Research</span>
+                    <a href="https://x.com/NextOrja/status/2082081642789965940" target="_blank" rel="noopener noreferrer" aria-label="Ecosystem Research di X">▶</a>
+                </div>
+            </article>
+
+            <article class="research-card">
+                <h4>Project Fundamentals</h4>
+                <a href="https://x.com/NextOrja/status/2093635897749356545" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="pharos-fundamentals.jpg" alt="Pharos — RealFi Layer 1" loading="lazy">
+                </a>
+                <div class="card-link">
+                    <span>Pharos · Project Fundamentals</span>
+                    <a href="https://x.com/NextOrja/status/2093635897749356545" target="_blank" rel="noopener noreferrer" aria-label="Project Fundamentals di X">▶</a>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <div class="research-category">
+        <h3>02 — On-chain &amp; Data Research</h3>
+        <div class="research-grid">
+            <article class="research-card">
+                <h4>Pharos TVL Growth Analysis</h4>
+                <a href="https://x.com/NextOrja/status/2092808910822580399" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="pharos-tvl-analysis.jpg" alt="Basic Onchain — Pharos" loading="lazy">
+                </a>
+                <div class="card-link">
+                    <span>Pharos · On-chain Research</span>
+                    <a href="https://x.com/NextOrja/status/2092808910822580399" target="_blank" rel="noopener noreferrer" aria-label="Pharos TVL Growth Analysis di X">▶</a>
+                </div>
+            </article>
+
+            <article class="research-card">
+                <h4>Market Research</h4>
+                <a href="https://x.com/NextOrja/status/2096890752630759704" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="pharos-market-analysis.jpg" alt="Market Research" loading="lazy">
+                </a>
+                <div class="card-link">
+                    <span>Pharos · Market Research</span>
+                    <a href="https://x.com/NextOrja/status/2096890752630759704" target="_blank" rel="noopener noreferrer" aria-label="Market Research di X">▶</a>
+                </div>
+            </article>
+
+            <article class="research-card">
+                <h4>Tokenomics Analysis</h4>
+                <a href="https://x.com/NextOrja/status/2133728708137824598" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="pharos-tokenomics-analysis.jpg" alt="Tokenomics Breakdown" loading="lazy">
+                </a>
+                <div class="card-link">
+                    <span>Pharos · Tokenomics Research</span>
+                    <a href="https://x.com/NextOrja/status/2133728708137824598" target="_blank" rel="noopener noreferrer" aria-label="Tokenomics Analysis di X">▶</a>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ================= EDUCATION ================= -->
+<section id="education" class="section education">
+    <div class="section-heading">
+        <span class="chapter-tag">CH.04 — TUTORIAL STAGE</span>
+        <h2>EDUCATION</h2>
+        <p>
+            Breaking down Web3 and crypto concepts into simple,
+            accessible educational content.
+        </p>
+    </div>
+    <div class="education-grid">
+        <article class="education-card">
+            <h3>Crypto 101 — Episode 12</h3>
+            <a href="https://x.com/NextOrja/status/2112139702270857248" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="crypto-101-restaking.jpg" alt="Apa Itu Restaking" loading="lazy">
+                </a>
+            <div class="card-link">
+                <span>Crypto 101 — Apa Itu Restaking?</span>
+                <a href="https://x.com/NextOrja/status/2112139702270857248" target="_blank" rel="noopener noreferrer" aria-label="Crypto 101 Episode 12 di X">▶</a>
+            </div>
+        </article>
+        <article class="education-card">
+            <h3>Crypto 101 — Episode 10</h3>
+            <a href="https://x.com/NextOrja/status/2096914283519205597" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="crypto-101-staking.jpg" alt="Apa Itu Staking?" loading="lazy">
+                </a>
+            <div class="card-link">
+                <span>Crypto 101 — Apa Itu Staking?</span>
+                <a href="https://x.com/NextOrja/status/2096914283519205597" target="_blank" rel="noopener noreferrer" aria-label="Crypto 101 Episode 10 di X">▶</a>
+            </div>
+        </article>
+        <article class="education-card">
+            <h3>Crypto 101 — Episode 8</h3>
+            <a href="https://x.com/NextOrja/status/2091867495183667440" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="crypto-101-gas-fee.jpg" alt="Apa Itu Gas Fee?" loading="lazy">
+                </a>
+            <div class="card-link">
+                <span>Crypto 101 — Apa Itu Gas Fee?</span>
+                <a href="https://x.com/NextOrja/status/2091867495183667440" target="_blank" rel="noopener noreferrer" aria-label="Crypto 101 Episode 8 di X">▶</a>
+            </div>
+        </article>
+        <article class="education-card">
+            <h3>Crypto 101 — Episode 7</h3>
+            <a href="https://x.com/NextOrja/status/2089307300909769163" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="crypto-101-cryptocurrency.jpg" alt="Apa Itu Cryptocurrency?" loading="lazy">
+                </a>
+            <div class="card-link">
+                <span>Crypto 101 — Apa Itu Cryptocurrency?</span>
+                <a href="https://x.com/NextOrja/status/2089307300909769163" target="_blank" rel="noopener noreferrer" aria-label="Crypto 101 Episode 7 di X">▶</a>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- ================= PROJECT CONTRIBUTIONS ================= -->
+<section id="contributions" class="section project-contributions">
+    <div class="section-heading">
+        <span class="chapter-tag">CH.05 — PARTY &amp; GUILDS</span>
+        <h2>PROJECT CONTRIBUTIONS</h2>
         <p>
             Selected Web3 projects where I have contributed through
             research, content, community participation, or ecosystem activities.
         </p>
     </div>
 
-
-    <!-- 01 — EXAMPLES OF PROJECTS I'VE PARTICIPATED IN -->
-    <div class="contribution-group">
-
+    <div class="contribution-group" style="margin-top:0">
         <h3>01 — EXAMPLES OF PROJECTS I'VE PARTICIPATED IN</h3>
-
-        <div class="thread-list">
-
-    <div class="thread-item">
-        <span class="dot">●</span>
-        <span>Plume Network</span>
-        <span style="margin-left: auto; color: #777; font-size: 15px;">Goonfluencer</span>
-    </div>
-
-    <div class="thread-line"></div>
-
-    <div class="thread-item">
-        <span class="dot">●</span>
-        <span>KieDex</span>
-        <span style="margin-left: auto; color: #777; font-size: 15px;">Ambassador</span>
-    </div>
-
-    <div class="thread-line"></div>
-
-    <div class="thread-item">
-        <span class="dot">●</span>
-        <span>PopDEX</span>
-        <span style="margin-left: auto; color: #777; font-size: 15px;">Ambassador</span>
-    </div>
-
-    <div class="thread-line"></div>
-
-    <div class="thread-item">
-        <span class="dot">●</span>
-        <span>Melee</span>
-        <span style="margin-left: auto; color: #777; font-size: 15px;">Ambassador in Training</span>
-    </div>
-
-    <div class="thread-line"></div>
-
-    <div class="thread-item">
-        <span class="dot">●</span>
-        <span>Pharos Network</span>
-        <span style="margin-left: auto; color: #777; font-size: 15px;">Event Pharos Storyteller</span>
-    </div>
-
-</div>
-
+        <div class="party-roster">
+            <div class="party-col">
+                <div class="party-row">
+                    <span class="p-num">01</span>
+                    <span class="p-sprite"><span class="sprite sp-1" aria-hidden="true"></span></span>
+                    <span class="p-name">Plume Network</span>
+                    <span class="p-role"><span class="role role-1">Goonfluencer</span></span>
+                </div>
+                <div class="party-row">
+                    <span class="p-num">02</span>
+                    <span class="p-sprite"><span class="sprite sp-2" aria-hidden="true"></span></span>
+                    <span class="p-name">KieDex</span>
+                    <span class="p-role"><span class="role role-2">Ambassador</span></span>
+                </div>
+                <div class="party-row">
+                    <span class="p-num">03</span>
+                    <span class="p-sprite"><span class="sprite sp-3" aria-hidden="true"></span></span>
+                    <span class="p-name">PopDEX</span>
+                    <span class="p-role"><span class="role role-3">Ambassador</span></span>
+                </div>
+                <div class="party-row">
+                    <span class="p-num">04</span>
+                    <span class="p-sprite"><span class="sprite sp-4" aria-hidden="true"></span></span>
+                    <span class="p-name">Melee</span>
+                    <span class="p-role"><span class="role role-4">Ambassador in Training</span></span>
+                </div>
+                <div class="party-row">
+                    <span class="p-num">05</span>
+                    <span class="p-sprite"><span class="sprite sp-5" aria-hidden="true"></span></span>
+                    <span class="p-name">Pharos Network</span>
+                    <span class="p-role"><span class="role role-5">Event Pharos Storyteller</span></span>
+                </div>
+            </div>
+            <div class="party-col">
+                <div class="party-row party-locked">
+                    <span class="p-num">06</span>
+                    <span class="p-sprite"><span class="sprite sprite-locked" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg></span></span>
+                    <span class="p-name p-unknown">???</span>
+                    <span class="p-role"><span class="role role-locked"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg>Locked</span></span>
+                </div>
+                <div class="party-row party-locked">
+                    <span class="p-num">07</span>
+                    <span class="p-sprite"><span class="sprite sprite-locked" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg></span></span>
+                    <span class="p-name p-unknown">???</span>
+                    <span class="p-role"><span class="role role-locked"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg>Locked</span></span>
+                </div>
+                <div class="party-row party-locked">
+                    <span class="p-num">08</span>
+                    <span class="p-sprite"><span class="sprite sprite-locked" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg></span></span>
+                    <span class="p-name p-unknown">???</span>
+                    <span class="p-role"><span class="role role-locked"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg>Locked</span></span>
+                </div>
+                <div class="party-row party-locked">
+                    <span class="p-num">09</span>
+                    <span class="p-sprite"><span class="sprite sprite-locked" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg></span></span>
+                    <span class="p-name p-unknown">???</span>
+                    <span class="p-role"><span class="role role-locked"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg>Locked</span></span>
+                </div>
+                <div class="party-row party-locked">
+                    <span class="p-num">10</span>
+                    <span class="p-sprite"><span class="sprite sprite-locked" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg></span></span>
+                    <span class="p-name p-unknown">???</span>
+                    <span class="p-role"><span class="role role-locked"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h2v7H3V7zm2 0h2V5a1 1 0 0 0-2 0zm1 2a1.5 1.5 0 0 0-.5 2.9V13h1v-1.1A1.5 1.5 0 0 0 8 9z"/></svg>Locked</span></span>
+                </div>
+            </div>
         </div>
-
     </div>
 
-
-    <!-- 02 — COMMUNITY CONTRIBUTOR -->
     <div class="contribution-group">
-
         <h3>02 — COMMUNITY CONTRIBUTOR</h3>
-
-        <div class="thread-list">
-
-            <div class="thread-item">
-                <span class="dot">●</span>
-                <span>Educational Content</span>
-            </div>
-
-            <div class="thread-line"></div>
-
-            <div class="thread-item">
-                <span class="dot">●</span>
-                <span>Community Support</span>
-            </div>
-
-            <div class="thread-line"></div>
-
-            <div class="thread-item">
-                <span class="dot">●</span>
-                <span>Feedback</span>
-            </div>
-
-            <div class="thread-line"></div>
-
-            <div class="thread-item">
-                <span class="dot">●</span>
-                <span>Issue Reporting</span>
-            </div>
-
-            <div class="thread-line"></div>
-
-            <div class="thread-item">
-                <span class="dot">●</span>
-                <span>Community Engagement</span>
-            </div>
-
-            <div class="thread-line"></div>
-
-            <div class="thread-item">
-                <span class="dot">●</span>
-                <span>Project Communication</span>
-            </div>
-
+        <div class="ability-chips">
+            <span>Educational Content</span>
+            <span>Community Support</span>
+            <span>Feedback</span>
+            <span>Issue Reporting</span>
+            <span>Community Engagement</span>
+            <span>Project Communication</span>
         </div>
-
     </div>
-
 </section>
 
-
-        <!-- =========================
-             OTHER POSTS
-        ========================== -->
-        <section id="other-posts" class="section other-posts">
-
-            <div class="section-heading">
-                
-                <h2>OTHER POSTS</h2>
-
-                <p>
-                    Other Web3 content, observations, and ideas outside
-                    the main educational and research series.
-                </p>
+<!-- ================= OTHER POSTS ================= -->
+<section id="other-posts" class="section other-posts">
+    <div class="section-heading">
+        <span class="chapter-tag">CH.06 — SIDE QUESTS</span>
+        <h2>OTHER POSTS</h2>
+        <p>
+            Other Web3 content, observations, and ideas outside
+            the main educational and research series.
+        </p>
+    </div>
+    <div class="posts-grid">
+        <article class="other-post-card">
+            <h3>PopDEX Fees &amp; Revenue Growth</h3>
+            <a href="https://x.com/NextOrja/status/2130597203484037433" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="popdex-fees-revenue-analysis.jpg" alt="PopDEX Is Growing" loading="lazy">
+                </a>
+            <div class="card-link">
+                <span>PopDEX · Data Insights</span>
+                <a href="https://x.com/NextOrja/status/2130597203484037433" target="_blank" rel="noopener noreferrer" aria-label="PopDEX Fees and Revenue Growth di X">▶</a>
             </div>
+        </article>
 
-            <div class="posts-grid">
-
-                 <article class="other-post-card">
-    <h3>PopDEX Fees & Revenue Growth</h3>
-
-    <a href="https://x.com/NextOrja/status/2130597203484037433"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="popdex-fees-revenue-analysis.jpg"
-             alt="PopDEX Fees and Revenue Growth Analysis"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>PopDEX · Data Insights</span>
-        <a href="https://x.com/NextOrja/status/2130597203484037433"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                </article>
-
-
-                <article class="other-post-card">
-    <h3>ResolverBuddy: Pros & Cons</h3>
-
-    <a href="https://x.com/NextOrja/status/2131713569452683706"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="resolverbuddy-pros-cons.jpg"
-             alt="ResolverBuddy Pros and Cons — Melee Market"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>Melee · User Experience Analysis</span>
-        <a href="https://x.com/NextOrja/status/2131713569452683706"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                </article>
-
-       <article class="other-post-card">
-    <h3>KieDex Tokenomics Breakdown</h3>
-
-    <a href="https://x.com/NextOrja/status/2114907092356354552"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="kiedex-tokenomics-breakdown.jpg"
-             alt="KieDex Tokenomics Breakdown"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>KieDex · Tokenomics Insights</span>
-        <a href="https://x.com/NextOrja/status/2114907092356354552"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-       </article>
-
-
-                <article class="other-post-card">
-    <h3>DAC Chain — EVM Compatibility</h3>
-
-    <a href="https://x.com/NextOrja/status/2106897382910857245"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="dac-chain-evm-compatible.jpg"
-             alt="DAC Chain EVM Compatibility"
-             style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 14px;">
-    </a>
-
-    <div class="card-link">
-        <span>DAC Chain · Ecosystem Insights</span>
-        <a href="https://x.com/NextOrja/status/2106897382910857245"
-           target="_blank"
-           rel="noopener noreferrer">→</a>
-    </div>
-                </article>
-
+        <article class="other-post-card">
+            <h3>ResolverBuddy: Pros &amp; Cons</h3>
+            <a href="https://x.com/NextOrja/status/2131713569452683706" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="resolverbuddy-pros-cons.jpg" alt="Resolver Buddy" loading="lazy">
+                </a>
+            <div class="card-link">
+                <span>Melee · User Experience Analysis</span>
+                <a href="https://x.com/NextOrja/status/2131713569452683706" target="_blank" rel="noopener noreferrer" aria-label="ResolverBuddy Pros and Cons di X">▶</a>
             </div>
+        </article>
 
-        </section>
+        <article class="other-post-card">
+            <h3>KieDex Tokenomics Breakdown</h3>
+            <a href="https://x.com/NextOrja/status/2114907092356354552" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="kiedex-tokenomics-breakdown.jpg" alt="$KDX Tokenomics Breakdown" loading="lazy">
+                </a>
+            <div class="card-link">
+                <span>KieDex · Tokenomics Insights</span>
+                <a href="https://x.com/NextOrja/status/2114907092356354552" target="_blank" rel="noopener noreferrer" aria-label="KieDex Tokenomics Breakdown di X">▶</a>
+            </div>
+        </article>
 
-    </main>
+        <article class="other-post-card">
+            <h3>DAC Chain — EVM Compatibility</h3>
+            <a href="https://x.com/NextOrja/status/2106897382910857245" target="_blank" rel="noopener noreferrer">
+                    <img class="thumb-img" src="dac-chain-evm-compatible.jpg" alt="EVM Compatible" loading="lazy">
+                </a>
+            <div class="card-link">
+                <span>DAC Chain · Ecosystem Insights</span>
+                <a href="https://x.com/NextOrja/status/2106897382910857245" target="_blank" rel="noopener noreferrer" aria-label="DAC Chain EVM Compatibility di X">▶</a>
+            </div>
+        </article>
+    </div>
+</section>
 
+</main>
 
-<!-- =========================
-     LET'S CONNECT
-========================== -->
+<!-- ================= LET'S CONNECT / NEW QUEST ================= -->
 <footer id="contact" class="contact">
-
-    <span class="section-label">LET'S CONNECT</span>
-
-    <h2>
-        Open to Web3 opportunities
-        &amp; collaborations.
-    </h2>
-
-    <p>
-        Research, content, community, and ecosystem contribution.
-    </p>
-
-    <div class="social-links">
-
-        <a href="https://x.com/NextOrja"
-           target="_blank"
-           rel="noopener noreferrer">
-            X / Twitter
-        </a>
-
-        <a href="https://t.me/NextOrja"
-           target="_blank"
-           rel="noopener noreferrer">
-            Telegram
-        </a>
-
-        <a href="https://discord.gg/twKM5QCW"
-           target="_blank"
-           rel="noopener noreferrer">
-            Discord
-        </a>
-
-        <a href="mailto:isharnextorja@gmail.com">
-            Email
-        </a>
-
+    <div class="footer-decor" aria-hidden="true">
+        <!-- sparkles, top corners -->
+        <svg class="footer-spark-tl" viewBox="0 0 64 64" fill="#ffffff">
+            <path d="M14 2h4v8h8v4h-8v8h-4v-8H6v-4h8z" opacity=".9"/>
+            <path d="M42 24h3v6h6v3h-6v6h-3v-6h-6v-3h6z" fill="#ffcf3f"/>
+            <rect x="8" y="38" width="4" height="4" opacity=".7"/><rect x="16" y="46" width="4" height="4" opacity=".5"/>
+            <rect x="48" y="8" width="4" height="4" fill="#ffcf3f" opacity=".8"/>
+        </svg>
+        <svg class="footer-spark-tr" viewBox="0 0 64 64" fill="#ffffff">
+            <path d="M44 2h4v8h8v4h-8v8h-4v-8h-8v-4h8z" opacity=".9"/>
+            <path d="M16 24h3v6h6v3h-6v6h-3v-6H7v-3h6z" fill="#ffcf3f"/>
+            <rect x="50" y="38" width="4" height="4" opacity=".7"/><rect x="42" y="46" width="4" height="4" opacity=".5"/>
+            <rect x="10" y="8" width="4" height="4" fill="#ffcf3f" opacity=".8"/>
+        </svg>
+        <!-- blockchain cubes + network nodes, bottom-left -->
+        <svg class="footer-cubes" viewBox="0 0 270 190" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5">
+            <g fill="rgba(255,255,255,.07)">
+                <path d="M18 96l34-18 34 18v38l-34 18-34-18z"/>
+                <path d="M86 132l28-15 28 15v32l-28 15-28-15z"/>
+                <path d="M52 34l24-13 24 13v27l-24 13-24-13z"/>
+            </g>
+            <path d="M18 96l34 18 34-18M52 114v38M86 132l28 15 28-15M114 147v32M52 34l24 13 24-13M76 47v27"/>
+            <path d="M86 96l44-26 40 14 34-30" stroke-dasharray="5 6" stroke="rgba(255,207,63,.65)"/>
+            <path d="M142 164l52-34 40 10" stroke-dasharray="5 6" stroke="rgba(255,255,255,.45)"/>
+            <g fill="#ffcf3f" stroke="none">
+                <rect x="126" y="66" width="8" height="8"/><rect x="166" y="80" width="8" height="8"/>
+                <rect x="200" y="50" width="8" height="8"/><rect x="190" y="126" width="7" height="7"/>
+                <rect x="230" y="136" width="7" height="7"/>
+            </g>
+            <g fill="#ffffff" stroke="none" opacity=".8">
+                <rect x="150" y="118" width="5" height="5"/><rect x="36" y="164" width="5" height="5"/>
+            </g>
+        </svg>
+        <!-- candlestick silhouette, bottom-right -->
+        <svg class="footer-candles" viewBox="0 0 190 170">
+            <g stroke="rgba(255,255,255,.6)" stroke-width="2.5">
+                <path d="M22 118V62M52 104V44M82 92V34M112 78V26M142 64V16M170 52V8"/>
+            </g>
+            <g fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="2.5">
+                <rect x="13" y="84" width="18" height="26"/>
+                <rect x="73" y="52" width="18" height="30"/>
+                <rect x="133" y="30" width="18" height="26"/>
+            </g>
+            <g fill="rgba(255,207,63,.28)" stroke="rgba(255,207,63,.6)" stroke-width="2.5">
+                <rect x="43" y="62" width="18" height="30"/>
+                <rect x="103" y="42" width="18" height="28"/>
+                <rect x="161" y="20" width="18" height="24"/>
+            </g>
+            <path d="M6 146l44-16 42-14 44-18 48-20" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.5" stroke-dasharray="5 6"/>
+        </svg>
     </div>
-
-    <div class="footer-bottom">
-        © 2026 NextOrja — Web3 Research, Content &amp; Community
+    <div class="contact-inner">
+        <span class="section-label">★ NEW QUEST — LET'S CONNECT</span>
+        <h2>Open to Web3 opportunities &amp; collaborations.</h2>
+        <p>Research, content, community, and ecosystem contribution.</p>
+        <div class="social-links">
+            <a href="https://x.com/NextOrja" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+            <a href="https://t.me/NextOrja" target="_blank" rel="noopener noreferrer">Telegram</a>
+            <a href="https://discord.gg/twKM5QCW" target="_blank" rel="noopener noreferrer">Discord</a>
+            <a href="mailto:isharnextorja@gmail.com">Email</a>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 NextOrja — Web3 Research, Content &amp; Community</span>
+            <span aria-hidden="true">PRESS START ▶</span>
+        </div>
     </div>
-
 </footer>
 
+<script>
+/* Intro / title screen: click or tap anywhere, SKIP, Enter or Esc
+   dismisses it into the portfolio. Shown once per session — the
+   head script already hid it (and skipped the scroll lock) when
+   this session has seen it. Focus stays inside while it is up. */
+(function () {
+    var intro = document.getElementById('intro');
+    if (!intro) return;
+    if (document.documentElement.classList.contains('intro-seen')) {
+        intro.remove();
+        return;
+    }
+    var enterBtn = document.getElementById('intro-enter');
+    var skipBtn = document.getElementById('intro-skip');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var done = false;
+    var pressing = false;
+    /* Focus the dialog itself so Enter/Esc work right away and Tab
+       reaches the buttons, without a focus ring on first paint. */
+    try { intro.focus({ preventScroll: true }); } catch (e) { intro.focus(); }
+    function dismiss() {
+        if (done) return;
+        done = true;
+        try { window.sessionStorage.setItem('nextorja-intro-seen', '1'); } catch (e) {}
+        intro.classList.add('leaving');
+        function enterPortfolio() {
+            document.documentElement.classList.remove('intro-lock');
+            document.dispatchEvent(new CustomEvent('nextorja:enter'));
+            var heading = document.querySelector('.hero h1');
+            if (heading) {
+                try { heading.focus({ preventScroll: true }); } catch (e) { heading.focus(); }
+            }
+        }
+        if (reduced) {
+            intro.remove();
+            enterPortfolio();
+            return;
+        }
+        /* Fade to black first: the black overlay covers the title
+           screen completely before the intro is removed and the
+           portfolio is unlocked, so the page underneath is never
+           seen mid-transition. A short hold on pure black, then
+           the portfolio fades in from it — like a game scene
+           change. Press feedback above + this sequence lands at
+           roughly 1.1s from touch to fully entered. */
+        var black = document.createElement('div');
+        black.className = 'fade-black';
+        black.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(black);
+        void black.offsetWidth; /* commit opacity:0 before fading */
+        black.classList.add('to-black');
+        window.setTimeout(function () {
+            intro.remove();
+            enterPortfolio();
+            window.setTimeout(function () {
+                black.classList.remove('to-black');
+                black.classList.add('from-black');
+                window.setTimeout(function () { black.remove(); }, 520);
+            }, 170);
+        }, 360);
+    }
+    /* Press feedback fires on pointerdown — the instant the finger
+       or mouse lands, anywhere on the screen (tap anywhere, PRESS
+       ENTER and SKIP alike) — and the fade only starts after the
+       flash/ripple has had a beat to register. The sound module
+       hears the same pointerdown and unlocks audio inside it. */
+    function pressFeedback(event) {
+        if (done || pressing) return;
+        pressing = true;
+        intro.classList.add('pressed');
+        if (!reduced && event && typeof event.clientX === 'number') {
+            var ripple = document.createElement('span');
+            ripple.className = 'intro-ripple';
+            ripple.setAttribute('aria-hidden', 'true');
+            ripple.style.left = event.clientX + 'px';
+            ripple.style.top = event.clientY + 'px';
+            intro.appendChild(ripple);
+            window.setTimeout(function () { ripple.remove(); }, 500);
+        }
+        window.setTimeout(dismiss, reduced ? 0 : 160);
+    }
+    intro.addEventListener('pointerdown', pressFeedback);
+    /* Fallback for activations that never produce a pointerdown
+       (keyboard/assistive click on a button); the pressing guard
+       keeps the click that follows a real tap from re-firing. */
+    intro.addEventListener('click', function (event) { pressFeedback(event); });
+    document.addEventListener('keydown', function (event) {
+        if (done) return;
+        if (event.key === 'Enter' || event.key === 'Escape') {
+            event.preventDefault();
+            if (pressing) return;
+            pressing = true;
+            intro.classList.add('pressed');
+            window.setTimeout(dismiss, reduced ? 0 : 140);
+        } else if (event.key === 'Tab') {
+            var active = document.activeElement;
+            if (event.shiftKey && active === enterBtn) {
+                event.preventDefault();
+                skipBtn.focus();
+            } else if (!event.shiftKey && active === skipBtn) {
+                event.preventDefault();
+                enterBtn.focus();
+            } else if (active !== enterBtn && active !== skipBtn) {
+                event.preventDefault();
+                (event.shiftKey ? skipBtn : enterBtn).focus();
+            }
+        }
+    });
+})();
 
+/* Living status bars: fill + percentage count up together in
+   chunky pixel steps. They wait for the title screen to be
+   dismissed so the fill is seen on entering; without an intro
+   they run on load. Final values are already in the markup, so
+   no-JS and reduced-motion visitors see them as-is. */
+(function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var stats = document.querySelectorAll('.stat[data-value]');
+    var started = false;
+    function startBars() {
+    if (started) return;
+    started = true;
+    var DURATION = 1100, STAGGER = 150, STEPS = 22;
+    stats.forEach(function (stat, index) {
+        var target = parseInt(stat.getAttribute('data-value'), 10);
+        var fill = stat.querySelector('.bar i');
+        var pct = stat.querySelector('.stat-pct');
+        if (!fill || !pct || isNaN(target)) return;
+        fill.style.width = '0%';
+        pct.textContent = '0%';
+        var start = null;
+        function tick(now) {
+            if (start === null) start = now + index * STAGGER;
+            var progress = Math.min(Math.max((now - start) / DURATION, 0), 1);
+            var stepped = Math.floor(progress * STEPS) / STEPS;
+            var value = Math.round(stepped * target);
+            fill.style.width = value + '%';
+            pct.textContent = value + '%';
+            if (progress < 1) {
+                requestAnimationFrame(tick);
+            } else {
+                fill.style.width = target + '%';
+                pct.textContent = target + '%';
+            }
+        }
+        requestAnimationFrame(tick);
+    });
+    }
+    if (document.documentElement.classList.contains('intro-lock')) {
+        document.addEventListener('nextorja:enter', startBars, { once: true });
+    } else {
+        startBars();
+    }
+})();
+
+/* Button-press sound: short retro 8-bit blips generated with
+   WebAudio (no audio files). Reliability rules, learned the hard
+   way on mobile: (1) the very first pointerdown ANYWHERE — title
+   screen, button, or the touch that starts a scroll — creates and
+   resumes the context inside that gesture, so it is already
+   running before anything needs to make a sound; (2) a press
+   sound is only scheduled once the context is actually running
+   (resume is awaited, and retried once if it stalls), instead of
+   being scheduled into a suspended context and silently lost;
+   (3) sounds fire on pointerdown, never click, so they land with
+   the finger. Two independent toggles in the nav, both default
+   on: ♪ MUSIC controls only the theme song, SFX controls only
+   these press/scroll/hover/enter effects — turning one off
+   never touches the other. */
+(function () {
+    var musicToggle = document.getElementById('music-toggle');
+    var sfxToggle = document.getElementById('sfx-toggle');
+    var musicOn = true;
+    var sfxOn = true;
+    function isToggle(el) { return el === musicToggle || el === sfxToggle; }
+    var ctx = null;
+    var lastHover = 0;
+    var lastTick = 0;
+    var introSoundPlayed = false;
+    var introEnteredAt = 0;
+    /* entered = the portfolio is on screen (title screen dismissed,
+       or skipped because this session already saw it). The battle
+       theme only ever starts once entered, from a user gesture. */
+    var entered = document.documentElement.classList.contains('intro-seen');
+    document.addEventListener('nextorja:enter', function () {
+        introEnteredAt = performance.now();
+        entered = true;
+        startMusic(0.9);
+    });
+    function ensureCtx() {
+        if (!ctx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+            /* silent blip inside the unlocking gesture: some mobile
+               browsers only fully unlock output after a source has
+               actually started during a user interaction */
+            try {
+                var unlock = ctx.createOscillator();
+                var unlockGain = ctx.createGain();
+                unlockGain.gain.value = 0;
+                unlock.connect(unlockGain);
+                unlockGain.connect(ctx.destination);
+                unlock.start();
+                unlock.stop(ctx.currentTime + 0.01);
+            } catch (e) {}
+        }
+        if (ctx.state !== 'running') {
+            var p = ctx.resume();
+            if (p && p.catch) p.catch(function () {});
+        }
+        return ctx;
+    }
+    /* Run play() the moment the context is running: immediately if
+       it already is (the common case, perfectly in sync with the
+       finger), otherwise as soon as resume() resolves — with one
+       retry if the first resume stalls, so the first-ever press
+       on the title screen is never the silent one. */
+    function whenRunning(play) {
+        if (!ensureCtx()) return;
+        if (ctx.state === 'running') { play(); return; }
+        var played = false;
+        function go() {
+            if (played || !ctx || ctx.state !== 'running') return;
+            played = true;
+            play();
+        }
+        var p = ctx.resume();
+        if (p && p.then) p.then(go).catch(function () {});
+        window.setTimeout(function () {
+            if (played) return;
+            if (ctx.state === 'running') { go(); return; }
+            var retry = ctx.resume();
+            if (retry && retry.then) retry.then(go).catch(function () {});
+            window.setTimeout(go, 350);
+        }, 250);
+    }
+    function blip(freq, delay, duration, volume, type) {
+        if (!sfxOn || !ctx) return;
+        var t = ctx.currentTime + delay;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(volume, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+    }
+    /* Dip the theme briefly under a press blip so the click
+       always cuts through, then ease it back up. musicMaster /
+       MUSIC_VOL are declared with the theme below; by the time
+       any press happens they exist. No-op before the theme
+       starts (title screen) or while it is stopped/paused. */
+    function duckMusic() {
+        if (!musicMaster || !ctx || !musicPlaying || !musicTimer || !musicOn) return;
+        var t = ctx.currentTime;
+        var g = musicMaster.gain;
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(g.value, t);
+        g.linearRampToValueAtTime(MUSIC_VOL * 0.3, t + 0.02);
+        g.linearRampToValueAtTime(MUSIC_VOL, t + 0.3);
+    }
+    function pressSound() {
+        if (!sfxOn) return; /* no blip, and no ducking the music for one */
+        duckMusic();
+        blip(660, 0, 0.07, 0.085); blip(990, 0.045, 0.08, 0.065);
+    }
+    function enterSound() {
+        blip(523, 0, 0.09, 0.075);
+        blip(784, 0.08, 0.09, 0.075);
+        blip(1047, 0.16, 0.14, 0.075);
+    }
+    function buzz() {
+        try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+    }
+    /* ============ Boss battle theme ============
+       A completely different original final-boss loop,
+       generated live with WebAudio — no audio files. Where
+       the previous theme was a straight 4/4 Phrygian march,
+       this one gallops: E minor in 6/8 (two big dotted
+       beats per bar), dotted-quarter = 90 BPM, 4 bars
+       (~5.3s) looping seamlessly over an Andalusian descent
+       Em - D - C - B that slams back into Em. Everything
+       sits on one clean grid so no beats fight: kick on
+       the first dotted beat and the last eighth as a
+       pickup, snare alone on the second dotted beat, hats
+       on plain eighths, and a galloping 16th bass pedal
+       (sidechain-ducked under every kick). The heroic lead
+       calls for three dotted eighths, then rests while a
+       brass/choir stab answers it — call and response,
+       every bar. A soft choir pad holds each chord under
+       rising-and-falling staccato strings, timpani marks
+       every downbeat, and the last bar trades its brass
+       answer for a short snare crescendo and a soft riser
+       into the loop-top crash. Mixed like a real track:
+       per-voice filter sweeps, a short generated-impulse
+       reverb, a quiet dotted-eighth delay on the lead
+       (echoes land on the 6/8 grid), and a gentle
+       compressor on the master bus at background volume
+       (the press blips bypass it, so they always sit on
+       top). Starts when the visitor enters the portfolio,
+       or on their first interaction if the title screen was
+       skipped this session. The ♪ MUSIC toggle stops/starts
+       it on its own (the SFX toggle never touches it), and
+       it pauses while the tab is hidden. */
+    var MUSIC_VOL = 0.18; /* true background: press/scroll sounds sit clearly on top */
+    /* one 16th note: a dotted-quarter beat at 90 BPM holds
+       six of them, so a 6/8 bar is 12 steps */
+    var STEP_DUR = 60 / 90 / 6;
+    var LOOP_STEPS = 48;         /* 4 bars x 12 steps */
+    /* per bar: [bass root (MIDI), chord tones] */
+    var BARS = [
+        [40, [64, 67, 71, 76]], /* Em: E  G  B  E  */
+        [38, [62, 66, 69, 74]], /* D:  D  F# A  D  */
+        [36, [60, 64, 67, 72]], /* C:  C  E  G  C  */
+        [35, [59, 63, 66, 71]]  /* B:  B  D# F# B  (dominant) */
+    ];
+    /* heroic lead as [MIDI note, length in 16th steps]
+       (0 = rest), 4 bars of 12 steps. Each bar the lead
+       calls for three dotted eighths — climbing the Em
+       arpeggio, peaking on C6 over the C bar, then
+       descending F#-D#-B over the dominant — and rests
+       for the last dotted eighth while the brass answers
+       (see scheduleStep), the B dropping straight back
+       into the loop-top E. */
+    var MELODY = [
+        [76,3],[79,3],[83,3],[0,3],  /* Em: E  G  B  - */
+        [81,3],[79,3],[78,3],[0,3],  /* D:  A  G  F# - */
+        [84,3],[79,3],[76,3],[0,3],  /* C:  C  G  E  - */
+        [78,3],[75,3],[71,3],[0,3]   /* B:  F# D# B  - */
+    ];
+    var melodyAt = {};
+    (function () {
+        var at = 0;
+        MELODY.forEach(function (note) {
+            if (note[0]) melodyAt[at] = note;
+            at += note[1];
+        });
+    })();
+    /* galloping 16th bass: root pedal through each dotted
+       beat with the octave kicking on its last eighth */
+    var BASS_PATTERN = [0,0,0,0,12,0, 0,0,0,0,12,0];
+    /* clean 6/8 groove: kick on the first dotted beat
+       (step 0) and the last eighth (step 10) as a pickup
+       into the next bar; the snare owns the second dotted
+       beat (step 6) alone — kick and snare never collide */
+    var KICK_STEPS = [0, 10];
+    /* staccato strings on the six eighths of the bar,
+       chord tones rising to the top and falling back */
+    var ARP_PATTERN = [0, 1, 2, 3, 2, 1];
+    var musicPlaying = false;
+    var musicPaused = false;
+    var musicTimer = null;
+    var musicStep = 0;
+    var musicNextTime = 0;
+    var musicMaster = null;
+    var musicDelayIn = null;
+    var musicVerbIn = null;
+    var musicDuck = null; /* bass bus, dipped under every kick */
+    var noiseBuffer = null;
+    function midiFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+    /* One voice of the theme. opts: attack (s), hold (sustain then
+       release, for brass/choir, instead of a pluck decay), filter
+       (lowpass Hz) with optional filterEnd sweep, detune (cents —
+       adds a second oscillator detuned the other way, the classic
+       fat brass/choir sound), vibrato (cents, fades in on long
+       notes), send (amount fed to the feedback delay), verb
+       (amount fed to the reverb), dest (output bus override,
+       e.g. the ducked bass bus). */
+    function musicTone(midi, time, dur, type, volume, opts) {
+        opts = opts || {};
+        var gain = ctx.createGain();
+        var attack = opts.attack || 0.004;
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.exponentialRampToValueAtTime(volume, time + attack);
+        if (opts.hold) {
+            var release = Math.min(0.3, dur * 0.3);
+            gain.gain.setValueAtTime(volume,
+                Math.max(time + attack, time + dur - release));
+        }
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        var head = gain;
+        if (opts.filter) {
+            var filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(opts.filter, time);
+            if (opts.filterEnd) {
+                filter.frequency.exponentialRampToValueAtTime(
+                    opts.filterEnd, time + dur);
+            }
+            filter.Q.value = opts.q || 0.7;
+            gain.connect(filter);
+            head = filter;
+        }
+        head.connect(opts.dest || musicMaster);
+        if (opts.send && musicDelayIn) {
+            var send = ctx.createGain();
+            send.gain.value = opts.send;
+            head.connect(send);
+            send.connect(musicDelayIn);
+        }
+        if (opts.verb && musicVerbIn) {
+            var verb = ctx.createGain();
+            verb.gain.value = opts.verb;
+            head.connect(verb);
+            verb.connect(musicVerbIn);
+        }
+        var lfoGain = null;
+        if (opts.vibrato && dur > 0.25) {
+            var lfo = ctx.createOscillator();
+            lfo.frequency.value = 5.6;
+            lfoGain = ctx.createGain();
+            lfoGain.gain.setValueAtTime(0, time);
+            lfoGain.gain.linearRampToValueAtTime(opts.vibrato, time + 0.32);
+            lfo.connect(lfoGain);
+            lfo.start(time);
+            lfo.stop(time + dur + 0.05);
+        }
+        var detunes = opts.detune ? [-opts.detune, opts.detune] : [0];
+        detunes.forEach(function (cents) {
+            var osc = ctx.createOscillator();
+            osc.type = type;
+            osc.frequency.setValueAtTime(midiFreq(midi), time);
+            osc.detune.value = cents;
+            if (lfoGain) lfoGain.connect(osc.detune);
+            osc.connect(gain);
+            osc.start(time);
+            osc.stop(time + dur + 0.05);
+        });
+    }
+    function musicNoise(time, dur, volume, filterType, filterFreq, q, verb) {
+        if (!noiseBuffer) {
+            noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+            var data = noiseBuffer.getChannelData(0);
+            for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+        src.loop = true;
+        var filter = ctx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.value = filterFreq;
+        if (q) filter.Q.value = q;
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.linearRampToValueAtTime(volume, time + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(musicMaster);
+        if (verb && musicVerbIn) {
+            var verbSend = ctx.createGain();
+            verbSend.gain.value = verb;
+            gain.connect(verbSend);
+            verbSend.connect(musicVerbIn);
+        }
+        src.start(time);
+        src.stop(time + dur + 0.02);
+    }
+    /* kick with real punch: fast pitch drop plus a beater click */
+    function musicKick(time, volume) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(165, time);
+        osc.frequency.exponentialRampToValueAtTime(50, time + 0.09);
+        gain.gain.setValueAtTime(volume, time);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
+        osc.connect(gain);
+        gain.connect(musicMaster);
+        osc.start(time);
+        osc.stop(time + 0.13);
+        musicNoise(time, 0.015, volume * 0.1, 'highpass', 3400);
+    }
+    /* snare: noise crack + snap + pitched body */
+    function musicSnare(time, volume) {
+        musicNoise(time, 0.12, volume, 'bandpass', 1900, 0.8, 0.3);
+        musicNoise(time, 0.04, volume * 0.4, 'highpass', 6200);
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(196, time);
+        osc.frequency.exponentialRampToValueAtTime(118, time + 0.08);
+        gain.gain.setValueAtTime(volume * 0.55, time);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
+        osc.connect(gain);
+        gain.connect(musicMaster);
+        osc.start(time);
+        osc.stop(time + 0.11);
+    }
+    /* timpani / tom: a sine that drops onto the pitch, with a
+       soft skin tap on top — the boss-fight boom */
+    function musicTimpani(time, midi, volume, dur) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(midiFreq(midi) * 1.6, time);
+        osc.frequency.exponentialRampToValueAtTime(midiFreq(midi), time + 0.09);
+        gain.gain.setValueAtTime(volume, time);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        osc.connect(gain);
+        gain.connect(musicMaster);
+        osc.start(time);
+        osc.stop(time + dur + 0.05);
+        musicNoise(time, 0.03, volume * 0.12, 'lowpass', 900);
+    }
+    function musicCrash(time, volume) {
+        musicNoise(time, 0.9, volume, 'highpass', 5400, null, 0.2);
+        musicNoise(time, 0.5, volume * 0.45, 'highpass', 9200);
+    }
+    /* soft reverse-cymbal riser: bandpassed noise sweeping up
+       gently, then easing back down so it melts into the
+       loop-top crash instead of being cut off dead */
+    function musicRiser(time, dur) {
+        if (!noiseBuffer) musicNoise(time, 0.01, 0.0001, 'highpass', 8000);
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+        src.loop = true;
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 1.2;
+        filter.frequency.setValueAtTime(600, time);
+        filter.frequency.exponentialRampToValueAtTime(3200, time + dur);
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.exponentialRampToValueAtTime(0.02, time + dur - 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.03);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(musicMaster);
+        src.start(time);
+        src.stop(time + dur + 0.06);
+    }
+    /* brass stab, with a choir stab underneath on the big accents */
+    function musicStab(time, chord, volume, withChoir) {
+        chord[1].forEach(function (tone) {
+            musicTone(tone, time, 0.22, 'sawtooth', volume,
+                { hold: true, attack: 0.014, filter: 3000,
+                  filterEnd: 1100, detune: 5, verb: 0.4 });
+        });
+        if (withChoir) {
+            chord[1].slice(0, 3).forEach(function (tone) {
+                musicTone(tone - 12, time, 0.36, 'sawtooth', volume * 0.65,
+                    { hold: true, attack: 0.035, filter: 900,
+                      filterEnd: 600, detune: 6, verb: 0.5 });
+            });
+        }
+    }
+    function scheduleStep(step, time) {
+        var bar = Math.floor(step / 12);
+        var inBar = step % 12;
+        var chord = BARS[bar];
+        var filling = (bar === 3 && inBar >= 9);
+        var lead = melodyAt[step];
+        if (lead) { /* heroic brass lead, softly octave-doubled,
+                       vibrato blooming on the held notes */
+            var leadDur = lead[1] * STEP_DUR * 0.96;
+            musicTone(lead[0], time, leadDur, 'sawtooth', 0.05,
+                { hold: true, attack: 0.016, filter: 3600,
+                  filterEnd: 2200, detune: 6, vibrato: 12,
+                  send: 0.22, verb: 0.45 });
+            musicTone(lead[0] - 12, time, leadDur, 'sawtooth', 0.022,
+                { hold: true, attack: 0.016, filter: 1700,
+                  filterEnd: 1100, detune: 5, send: 0.14, verb: 0.3 });
+        }
+        /* choir pad: the whole chord held softly under the
+           bar, swelling in slowly so it glues without ever
+           masking the lead or the drums */
+        if (inBar === 0) {
+            chord[1].slice(0, 3).forEach(function (tone) {
+                musicTone(tone, time, STEP_DUR * 12, 'sawtooth', 0.009,
+                    { hold: true, attack: 0.18, filter: 850,
+                      filterEnd: 650, detune: 7, verb: 0.6 });
+            });
+            /* timpani + crash share the downbeat */
+            musicTimpani(time, chord[0] + 12, 0.15, 0.42);
+            if (bar === 0) musicCrash(time, 0.038); /* loop top */
+        }
+        /* call and response: the lead rests on the last
+           dotted eighth and the brass/choir stab answers
+           it, exactly on the grid; the last bar gives that
+           slot to the drum fill instead */
+        if (inBar === 9 && bar < 3) {
+            musicStab(time, chord, 0.02, true);
+        }
+        if (bar === 3 && inBar === 6) {
+            musicRiser(time, STEP_DUR * 6); /* soft swell to restart */
+        }
+        /* staccato strings on the six eighths, rising and
+           falling through the chord; resting during the
+           fill so the drums have the stage */
+        if (!filling && inBar % 2 === 0) {
+            var slot = inBar / 2;
+            musicTone(chord[1][ARP_PATTERN[slot]], time, STEP_DUR * 1.6,
+                'sawtooth', slot % 3 === 0 ? 0.016 : 0.012,
+                { filter: 4200, filterEnd: 2300, verb: 0.18 });
+        }
+        /* galloping 16th bass through the duck bus: dipped
+           under every kick (below) and filtered low, so it
+           drives without ever fighting the kick for the
+           same space. Accents follow the dotted beats.
+           During the fill it settles to a quiet root pedal. */
+        var bassAccent = inBar % 6 === 0 ? 1 :
+            (inBar % 2 === 0 ? 0.85 : 0.6);
+        musicTone(chord[0] + (filling ? 0 : BASS_PATTERN[inBar]),
+            time, STEP_DUR * 0.85, 'sawtooth',
+            0.054 * bassAccent * (filling ? 0.7 : 1),
+            { filter: 750, filterEnd: 260, q: 0.8, dest: musicDuck });
+        var kicking = KICK_STEPS.indexOf(inBar) !== -1 && !filling;
+        if (kicking) {
+            musicKick(time, inBar === 0 ? 0.3 : 0.22);
+            if (musicDuck) { /* sidechain dip: bass ducks out of
+                                the kick's way, then breathes back */
+                var duck = musicDuck.gain;
+                duck.setValueAtTime(1, time);
+                duck.linearRampToValueAtTime(0.45, time + 0.012);
+                duck.linearRampToValueAtTime(1, time + STEP_DUR * 1.6);
+            }
+        }
+        /* snare alone on the second dotted beat */
+        if (inBar === 6) musicSnare(time, 0.115);
+        if (filling) { /* simple last-bar fill on the grid: a
+                          timpani boom, then a short snare
+                          crescendo into the loop-top crash */
+            if (inBar === 9) musicTimpani(time, 47, 0.14, 0.32);
+            musicSnare(time, 0.045 + (inBar - 9) * 0.025);
+        }
+        /* hats on plain eighths only: quiet on the dotted
+           beats, a little brighter between them, one open
+           hat breathing at the end of bar 2; silent
+           through the fill */
+        if (!filling && inBar % 2 === 0) {
+            if (inBar === 10 && bar === 1) {
+                musicNoise(time, 0.14, 0.018, 'highpass', 7200);
+            } else if (inBar % 6 === 0) {
+                musicNoise(time, 0.035, 0.011, 'highpass', 7200);
+            } else {
+                musicNoise(time, 0.045, 0.02, 'highpass', 7200);
+            }
+        }
+    }
+    function musicScheduler() {
+        while (musicNextTime < ctx.currentTime + 0.14) {
+            scheduleStep(musicStep, musicNextTime);
+            musicStep = (musicStep + 1) % LOOP_STEPS;
+            musicNextTime += STEP_DUR;
+        }
+    }
+    function rampMusic(to, seconds) {
+        if (!musicMaster || !ctx) return;
+        var t = ctx.currentTime;
+        musicMaster.gain.cancelScheduledValues(t);
+        musicMaster.gain.setValueAtTime(musicMaster.gain.value, t);
+        musicMaster.gain.linearRampToValueAtTime(to, t + seconds);
+    }
+    function beginMusic(fadeSeconds) {
+        if (!musicPlaying || !musicOn || musicTimer) return;
+        if (document.hidden) { musicPaused = true; return; }
+        if (!musicMaster) {
+            /* master bus, built once and kept: gentle top-end tame,
+               then a light compressor that only catches peaks —
+               no pumping against the beat */
+            musicMaster = ctx.createGain();
+            musicMaster.gain.value = 0;
+            var tame = ctx.createBiquadFilter();
+            tame.type = 'lowpass';
+            tame.frequency.value = 8500;
+            musicMaster.connect(tame);
+            if (ctx.createDynamicsCompressor) {
+                var comp = ctx.createDynamicsCompressor();
+                comp.threshold.value = -18;
+                comp.knee.value = 24;
+                comp.ratio.value = 3;
+                comp.attack.value = 0.01;
+                comp.release.value = 0.24;
+                tame.connect(comp);
+                comp.connect(ctx.destination);
+            } else {
+                tame.connect(ctx.destination);
+            }
+            /* bass bus: scheduleStep dips this under every kick */
+            musicDuck = ctx.createGain();
+            musicDuck.connect(musicMaster);
+            /* short hall from a generated noise impulse, low in
+               the mix — glues lead, brass and snare together */
+            musicVerbIn = ctx.createGain();
+            if (ctx.createConvolver) {
+                var verbLen = Math.floor(ctx.sampleRate * 1.3);
+                var impulse = ctx.createBuffer(2, verbLen, ctx.sampleRate);
+                for (var ch = 0; ch < 2; ch++) {
+                    var samples = impulse.getChannelData(ch);
+                    for (var s = 0; s < verbLen; s++) {
+                        samples[s] = (Math.random() * 2 - 1) *
+                            Math.pow(1 - s / verbLen, 2.2);
+                    }
+                }
+                var verb = ctx.createConvolver();
+                verb.buffer = impulse;
+                var verbWet = ctx.createGain();
+                verbWet.gain.value = 0.16;
+                musicVerbIn.connect(verb);
+                verb.connect(verbWet);
+                verbWet.connect(musicMaster);
+            }
+            /* dotted-eighth feedback delay for the lead only —
+               echoes land on the grid, darkened each repeat so
+               they sit behind the mix instead of clashing */
+            musicDelayIn = ctx.createGain();
+            var delay = ctx.createDelay(1);
+            delay.delayTime.value = STEP_DUR * 3;
+            var delayTone = ctx.createBiquadFilter();
+            delayTone.type = 'lowpass';
+            delayTone.frequency.value = 1400;
+            var feedback = ctx.createGain();
+            feedback.gain.value = 0.16;
+            var wet = ctx.createGain();
+            wet.gain.value = 0.07;
+            musicDelayIn.connect(delay);
+            delay.connect(delayTone);
+            delayTone.connect(feedback);
+            feedback.connect(delay);
+            delay.connect(wet);
+            wet.connect(musicMaster);
+        }
+        musicStep = 0;
+        musicNextTime = ctx.currentTime + 0.07;
+        rampMusic(MUSIC_VOL, fadeSeconds || 0.4);
+        musicTimer = window.setInterval(musicScheduler, 25);
+        musicScheduler();
+    }
+    function startMusic(fadeSeconds) {
+        if (musicPlaying || !musicOn || !entered) return;
+        musicPlaying = true;
+        musicPaused = false;
+        whenRunning(function () { beginMusic(fadeSeconds); });
+    }
+    function stopMusic() {
+        musicPlaying = false;
+        musicPaused = false;
+        if (musicTimer) { window.clearInterval(musicTimer); musicTimer = null; }
+        /* the bus (master + delay + compressor) stays built; just
+           fade it out — already-scheduled notes die with the fade,
+           and restarting reuses the same polished chain */
+        rampMusic(0, 0.25);
+    }
+    /* pause in a hidden tab, pick the loop back up where it left
+       off when the visitor returns (only if music is still on) */
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            if (musicPlaying && musicTimer) {
+                musicPaused = true;
+                window.clearInterval(musicTimer);
+                musicTimer = null;
+                rampMusic(0, 0.08);
+            }
+        } else if (musicPlaying && musicPaused && musicOn && ctx &&
+                   ctx.state === 'running') {
+            musicPaused = false;
+            musicNextTime = ctx.currentTime + 0.06;
+            rampMusic(MUSIC_VOL, 0.3);
+            musicTimer = window.setInterval(musicScheduler, 25);
+            musicScheduler();
+        } else if (!musicPlaying && entered && musicOn && ctx &&
+                   ctx.state === 'running') {
+            startMusic(0.4);
+        }
+    });
+    /* Clear but gentle tick for the scroll-reveal module: one sine
+       blip as a section/card rises into view, throttled so a fast
+       scroll reads as a soft patter instead of a machine gun. It
+       only plays if the context is already running (a previous
+       touch unlocked it) — it never queues or resumes on its own,
+       so it can never fire late or out of sync with the hand. */
+    window.__nextorjaRevealTick = function () {
+        if (!sfxOn || !ctx || ctx.state !== 'running') return;
+        var now = performance.now();
+        if (now - introEnteredAt < 700) return;
+        if (now - lastTick < 180) return;
+        lastTick = now;
+        blip(1175, 0, 0.055, 0.038, 'sine');
+    };
+    var PRESSABLE = 'a, button, .skill-card, .research-card, .education-card, .other-post-card';
+    var pressedEl = null;
+    var pressX = 0, pressY = 0;
+    function clearPressed() {
+        if (pressedEl) pressedEl.classList.remove('is-pressed');
+        pressedEl = null;
+    }
+    document.addEventListener('pointerdown', function (event) {
+        /* unlock/resume audio on the first touch anywhere, even one
+           that only starts a scroll — that is what makes the
+           reveal ticks during that same scroll audible */
+        ensureCtx();
+        var el = event.target.closest ? event.target.closest(PRESSABLE) : null;
+        var inIntro = event.target.closest ? event.target.closest('#intro') : null;
+        if (inIntro) {
+            if (!introSoundPlayed) {
+                introSoundPlayed = true;
+                whenRunning(enterSound);
+                buzz();
+            }
+            return;
+        }
+        /* title screen skipped this session: the first touch in the
+           portfolio is the gesture that starts the battle theme
+           (except the MUSIC toggle itself, which starts/stops it
+           on its own — pressing it to turn music off must not
+           start the theme first) */
+        if (el !== musicToggle) startMusic(0.5);
+        if (!el) return;
+        /* visual dip lands with the finger, on every pressable */
+        clearPressed();
+        pressedEl = el;
+        pressX = event.clientX;
+        pressY = event.clientY;
+        el.classList.add('is-pressed');
+        if (isToggle(el)) return; /* each toggle plays its own confirm */
+        whenRunning(pressSound);
+        buzz();
+    }, { passive: true });
+    /* the dip lifts on release, and the moment the touch turns
+       into a scroll drag — so the press effect stays in sync with
+       the hand instead of sticking while the page moves */
+    document.addEventListener('pointerup', clearPressed, { passive: true });
+    document.addEventListener('pointercancel', clearPressed, { passive: true });
+    document.addEventListener('pointermove', function (event) {
+        if (!pressedEl) return;
+        var dx = event.clientX - pressX;
+        var dy = event.clientY - pressY;
+        if (dx * dx + dy * dy > 144) clearPressed();
+    }, { passive: true });
+    /* belt and braces for browsers that only honour touchend/click
+       as the unlocking gesture: resume again there (no sound is
+       scheduled from these, so nothing can double-play) */
+    document.addEventListener('touchend', function () {
+        if (ctx && ctx.state !== 'running') ensureCtx();
+    }, { passive: true });
+    document.addEventListener('keydown', function (event) {
+        if (event.repeat) return;
+        var introUp = document.getElementById('intro');
+        if (introUp && !introUp.classList.contains('leaving') && (event.key === 'Enter' || event.key === 'Escape')) {
+            if (!introSoundPlayed) {
+                introSoundPlayed = true;
+                whenRunning(enterSound);
+            }
+            return;
+        }
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        var el = event.target.closest ? event.target.closest('a, button') : null;
+        if (!el || isToggle(el)) return;
+        startMusic(0.5);
+        whenRunning(pressSound);
+    });
+    /* faint hover tick, mouse only, and only once the visitor has
+       already pressed something (context exists and is running) */
+    document.addEventListener('pointerover', function (event) {
+        if (event.pointerType !== 'mouse' || !sfxOn || !ctx || ctx.state !== 'running') return;
+        var el = event.target.closest ? event.target.closest('a, button') : null;
+        if (!el || isToggle(el)) return;
+        if (el.contains(event.relatedTarget)) return;
+        var now = performance.now();
+        if (now - lastHover < 90) return;
+        lastHover = now;
+        blip(1319, 0, 0.03, 0.02);
+    });
+    /* Each toggle flips on pointerdown like every other press, so
+       the confirm blip lands with the finger; the click that
+       follows a real tap is swallowed, while a keyboard/assistive
+       click (no preceding pointerdown) still flips it. */
+    function wireToggle(el, flip) {
+        if (!el) return;
+        var lastPointer = 0;
+        el.addEventListener('pointerdown', function () {
+            lastPointer = performance.now();
+            flip();
+        });
+        el.addEventListener('click', function () {
+            if (performance.now() - lastPointer < 700) return;
+            flip();
+        });
+    }
+    /* MUSIC: theme song only — press/scroll/hover/enter effects
+       keep working with the music off (the confirm blip below is
+       itself an SFX, so it still sounds when music turns off) */
+    wireToggle(musicToggle, function () {
+        musicOn = !musicOn;
+        musicToggle.setAttribute('aria-pressed', String(musicOn));
+        musicToggle.setAttribute('aria-label', musicOn ? 'Music on. Turn music off' : 'Music off. Turn music on');
+        musicToggle.textContent = musicOn ? '♪ MUSIC ON' : '♪ MUSIC OFF';
+        whenRunning(pressSound); /* confirm first, so it can't duck the fade-in */
+        if (musicOn) {
+            startMusic(0.4);
+        } else {
+            stopMusic();
+        }
+    });
+    /* SFX: press/scroll/hover/enter effects only — the theme
+       keeps playing with the effects off */
+    wireToggle(sfxToggle, function () {
+        sfxOn = !sfxOn;
+        sfxToggle.setAttribute('aria-pressed', String(sfxOn));
+        sfxToggle.setAttribute('aria-label', sfxOn ? 'Sound effects on. Turn sound effects off' : 'Sound effects off. Turn sound effects on');
+        sfxToggle.textContent = sfxOn ? 'SFX ON' : 'SFX OFF';
+        if (sfxOn) whenRunning(pressSound);
+    });
+})();
+
+/* Scroll reveal: sections and cards fade + rise a little the
+   first time they scroll into view, with a very soft tick from
+   the sound module at the same moment (throttled there, and
+   silent until a touch has unlocked audio). The trigger sits a
+   little BELOW the viewport edge and the stagger is short, so
+   the rise starts with the hand's scroll instead of trailing
+   behind it. Observing waits for the title screen to be
+   dismissed, so nothing reveals unseen behind it. Skipped
+   entirely for reduced-motion visitors; classes are cleaned up
+   after the rise so hover/press effects stay snappy. */
+(function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    var targets = document.querySelectorAll(
+        '.section, .skill-card, .quest, .research-featured, ' +
+        '.research-card, .education-card, .other-post-card, ' +
+        '.party-roster, .ability-chips, .contact-inner'
+    );
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var el = entry.target;
+            observer.unobserve(el);
+            el.classList.add('in');
+            if (window.__nextorjaRevealTick) window.__nextorjaRevealTick();
+            window.setTimeout(function () {
+                el.classList.remove('reveal', 'in');
+                el.style.transitionDelay = '';
+            }, 650);
+        });
+    }, { threshold: 0.01, rootMargin: '0px 0px 28px 0px' });
+    function startObserving() {
+        targets.forEach(function (el, index) {
+            el.classList.add('reveal');
+            if (!el.classList.contains('section') && !el.classList.contains('contact-inner')) {
+                el.style.transitionDelay = ((index % 3) * 35) + 'ms';
+            }
+            observer.observe(el);
+        });
+    }
+    if (document.documentElement.classList.contains('intro-lock')) {
+        document.addEventListener('nextorja:enter', startObserving, { once: true });
+    } else {
+        startObserving();
+    }
+})();
+</script>
 </body>
-                          </html>
+</html>
