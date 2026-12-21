@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<!-- only light: stops forced/auto browser dark from recoloring day mode; site night toggle sets color-scheme:dark in CSS -->
+<meta name="color-scheme" content="only light">
 <script>
 /* Title screen shows once per session: decide before first paint
    so a refresh in the same session never flashes the intro. */
@@ -731,7 +732,7 @@ try{
 
 <button type="button" class="press-start-btn" id="press-start-btn">PRESS START</button>
 <div class="minimap" id="minimap"><button type="button" class="minimap-toggle" id="minimap-toggle" aria-expanded="false">PETA</button><div class="weather-chip" id="weather-chip">SUMMER</div><div class="minimap-dots" id="minimap-dots"></div></div>
-<div class="pet-slime" id="pet-slime" aria-hidden="true"><span></span></div>
+<div class="pet-slime" id="pet-slime" role="button" tabindex="0" aria-label="Pet slime. Tap to say hi"><span class="slime-body"></span><span class="slime-bubble" aria-hidden="true">♥</span></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="levelup-banner" id="levelup-banner" aria-hidden="true">LEVEL UP!<small>LV.99 → LV.100</small></div>
 <div class="coin-layer" id="coin-layer" aria-hidden="true"></div>
@@ -1826,6 +1827,13 @@ window.setTimeout(function(){var l=$('#loading-screen');if(l){l.classList.add('d
 var xpFill=$('#xp-fill'),xpTip=$('#xp-tip'),slime=$('#pet-slime'),ticking=false;
 function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;var h=document.documentElement;var max=h.scrollHeight-innerHeight;var p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;xpFill.style.width=(p*100)+'%';xpTip.style.left=(p*100)+'%';if(slime)slime.style.top=(18+p*62)+'%';})}
 addEventListener('scroll',onScroll,{passive:true});onScroll();
+/* pet slime press: love bubble + hearts, mouse click and tap alike */
+if(slime){var slimeTimer=0,lastSlimePress=0;
+function spawnHearts(){for(var i=0;i<6;i++){var h=document.createElement('span');h.className='slime-heart';h.textContent='♥';h.style.left=(28+Math.random()*44)+'%';h.style.fontSize=(13+Math.random()*9)+'px';h.style.animationDelay=(i*0.07)+'s';h.style.setProperty('--sway',((Math.random()*36)-18)+'px');h.style.setProperty('--sway2',((Math.random()*52)-26)+'px');h.style.setProperty('--tilt',((Math.random()*36)-18)+'deg');slime.appendChild(h);(function(h){setTimeout(function(){h.remove()},1700)})(h)}}
+function pressSlime(){var now=Date.now();if(now-lastSlimePress<350)return;lastSlimePress=now;slime.classList.add('excited');spawnHearts();clearTimeout(slimeTimer);slimeTimer=setTimeout(function(){slime.classList.remove('excited')},1500)}
+slime.addEventListener('pointerdown',pressSlime);
+slime.addEventListener('click',pressSlime);
+slime.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pressSlime()}});}
 /* PRESS START back to intro */
 $('#press-start-btn').addEventListener('click',function(){if(window.__nextorjaShowIntro)window.__nextorjaShowIntro()});
 /* fluctuating stat bars */
