@@ -1339,3 +1339,32 @@ body.night .minimap-toggle{background:#101613;color:var(--gold)}
 body.night .minimap-dots button{background:#173324;color:#eafff2}
 body.night .minimap-dots button:hover{background:var(--gold);color:var(--ink)}
 body.night .slime-bubble{background:#fff;color:#ff5964}
+
+/* ===== approved preview sync: stats/XP/night/queue/weather/slime/map/nav ===== */
+.xp-bar{height:18px;padding:3px 8px}
+.hud{top:18px;margin-top:18px}
+.stat-item strong{font-size:28px!important}
+.stat-item strong [data-count]{font-size:44px;line-height:1}
+.stat-item p span:last-child{font-size:27px!important}
+@media(max-width:700px){.stat-item strong{font-size:22px!important}.stat-item strong [data-count]{font-size:34px}.stat-item p span:last-child{font-size:20px!important}.hud nav{flex-wrap:wrap;justify-content:center;max-width:100%}}
+body.night .research-featured{background:#33290f;color:#fff3c4}
+body.night .research-featured h3{color:#fff3c4}
+body.night .research-featured p{color:#f0e2b6}
+.status-head{white-space:nowrap;font-size:9.5px}
+.status-head>span:first-child{white-space:nowrap}
+@keyframes intro-blink{0%,62%{opacity:1}63%,100%{opacity:.55}}
+.intro-enter{color:var(--gold)}
+.pet-slime{left:20px;width:56px;height:44px}
+@media(max-width:700px){.pet-slime{left:14px;width:48px;height:38px}}
+.minimap{right:18px;max-width:calc(100vw - 36px)}
+@media(max-width:700px){.minimap{right:14px}}
+.research-grid>.research-card:last-child:nth-child(odd){grid-column:auto;justify-self:stretch;width:auto;margin:0}
+.tap-spark{background:#ff2fb3;border-color:#00e5ff;box-shadow:0 0 10px #ff2fb3}
+.tap-spark:nth-child(even){background:#00e5ff;border-color:#ff2fb3}
+.tap-ring{border-color:#ff2fb3;box-shadow:0 0 0 2px #00e5ff}
+body.weather-snow .lantern,body.weather-snow .firefly,body.raining .lantern,body.raining .firefly{display:none!important}
+body:not(.night) .summer-layer{display:block}
+body.night .summer-layer{display:none!important}
+body.weather-snow .summer-layer,body.raining .summer-layer{display:none!important}
+.lightning-bolt{left:6vw;right:auto}
+.hud nav{flex-wrap:wrap}
