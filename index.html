@@ -961,6 +961,7 @@ try{
 <!-- PRESS START: back to the title screen -->
 <button type="button" class="press-start" id="press-start" aria-label="Press Start — back to the title screen">PRESS START ▶</button>
 
+
 <script>
 /* Intro / title screen: only pressing the PRESS ENTER button
    itself (click/tap on it, or the Enter key) dismisses it into
@@ -1507,27 +1508,130 @@ try{
        six of them, so a 6/8 bar is 12 steps */
     var BASE_STEP = 60 / 90 / 6;
     var STEP_DUR = BASE_STEP;
-    /* BGM variation per area: same boss theme, but each
-       section re-voices it — tempo, lead instrument and the
-       drum/arp/pad balance shift as you travel, like moving
-       between game areas. Changes land on the next scheduled
-       step (notes are only queued 0.18s ahead), so the loop
-       never stutters or restarts. */
+    /* Theme song per area: every section is a genuinely
+       different little theme, like walking into a new town
+       in an RPG — not the boss loop re-voiced. Each area
+       has its OWN chord progression and key (CHORD_SETS),
+       its own melody written for those chords (MELODIES),
+       a clearly different tempo, its own drum groove and
+       bass pattern (GROOVES / BASS_GROOVES below: gallop,
+       bounce, march, music box with no drums at all, soft,
+       guild, sparse pluck, fanfare) and its own lead
+       instrument (brass / chip square / music-box sine /
+       soft triangle / pluck). Hero keeps the boss theme,
+       Skills is a bright C-major chip town tune, Quests a
+       D-minor march, Research a slow Eb music box, Educa-
+       tion a gentle G-major climb, Party a cheerful F-major
+       guild hall, Side Quests a quirky A-minor pluck and
+       Contact a fast G-major fanfare. On a section change
+       the old theme dips out, a four-note chime in the new
+       key rings, and the new theme starts from its first
+       bar — the separation is unmistakable. Weather still
+       re-voices on top of whichever theme is playing. */
+    /* per bar: [bass root (MIDI), chord tones] */
+    var CHORD_SETS = {
+        hero: [          /* Em - D - C - B, Andalusian descent */
+            [40, [64, 67, 71, 76]], [38, [62, 66, 69, 74]],
+            [36, [60, 64, 67, 72]], [35, [59, 63, 66, 71]]
+        ],
+        skills: [        /* C - G - Am - F, bright town */
+            [36, [60, 64, 67, 72]], [43, [59, 62, 67, 71]],
+            [45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]]
+        ],
+        experience: [    /* Dm - Bb - F - A, dark march */
+            [38, [62, 65, 69, 74]], [46, [58, 62, 65, 70]],
+            [41, [57, 60, 65, 69]], [45, [57, 61, 64, 69]]
+        ],
+        research: [      /* Eb - Cm - Ab - Bb, music box */
+            [39, [63, 67, 70, 75]], [36, [60, 63, 67, 72]],
+            [44, [56, 60, 63, 68]], [46, [58, 62, 65, 70]]
+        ],
+        education: [     /* G - Em - C - D, gentle climb */
+            [43, [59, 62, 67, 71]], [40, [59, 64, 67, 71]],
+            [36, [60, 64, 67, 72]], [38, [62, 66, 69, 74]]
+        ],
+        contributions: [ /* F - C - Dm - Bb, guild hall */
+            [41, [57, 60, 65, 69]], [36, [60, 64, 67, 72]],
+            [38, [62, 65, 69, 74]], [46, [58, 62, 65, 70]]
+        ],
+        other: [         /* Am - E - F - E, quirky side quest */
+            [45, [57, 60, 64, 69]], [40, [56, 59, 64, 68]],
+            [41, [57, 60, 65, 69]], [40, [56, 59, 64, 68]]
+        ],
+        contact: [       /* G - D - Em - C, fanfare */
+            [43, [62, 67, 71, 74]], [38, [62, 66, 69, 74]],
+            [40, [64, 67, 71, 76]], [36, [60, 64, 67, 72]]
+        ]
+    };
     var MOODS = {
-        hero:          { tempo: 1,    lead: 'sawtooth', leadVol: 1,    arp: 1,    bass: 1,    drums: 1,    pad: 1,    stab: 1 },
-        skills:        { tempo: 0.96, lead: 'square',   leadVol: 0.8,  arp: 1.15, bass: 0.9,  drums: 0.75, pad: 1,    stab: 0.7 },
-        experience:    { tempo: 1.03, lead: 'sawtooth', leadVol: 0.95, arp: 0.9,  bass: 1.05, drums: 1,    pad: 0.9,  stab: 1 },
-        research:      { tempo: 1.12, lead: 'triangle', leadVol: 1.3,  arp: 0.65, bass: 0.75, drums: 0.45, pad: 1.25, stab: 0.5 },
-        education:     { tempo: 1.08, lead: 'triangle', leadVol: 1.2,  arp: 1,    bass: 0.8,  drums: 0.55, pad: 1.15, stab: 0.6 },
-        contributions: { tempo: 0.98, lead: 'square',   leadVol: 0.85, arp: 1.25, bass: 0.95, drums: 0.85, pad: 1,    stab: 0.8 },
-        'other-posts': { tempo: 0.94, lead: 'square',   leadVol: 0.8,  arp: 1.1,  bass: 0.9,  drums: 0.8,  pad: 0.9,  stab: 0.7 },
-        contact:       { tempo: 1,    lead: 'sawtooth', leadVol: 1,    arp: 1,    bass: 1,    drums: 1,    pad: 1,    stab: 1.1 }
+        hero:          { tempo: 1,    melody: 'hero',          chords: 'hero',          groove: 'boss',    bassGroove: 'gallop', lead: 'sawtooth', leadStyle: 'brass', leadVol: 1,    arp: 1,    arpType: 'sawtooth', arpPattern: [0,1,2,3,2,1],  bass: 1,    bassType: 'sawtooth', drums: 1,    pad: 1,    padType: 'sawtooth', stab: 1 },
+        skills:        { tempo: 0.82, melody: 'skills',        chords: 'skills',        groove: 'bounce',  bassGroove: 'hop',    lead: 'square',   leadStyle: 'chip',  leadVol: 0.72, arp: 1.15, arpType: 'square',   arpPattern: [0,2,1,3,2,1],  bass: 0.95, bassType: 'square',   drums: 0.8,  pad: 0.25, padType: 'triangle', stab: 0 },
+        experience:    { tempo: 0.92, melody: 'experience',    chords: 'experience',    groove: 'march',   bassGroove: 'march',  lead: 'sawtooth', leadStyle: 'brass', leadVol: 1.05, arp: 0.45, arpType: 'sawtooth', arpPattern: [-1,1,-1,2,-1,1], bass: 1.15, bassType: 'sawtooth', drums: 1.05, pad: 0.6,  padType: 'sawtooth', stab: 0.9 },
+        research:      { tempo: 1.45, melody: 'research',      chords: 'research',      groove: 'box',     bassGroove: 'whole',  lead: 'sine',     leadStyle: 'box',   leadVol: 2.1,  arp: 0.55, arpType: 'sine',     arpPattern: [3,-1,2,-1,1,-1], arpOctave: 12, arpLen: 3.2, bass: 0.6,  bassType: 'triangle', drums: 0,    pad: 1.25, padType: 'triangle', stab: 0 },
+        education:     { tempo: 1.22, melody: 'education',     chords: 'education',     groove: 'soft',    bassGroove: 'half',   lead: 'triangle', leadStyle: 'soft',  leadVol: 1.45, arp: 0.8,  arpType: 'triangle', arpPattern: [0,1,2,1,2,3],  arpLen: 2.2, bass: 0.7,  bassType: 'triangle', drums: 0.35, pad: 1.15, padType: 'triangle', stab: 0 },
+        contributions: { tempo: 0.86, melody: 'contributions', chords: 'contributions', groove: 'guild',   bassGroove: 'hop',    lead: 'square',   leadStyle: 'chip',  leadVol: 0.78, arp: 1.2,  arpType: 'square',   arpPattern: [0,2,3,2,1,2],  bass: 1,    bassType: 'square',   drums: 0.9,  pad: 0.35, padType: 'triangle', stab: 0.5 },
+        'other-posts': { tempo: 1.08, melody: 'other',         chords: 'other',         groove: 'sparse',  bassGroove: 'sync',   lead: 'triangle', leadStyle: 'pluck', leadVol: 1.5,  arp: 0.9,  arpType: 'triangle', arpPattern: [2,-1,-1,3,-1,-1], arpLen: 1.4, bass: 0.85, bassType: 'triangle', drums: 0.6,  pad: 0.5,  padType: 'triangle', stab: 0 },
+        contact:       { tempo: 0.78, melody: 'contact',       chords: 'contact',       groove: 'fanfare', bassGroove: 'drive',  lead: 'sawtooth', leadStyle: 'brass', leadVol: 1.1,  arp: 1.1,  arpType: 'sawtooth', arpPattern: [0,1,2,3,2,3],  bass: 1.1,  bassType: 'sawtooth', drums: 1.1,  pad: 0.9,  padType: 'sawtooth', stab: 1.25 }
     };
     var mood = MOODS.hero;
+    /* Weather re-voices the theme too, on top of the area mood:
+       rain slows the tempo and softens lead/drums/arp, snow
+       slows a little and adds tiny bells, summer lifts the
+       tempo and brightens the arp. Changes land on the next
+       scheduled step, so the loop never stutters. */
+    var weatherMusic = 'clear'; /* clear | rain | snow | summer */
+    var WEATHER_TEMPO = { clear: 1, rain: 1.18, snow: 1.1, summer: 0.94 };
+    function applyTempo() {
+        STEP_DUR = BASE_STEP * mood.tempo *
+            (WEATHER_TEMPO[weatherMusic] || 1);
+        /* keep the lead echo on the new theme's grid */
+        if (musicDelay && ctx) {
+            musicDelay.delayTime.setTargetAtTime(
+                STEP_DUR * 3, ctx.currentTime, 0.05);
+        }
+    }
+    var lastMoodChime = -10;
     window.__nextorjaSetMood = function (name) {
         if (!MOODS[name] || mood === MOODS[name]) return;
         mood = MOODS[name];
-        STEP_DUR = BASE_STEP * mood.tempo;
+        applyTempo();
+        if (ctx && musicPlaying && musicOn && entered &&
+                !document.hidden && !audioAway) {
+            /* the new theme starts from its own first bar,
+               not mid-phrase in the old one — that restart,
+               with the old theme dipping out under a chime
+               in the new key, is what makes each section
+               feel like a different song. Fast scrolling
+               through several sections restarts each time
+               but only chimes/dips once a second. */
+            musicStep = 0;
+            musicNextTime = ctx.currentTime + 0.30;
+            if (ctx.currentTime - lastMoodChime > 0.9) {
+                lastMoodChime = ctx.currentTime;
+                if (musicMaster) {
+                    var t = ctx.currentTime;
+                    var g = musicMaster.gain;
+                    g.cancelScheduledValues(t);
+                    g.setValueAtTime(g.value, t);
+                    g.linearRampToValueAtTime(MUSIC_VOL * 0.18, t + 0.14);
+                    g.linearRampToValueAtTime(MUSIC_VOL, t + 0.55);
+                }
+                /* four-note chime: the new section's first
+                   chord, in its own lead instrument */
+                var tones = (CHORD_SETS[mood.chords] ||
+                    CHORD_SETS.hero)[0][1];
+                tones.forEach(function (note, i) {
+                    musicTone(note + 12,
+                        ctx.currentTime + 0.05 + i * 0.09, 0.45,
+                        mood.lead, 0.05, BELL_OPTS);
+                });
+            }
+        }
+    };
+    window.__nextorjaSetWeatherMusic = function (kind) {
+        if (!WEATHER_TEMPO[kind] || kind === weatherMusic) return;
+        weatherMusic = kind;
+        applyTempo();
     };
     /* lookahead scheduling: a 50ms timer keeps notes queued
        0.18s ahead on the audio clock, so a busy main thread
@@ -1536,13 +1640,45 @@ try{
     var LOOKAHEAD_MS = 50;
     var SCHEDULE_AHEAD = 0.18;
     var LOOP_STEPS = 48;         /* 4 bars x 12 steps */
-    /* per bar: [bass root (MIDI), chord tones] */
-    var BARS = [
-        [40, [64, 67, 71, 76]], /* Em: E  G  B  E  */
-        [38, [62, 66, 69, 74]], /* D:  D  F# A  D  */
-        [36, [60, 64, 67, 72]], /* C:  C  E  G  C  */
-        [35, [59, 63, 66, 71]]  /* B:  B  D# F# B  (dominant) */
-    ];
+    /* Drum groove per theme: which steps of the 12-step
+       6/8 bar get kick / snare / hats, and whether the
+       epic dressing (timpani, crash, riser, last-bar fill,
+       brass stab) plays at all. Research has no drums,
+       Education only a soft downbeat thump, Skills bounces
+       on offbeat hats, Quests marches snare on 3 and 9 —
+       the rhythm alone tells the sections apart. */
+    var GROOVES = {
+        boss:    { kick: [0,10],   kickVol: 1,   snare: [6],    snareVol: 1,    hats: 'eighth', timpani: true,  crash: true,  fill: true,  riser: true,  stabAt: 9 },
+        bounce:  { kick: [0,6],    kickVol: 0.8, snare: [9],    snareVol: 0.45, hats: 'off',    timpani: false, crash: false, fill: false, riser: false, stabAt: -1 },
+        march:   { kick: [0,6],    kickVol: 1,   snare: [3,9],  snareVol: 0.8,  hats: 'dotted', timpani: true,  crash: false, fill: false, riser: false, stabAt: 9 },
+        box:     { kick: [],       kickVol: 0,   snare: [],     snareVol: 0,    hats: 'none',   timpani: false, crash: false, fill: false, riser: false, stabAt: -1 },
+        soft:    { kick: [0],      kickVol: 0.5, snare: [],     snareVol: 0,    hats: 'dotted', timpani: false, crash: false, fill: false, riser: false, stabAt: -1 },
+        guild:   { kick: [0,6],    kickVol: 0.85,snare: [6],    snareVol: 0.7,  hats: 'eighth', timpani: false, crash: false, fill: false, riser: false, stabAt: 9 },
+        sparse:  { kick: [0],      kickVol: 0.7, snare: [9],    snareVol: 0.5,  hats: 'none',   timpani: false, crash: false, fill: false, riser: false, stabAt: -1 },
+        fanfare: { kick: [0,6,10], kickVol: 1,   snare: [6],    snareVol: 1,    hats: 'eighth', timpani: true,  crash: true,  fill: true,  riser: true,  stabAt: 9 }
+    };
+    /* Bass pattern per theme: step -> [semitone offset from
+       the chord root, length in steps, volume]. Only the
+       boss gallops on every 16th; town themes hop root-
+       octave-fifth, the march pulses eighths, the music
+       box holds one soft root per bar. */
+    var BASS_GROOVES = {
+        hop:   { 0: [0,2.6,1], 3: [12,2.6,0.8], 6: [7,2.6,0.95], 9: [12,2.6,0.8] },
+        march: { 0: [0,1.8,1], 2: [0,1.8,0.8], 4: [0,1.8,0.85], 6: [0,1.8,1], 8: [0,1.8,0.8], 10: [7,1.8,0.9] },
+        whole: { 0: [0,11.5,1] },
+        half:  { 0: [0,5.6,1], 6: [7,5.6,0.9] },
+        sync:  { 0: [0,1.9,1], 4: [12,1.9,0.85], 9: [7,2.6,0.9] },
+        drive: { 0: [0,1.8,1], 2: [12,1.8,0.75], 4: [0,1.8,0.85], 6: [0,1.8,1], 8: [12,1.8,0.75], 10: [7,1.8,0.9] }
+    };
+    function bassAt(kind, inBar, filling) {
+        if (kind === 'gallop' || !BASS_GROOVES[kind]) {
+            var accent = inBar % 6 === 0 ? 1 :
+                (inBar % 2 === 0 ? 0.85 : 0.6);
+            return [filling ? 0 : BASS_PATTERN[inBar], 0.85,
+                accent * (filling ? 0.7 : 1)];
+        }
+        return BASS_GROOVES[kind][inBar] || null;
+    }
     /* heroic lead as [MIDI note, length in 16th steps]
        (0 = rest), 4 bars of 12 steps. Each bar the lead
        calls for three dotted eighths — climbing the Em
@@ -1557,14 +1693,68 @@ try{
         [84,3],[79,3],[76,3],[0,3],  /* C:  C  G  E  - */
         [78,3],[75,3],[71,3],[0,3]   /* B:  F# D# B  - */
     ];
-    var melodyAt = {};
-    (function () {
-        var at = 0;
-        MELODY.forEach(function (note) {
-            if (note[0]) melodyAt[at] = note;
+    /* one melody per section theme, each written for its
+       own chord progression and key above, on the same
+       48-step grid: Skills bounces in short chip hops,
+       Quests marches low root-root-climb, Research holds
+       long music-box notes with air between them, Educa-
+       tion climbs gently, Party hops cheerfully, Side
+       Quests plucks with rests, Contact fanfares up high */
+    var MELODIES = {
+        hero: MELODY,
+        skills: [          /* C major town bounce */
+            [76,2],[79,2],[84,2],[79,2],[76,2],[0,2],
+            [74,2],[79,2],[83,2],[79,2],[74,2],[0,2],
+            [76,2],[81,2],[84,2],[81,2],[76,2],[0,2],
+            [77,2],[81,2],[79,2],[76,2],[74,2],[0,2]
+        ],
+        experience: [      /* D minor march */
+            [74,3],[74,3],[77,3],[74,3],
+            [70,3],[70,3],[74,3],[70,3],
+            [72,3],[72,3],[77,3],[72,3],
+            [73,3],[73,3],[76,3],[81,3]
+        ],
+        research: [        /* Eb music box, long + sparse */
+            [82,6],[0,3],[79,3],
+            [84,6],[0,3],[79,3],
+            [80,6],[0,3],[75,3],
+            [82,6],[0,3],[77,3]
+        ],
+        education: [       /* G major gentle climb */
+            [71,3],[74,3],[79,3],[74,3],
+            [71,3],[76,3],[79,3],[76,3],
+            [72,3],[76,3],[79,3],[84,3],
+            [81,3],[78,3],[74,3],[0,3]
+        ],
+        contributions: [   /* F major guild hall */
+            [77,3],[81,3],[84,3],[81,3],
+            [79,3],[84,3],[79,3],[76,3],
+            [81,3],[86,3],[81,3],[77,3],
+            [82,3],[79,3],[77,3],[74,3]
+        ],
+        other: [           /* A minor quirky pluck */
+            [76,2],[0,2],[72,2],[0,2],[81,2],[0,2],
+            [80,2],[0,2],[76,2],[0,2],[71,2],[0,2],
+            [77,2],[0,2],[81,2],[0,2],[84,2],[0,2],
+            [83,2],[0,2],[80,2],[0,2],[76,4]
+        ],
+        contact: [         /* G major fanfare */
+            [79,3],[83,3],[86,3],[83,3],
+            [86,3],[81,3],[78,3],[81,3],
+            [88,3],[83,3],[79,3],[83,3],
+            [84,3],[79,3],[76,3],[79,3]
+        ]
+    };
+    var MELODY_MAPS = {};
+    Object.keys(MELODIES).forEach(function (key) {
+        var map = {}, at = 0;
+        MELODIES[key].forEach(function (note) {
+            if (note[0]) map[at] = note;
             at += note[1];
         });
-    })();
+        MELODY_MAPS[key] = map;
+    });
+    var melodyAt = MELODY_MAPS.hero;
     /* galloping 16th bass: root pedal through each dotted
        beat with the octave kicking on its last eighth */
     var BASS_PATTERN = [0,0,0,0,12,0, 0,0,0,0,12,0];
@@ -1582,6 +1772,7 @@ try{
     var musicNextTime = 0;
     var musicMaster = null;
     var musicDelayIn = null;
+    var musicDelay = null;
     var musicVerbIn = null;
     var musicDuck = null; /* bass bus, dipped under every kick */
     var noiseBuffer = null;
@@ -1601,6 +1792,17 @@ try{
     var PAD_OPTS = { hold: true, attack: 0.18, filter: 850,
         filterEnd: 650, detune: 7, verb: 0.6 };
     var ARP_OPTS = { filter: 4200, filterEnd: 2300, verb: 0.18 };
+    /* snow bells: a soft sine ping an octave up, long decay */
+    var BELL_OPTS = { attack: 0.003, filter: 6500, send: 0.3, verb: 0.55 };
+    /* lead voices per theme style: chip = short square blip
+       (town/guild), box = long sine music-box decay, soft =
+       gentle held triangle, pluck = short triangle ping;
+       brass keeps LEAD_OPTS with its octave double */
+    var CHIP_OPTS = { attack: 0.004, filter: 5200, send: 0.08, verb: 0.12 };
+    var BOX_OPTS = { attack: 0.003, filter: 6500, send: 0.25, verb: 0.6 };
+    var SOFT_OPTS = { hold: true, attack: 0.03, filter: 2400,
+        filterEnd: 1600, send: 0.18, verb: 0.45 };
+    var PLUCK_OPTS = { attack: 0.004, filter: 3200, send: 0.15, verb: 0.25 };
     var BASS_OPTS = { filter: 750, filterEnd: 260, q: 0.8, dest: null };
     var STAB_OPTS = { hold: true, attack: 0.014, filter: 3000,
         filterEnd: 1100, detune: 5, verb: 0.4 };
@@ -1808,59 +2010,101 @@ try{
     function scheduleStep(step, time) {
         var bar = Math.floor(step / 12);
         var inBar = step % 12;
-        var chord = BARS[bar];
-        var filling = (bar === 3 && inBar >= 9);
-        var lead = melodyAt[step];
-        if (lead) { /* heroic brass lead, softly octave-doubled,
-                       vibrato blooming on the held notes */
+        /* this section's own theme: its chords, groove, bass
+           pattern and lead instrument (see MOODS above) */
+        var chord = (CHORD_SETS[mood.chords] || CHORD_SETS.hero)[bar];
+        var groove = GROOVES[mood.groove] || GROOVES.boss;
+        var filling = groove.fill && bar === 3 && inBar >= 9;
+        var lead = (MELODY_MAPS[mood.melody] || melodyAt)[step];
+        /* weather voicing (see __nextorjaSetWeatherMusic) */
+        var wLead = weatherMusic === 'rain' ? 'triangle' : mood.lead;
+        var wLeadVol = weatherMusic === 'rain' ? 0.8
+            : weatherMusic === 'summer' ? 1.12 : 1;
+        var wDrums = weatherMusic === 'rain' ? 0.65
+            : weatherMusic === 'snow' ? 0.8
+            : weatherMusic === 'summer' ? 1.12 : 1;
+        var wArp = weatherMusic === 'rain' ? 0.65
+            : weatherMusic === 'summer' ? 1.35 : 1;
+        var wArpType = weatherMusic === 'rain' ? 'triangle'
+            : weatherMusic === 'summer' ? 'square'
+            : (mood.arpType || 'sawtooth');
+        if (lead) {
             var leadDur = lead[1] * STEP_DUR * 0.96;
-            musicTone(lead[0], time, leadDur, mood.lead, 0.05 * mood.leadVol, LEAD_OPTS);
-            musicTone(lead[0] - 12, time, leadDur, 'sawtooth', 0.022 * mood.leadVol,
-                LEAD_LOW_OPTS);
+            var style = mood.leadStyle || 'brass';
+            var leadOpts = style === 'chip' ? CHIP_OPTS
+                : style === 'box' ? BOX_OPTS
+                : style === 'soft' ? SOFT_OPTS
+                : style === 'pluck' ? PLUCK_OPTS : LEAD_OPTS;
+            musicTone(lead[0], time, leadDur, wLead,
+                0.05 * mood.leadVol * wLeadVol, leadOpts);
+            if (style === 'brass') { /* heroic brass is softly
+                                        octave-doubled, vibrato
+                                        blooming on held notes */
+                musicTone(lead[0] - 12, time, leadDur, 'sawtooth',
+                    0.022 * mood.leadVol * wLeadVol, LEAD_LOW_OPTS);
+            }
+            if (style === 'box' || weatherMusic === 'snow') {
+                /* a tiny bell rides an octave above the lead:
+                   the music box's sparkle, snow's chime */
+                musicTone(lead[0] + 12, time, STEP_DUR * 5, 'sine',
+                    style === 'box' ? 0.014 : 0.016, BELL_OPTS);
+            }
         }
-        /* choir pad: the whole chord held softly under the
-           bar, swelling in slowly so it glues without ever
-           masking the lead or the drums */
+        if (weatherMusic === 'snow' && inBar % 6 === 0) {
+            /* bell chime on each dotted beat, chord tone up high */
+            musicTone(chord[1][inBar === 0 ? 2 : 3] + 12, time,
+                STEP_DUR * 6, 'sine', 0.011, BELL_OPTS);
+        }
+        /* pad: the whole chord held softly under the bar —
+           choir sawtooth for the epic themes, warm triangle
+           for the gentle ones, barely there for chip towns */
         if (inBar === 0) {
             for (var pi = 0; pi < 3; pi++) {
-                musicTone(chord[1][pi], time, STEP_DUR * 12, 'sawtooth',
+                musicTone(chord[1][pi], time, STEP_DUR * 12,
+                    mood.padType || 'sawtooth',
                     0.009 * mood.pad, PAD_OPTS);
             }
-            /* timpani + crash share the downbeat */
-            musicTimpani(time, chord[0] + 12, 0.15, 0.42);
-            if (bar === 0) musicCrash(time, 0.038); /* loop top */
+            if (groove.timpani) {
+                musicTimpani(time, chord[0] + 12, 0.15, 0.42);
+            }
+            if (groove.crash && bar === 0) musicCrash(time, 0.038);
         }
-        /* call and response: the lead rests on the last
-           dotted eighth and the brass/choir stab answers
-           it, exactly on the grid; the last bar gives that
-           slot to the drum fill instead */
-        if (inBar === 9 && bar < 3) {
-            musicStab(time, chord, 0.02 * mood.stab, true);
+        /* call and response on the epic/guild themes: the
+           brass stab answers at the bar's last dotted eighth;
+           the last bar gives that slot to the fill instead */
+        if (mood.stab && inBar === groove.stabAt && bar < 3) {
+            musicStab(time, chord, 0.02 * mood.stab,
+                mood.leadStyle === 'brass');
         }
-        if (bar === 3 && inBar === 6) {
+        if (groove.riser && bar === 3 && inBar === 6) {
             musicRiser(time, STEP_DUR * 6); /* soft swell to restart */
         }
-        /* staccato strings on the six eighths, rising and
-           falling through the chord; resting during the
-           fill so the drums have the stage */
+        /* arpeggio on the six eighths, each theme's own
+           pattern (-1 = rest, so sparse themes breathe);
+           resting during the fill so drums have the stage */
         if (!filling && inBar % 2 === 0) {
             var slot = inBar / 2;
-            musicTone(chord[1][ARP_PATTERN[slot]], time, STEP_DUR * 1.6,
-                'sawtooth', (slot % 3 === 0 ? 0.016 : 0.012) * mood.arp, ARP_OPTS);
+            var arpIdx = (mood.arpPattern || ARP_PATTERN)[slot];
+            if (arpIdx >= 0) {
+                musicTone(chord[1][arpIdx] + (mood.arpOctave || 0),
+                    time, STEP_DUR * (mood.arpLen || 1.6), wArpType,
+                    (slot % 3 === 0 ? 0.016 : 0.012) * mood.arp * wArp,
+                    ARP_OPTS);
+            }
         }
-        /* galloping 16th bass through the duck bus: dipped
-           under every kick (below) and filtered low, so it
-           drives without ever fighting the kick for the
-           same space. Accents follow the dotted beats.
-           During the fill it settles to a quiet root pedal. */
-        var bassAccent = inBar % 6 === 0 ? 1 :
-            (inBar % 2 === 0 ? 0.85 : 0.6);
-        musicTone(chord[0] + (filling ? 0 : BASS_PATTERN[inBar]),
-            time, STEP_DUR * 0.85, 'sawtooth',
-            0.054 * bassAccent * (filling ? 0.7 : 1) * mood.bass, BASS_OPTS);
-        var kicking = (inBar === 0 || inBar === 10) && !filling;
+        /* bass in this theme's own pattern, through the duck
+           bus so it dips under every kick (below) */
+        var bassHit = bassAt(mood.bassGroove, inBar, filling);
+        if (bassHit) {
+            musicTone(chord[0] + bassHit[0], time,
+                STEP_DUR * bassHit[1] * 0.92,
+                mood.bassType || 'sawtooth',
+                0.054 * bassHit[2] * mood.bass, BASS_OPTS);
+        }
+        var kicking = groove.kick.indexOf(inBar) >= 0 && !filling;
         if (kicking) {
-            musicKick(time, (inBar === 0 ? 0.3 : 0.22) * mood.drums);
+            musicKick(time, (inBar === 0 ? 0.3 : 0.22) *
+                groove.kickVol * mood.drums * wDrums);
             if (musicDuck) { /* sidechain dip: bass ducks out of
                                 the kick's way, then breathes back */
                 var duck = musicDuck.gain;
@@ -1869,26 +2113,31 @@ try{
                 duck.linearRampToValueAtTime(1, time + STEP_DUR * 1.6);
             }
         }
-        /* snare alone on the second dotted beat */
-        if (inBar === 6) musicSnare(time, 0.115 * mood.drums);
+        if (groove.snare.indexOf(inBar) >= 0 && !filling) {
+            musicSnare(time, 0.115 * groove.snareVol *
+                mood.drums * wDrums);
+        }
         if (filling) { /* simple last-bar fill on the grid: a
                           timpani boom, then a short snare
                           crescendo into the loop-top crash */
-            if (inBar === 9) musicTimpani(time, 47, 0.14, 0.32);
+            if (inBar === 9) musicTimpani(time, chord[0] + 12, 0.14, 0.32);
             musicSnare(time, 0.045 + (inBar - 9) * 0.025);
         }
-        /* hats on plain eighths only: quiet on the dotted
-           beats, a little brighter between them, one open
-           hat breathing at the end of bar 2; silent
-           through the fill */
-        if (!filling && inBar % 2 === 0 &&
-            (mood.drums >= 0.6 || inBar % 6 === 0)) {
-            if (inBar === 10 && bar === 1) {
-                musicNoise(time, 0.14, 0.018 * mood.drums, 'highpass', 7200);
+        /* hats per groove: plain eighths for epic/guild,
+           offbeats only for the bounce, dotted beats for
+           march/soft, none for music box / sparse pluck */
+        var hatOn = !filling && (
+            (groove.hats === 'eighth' && inBar % 2 === 0) ||
+            (groove.hats === 'off' &&
+                (inBar === 2 || inBar === 4 || inBar === 8 || inBar === 10)) ||
+            (groove.hats === 'dotted' && inBar % 6 === 0));
+        if (hatOn) {
+            if (inBar === 10 && bar === 1 && groove.hats === 'eighth') {
+                musicNoise(time, 0.14, 0.018 * mood.drums * wDrums, 'highpass', 7200);
             } else if (inBar % 6 === 0) {
-                musicNoise(time, 0.035, 0.011 * mood.drums, 'highpass', 7200);
+                musicNoise(time, 0.035, 0.011 * mood.drums * wDrums, 'highpass', 7200);
             } else {
-                musicNoise(time, 0.045, 0.02 * mood.drums, 'highpass', 7200);
+                musicNoise(time, 0.045, 0.02 * mood.drums * wDrums, 'highpass', 7200);
             }
         }
     }
@@ -1984,6 +2233,7 @@ try{
                they sit behind the mix instead of clashing */
             musicDelayIn = ctx.createGain();
             var delay = ctx.createDelay(1);
+            musicDelay = delay;
             delay.delayTime.value = STEP_DUR * 3;
             var delayTone = ctx.createBiquadFilter();
             delayTone.type = 'lowpass';
@@ -2599,7 +2849,16 @@ try{
         if (pressedEl) pressedEl.classList.remove('is-pressed');
         pressedEl = null;
     }
-    document.addEventListener('pointerdown', function (event) {
+    var lastPressAt = 0, lastPressX = -999, lastPressY = -999;
+    function handlePress(event) {
+        /* pointerdown and the desktop mousedown fallback both
+           land here; the pair for one click is deduped so the
+           blip never doubles */
+        var nowMs = performance.now();
+        if (nowMs - lastPressAt < 350 &&
+                Math.abs(event.clientX - lastPressX) < 24 &&
+                Math.abs(event.clientY - lastPressY) < 24) return;
+        lastPressAt = nowMs; lastPressX = event.clientX; lastPressY = event.clientY;
         /* unlock/resume audio on the first touch anywhere, even one
            that only starts a scroll — that is what makes the
            reveal ticks during that same scroll audible */
@@ -2648,6 +2907,11 @@ try{
         if (isToggle(el)) return; /* each toggle plays its own confirm */
         whenRunning(pressSound);
         buzz();
+    }
+    document.addEventListener('pointerdown', handlePress, { passive: true });
+    document.addEventListener('mousedown', function (event) {
+        if (event.button !== undefined && event.button !== 0) return;
+        handlePress(event);
     }, { passive: true });
     /* the dip lifts on release, and the moment the touch turns
        into a scroll drag — so the press effect stays in sync with
@@ -2964,6 +3228,14 @@ try{
         ring.style.top = y + 'px';
         layer.appendChild(ring);
         window.setTimeout(function () { ring.remove(); }, 760);
+        var star = document.createElement('span');
+        star.className = 'sparkle-star';
+        star.textContent = '★';
+        star.style.left = x + 'px';
+        star.style.top = y + 'px';
+        star.style.fontSize = (window.matchMedia('(hover:hover) and (pointer:fine)').matches ? 34 : 28) + 'px';
+        layer.appendChild(star);
+        window.setTimeout(function () { star.remove(); }, 600);
         DIRS.forEach(function (dir, i) {
             var sp = document.createElement('span');
             sp.className = 'sparkle' + (i % 4 ? ' s' + (i % 4 + 1) : '');
@@ -2980,6 +3252,14 @@ try{
         });
     }
     document.addEventListener('pointerdown', function (event) {
+        burst(event.clientX, event.clientY);
+    }, { passive: true });
+    /* desktop mouse: mousedown fires even where a browser or
+       embedded preview swallows pointerdown for mouse input;
+       the burst throttle dedupes the pointerdown+mousedown
+       pair so a normal click still bursts exactly once */
+    document.addEventListener('mousedown', function (event) {
+        if (event.button !== undefined && event.button !== 0) return;
         burst(event.clientX, event.clientY);
     }, { passive: true });
     document.addEventListener('touchstart', function (event) {
@@ -3714,7 +3994,7 @@ try{
         });
     });
 
-    /* ---------- minimap + BGM mood per area ---------- */
+    /* ---------- BGM mood per area ---------- */
     var AREAS = [
         { id: 'top', mood: 'hero', label: ['Home', 'Beranda'] },
         { id: 'skills', mood: 'skills', label: ['Skills', 'Keahlian'] },
@@ -3727,63 +4007,17 @@ try{
     ];
     var heroEl = $('.hero');
     if (heroEl && !heroEl.id) heroEl.id = 'top';
-    var minimap = document.createElement('nav');
-    minimap.className = 'minimap collapsed';
-    minimap.setAttribute('aria-label', 'Minimap');
-    minimap.innerHTML =
-        '<button type="button" class="minimap-toggle" aria-expanded="false">MAP ▸</button>' +
-        '<div class="minimap-panel"><span class="weather-chip" id="weather-chip">☀ CLEAR</span>' +
-        '<div class="minimap-list"></div></div>';
-    document.body.appendChild(minimap);
-    var minimapToggle = $('.minimap-toggle', minimap);
-    var minimapList = $('.minimap-list', minimap);
-    var weatherChip = $('#weather-chip', minimap);
-    var minimapDots = AREAS.map(function (area) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'minimap-dot';
-        btn.innerHTML = '<i aria-hidden="true"></i><span></span>';
-        btn.addEventListener('click', function () {
-            var target = document.getElementById(area.id);
-            if (area.id === 'top') {
-                window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-            } else if (target) {
-                target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-            }
-            setMinimapCollapsed(true);
-        });
-        minimapList.appendChild(btn);
-        return btn;
-    });
-    function setMinimapCollapsed(collapsed) {
-        minimap.classList.toggle('collapsed', collapsed);
-        minimapToggle.setAttribute('aria-expanded', String(!collapsed));
-        renderMinimapLabels();
-    }
-    minimapToggle.addEventListener('click', function () {
-        setMinimapCollapsed(!minimap.classList.contains('collapsed'));
-    });
-    function renderMinimapLabels() {
-        var collapsed = minimap.classList.contains('collapsed');
-        minimapToggle.textContent = t('MAP', 'PETA') + (collapsed ? ' ▸' : ' ▾');
-        minimapToggle.setAttribute('aria-label',
-            collapsed ? t('Open minimap', 'Buka minimap') : t('Close minimap', 'Tutup minimap'));
-        AREAS.forEach(function (area, i) {
-            $('span', minimapDots[i]).textContent = t(area.label[0], area.label[1]);
-        });
-    }
-    var activeArea = 'top';
+    /* no MAP button/panel any more (removed at the owner's
+       request); the areas only drive the per-section theme
+       song now, so there is no weather chip either */
+    var weatherChip = null;
+    var activeArea = null;
     function setActiveArea(id) {
-        if (id === activeArea && minimapDots[0].classList.contains('active')) return;
+        if (id === activeArea) return;
         activeArea = id;
-        AREAS.forEach(function (area, i) {
-            var on = area.id === id;
-            minimapDots[i].classList.toggle('active', on);
-            if (on) {
-                minimapDots[i].setAttribute('aria-current', 'true');
-                if (window.__nextorjaSetMood) window.__nextorjaSetMood(area.mood);
-            } else {
-                minimapDots[i].removeAttribute('aria-current');
+        AREAS.forEach(function (area) {
+            if (area.id === id && window.__nextorjaSetMood) {
+                window.__nextorjaSetMood(area.mood);
             }
         });
     }
@@ -3805,7 +4039,7 @@ try{
        flakes) -> rain (drops + lightning flash, bolt and thunder)
        with clear spells between; at night summer rests and snow /
        rain alternate under the lanterns and fireflies. The chip in
-       the minimap names the current weather. All layers are
+       All layers are
        pointer-transparent; snow and rain share one canvas. */
     var weather = 'clear'; /* clear | summer | snow | rain */
     var raining = false;
@@ -3957,6 +4191,9 @@ try{
         root.classList.toggle('snowing', kind === 'snow');
         root.classList.toggle('summer', kind === 'summer');
         updateWeatherChip();
+        if (window.__nextorjaSetWeatherMusic) {
+            window.__nextorjaSetWeatherMusic(kind);
+        }
         if (!reduced && rainCtx && (kind === 'rain' || kind === 'snow')) {
             sizeCanvas();
             if (!weatherRaf) drawWeather();
@@ -3981,6 +4218,9 @@ try{
         raining = false;
         root.classList.remove('raining', 'snowing', 'summer');
         updateWeatherChip();
+        if (window.__nextorjaSetWeatherMusic) {
+            window.__nextorjaSetWeatherMusic('clear');
+        }
         if (window.__nextorjaRain) window.__nextorjaRain(false);
         window.clearInterval(rainRetry);
         window.clearTimeout(lightningTimer);
@@ -4454,7 +4694,6 @@ try{
         var nightT = document.getElementById('night-toggle');
         if (nightT) nightT.textContent = root.classList.contains('night')
             ? t('☾ NIGHT', '☾ MALAM') : t('☀ DAY', '☀ SIANG');
-        renderMinimapLabels();
         updateWeatherChip();
         if (retype && aboutStarted &&
                 !root.classList.contains('intro-lock')) {
@@ -4660,6 +4899,464 @@ try{
     });
     armIdle();
 
+})();
+</script>
+<script>
+/* RPG world extras: (1) slime-only party frame — HP drops in
+   the rain, recovers in summer, MP + coin count (the avatar
+   is untouched); (2) pressing the slime still says Hello!
+   with hearts, then opens a branching dialog with choices;
+   (5) mini monsters pop up at the right edge fairly often —
+   tap to battle, win coins and a slime comment. (4) weather
+   music lives in the audio module. The slime HP/MP plate
+   stays hidden until the slime is touched, then hides
+   itself again after a few seconds. */
+(function () {
+    var root = document.documentElement;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function locked() { return root.classList.contains('intro-lock'); }
+    function langId() { return root.lang === 'id'; }
+    function tx(pair) { return langId() ? pair[1] : pair[0]; }
+    function weatherKind() {
+        return root.classList.contains('raining') ? 'rain'
+            : root.classList.contains('snowing') ? 'snow'
+            : root.classList.contains('summer') ? 'summer' : 'clear';
+    }
+    var slime = document.getElementById('pet-slime');
+    var say = slime ? slime.querySelector('.slime-say') : null;
+    var sayTimer = null;
+    function slimeComment(pair) {
+        if (!slime || !say || locked() || document.hidden) return;
+        if (slime.classList.contains('talking')) return;
+        say.textContent = tx(pair);
+        slime.classList.add('saying');
+        window.clearTimeout(sayTimer);
+        sayTimer = window.setTimeout(function () {
+            slime.classList.remove('saying');
+        }, 3400);
+    }
+
+    /* ---------- 1. slime party frame (slime only) ---------- */
+    var party = { hp: 100, hpMax: 100, mp: 42, mpMax: 50, coins: 0 };
+    var frame = document.createElement('div');
+    frame.className = 'party-frame';
+    frame.setAttribute('role', 'status');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.innerHTML =
+        '<div class="party-head">' +
+        '<span class="party-name">SLIME Lv.5</span>' +
+        '</div>' +
+        '<div class="pf-row"><b class="hp-label">HP</b>' +
+        '<span class="party-num party-hp-num"></span></div>' +
+        '<span class="party-bar"><span class="pf-fill party-hp-fill"></span></span>' +
+        '<div class="pf-row"><b class="mp-label">MP</b>' +
+        '<span class="party-num party-mp-num"></span></div>' +
+        '<span class="party-bar"><span class="pf-fill party-mp-fill"></span></span>' +
+        '<div class="party-foot">' +
+        '<span class="party-status"></span>' +
+        '<span class="party-coins"><i aria-hidden="true"></i><span class="party-coin-num">0</span></span>' +
+        '</div>';
+    /* the plate rides under the slime itself, so it follows
+       every hop up and down the left edge */
+    if (slime) slime.appendChild(frame);
+    else document.body.appendChild(frame);
+    var hpFill = frame.querySelector('.party-hp-fill');
+    var mpFill = frame.querySelector('.party-mp-fill');
+    var hpNum = frame.querySelector('.party-hp-num');
+    var mpNum = frame.querySelector('.party-mp-num');
+    var coinNum = frame.querySelector('.party-coin-num');
+    var coinBox = frame.querySelector('.party-coins');
+    var statusEl = frame.querySelector('.party-status');
+    /* weather + HP trend only, short enough to share the
+       plate's bottom row with the coin count inside it */
+    var STATUS = {
+        rain: ['☔ ▼▼', '☔ ▼▼'],
+        snow: ['❄ ▼', '❄ ▼'],
+        summer: ['☀ ▲▲', '☀ ▲▲'],
+        clear: ['☀ ▲', '☀ ▲'],
+        night: ['☾ ▲', '☾ ▲']
+    };
+    function renderParty() {
+        var hp = Math.max(0, Math.min(party.hpMax, party.hp));
+        var mp = Math.max(0, Math.min(party.mpMax, party.mp));
+        hpFill.style.width = (hp / party.hpMax * 100) + '%';
+        mpFill.style.width = (mp / party.mpMax * 100) + '%';
+        hpFill.classList.toggle('low', hp <= 30);
+        hpNum.textContent = Math.round(hp) + '/' + party.hpMax;
+        mpNum.textContent = Math.round(mp) + '/' + party.mpMax;
+        coinNum.textContent = party.coins;
+        var kind = weatherKind();
+        if (kind === 'clear' && root.classList.contains('night')) kind = 'night';
+        statusEl.textContent = tx(STATUS[kind]);
+        frame.setAttribute('aria-label',
+            'Slime HP ' + Math.round(hp) + '/' + party.hpMax +
+            ', MP ' + Math.round(mp) + '/' + party.mpMax +
+            ', ' + party.coins + ' coins');
+    }
+    function addCoins(n) {
+        party.coins += n;
+        renderParty();
+        coinBox.style.transition = 'transform .18s ease';
+        coinBox.style.transform = 'scale(1.35)';
+        window.setTimeout(function () { coinBox.style.transform = ''; }, 200);
+    }
+    /* weather works on the slime: rain drains HP, snow drains
+       a little, summer (and clear spells) restore it; MP
+       always trickles back, faster in summer */
+    window.setInterval(function () {
+        if (locked() || document.hidden) return;
+        var kind = weatherKind();
+        if (kind === 'rain') party.hp -= 1.2;
+        else if (kind === 'snow') party.hp -= 0.4;
+        else if (kind === 'summer') party.hp += 2.5;
+        else party.hp += 0.6;
+        if (party.hp < 10) party.hp = 10; /* the slime never faints */
+        if (party.hp > party.hpMax) party.hp = party.hpMax;
+        party.mp += kind === 'summer' ? 1.5 : 0.8;
+        if (party.mp > party.mpMax) party.mp = party.mpMax;
+        renderParty();
+    }, 1000);
+    renderParty();
+    /* the plate only shows while the slime is being touched:
+       pop it out on every press, tuck it away a few seconds
+       after the last one */
+    var partyTimer = null;
+    function hidePartyBar() {
+        frame.classList.remove('show');
+        frame.setAttribute('aria-hidden', 'true');
+        window.clearTimeout(partyTimer);
+    }
+    function showPartyBar() {
+        renderParty();
+        frame.classList.add('show');
+        frame.removeAttribute('aria-hidden');
+        window.clearTimeout(partyTimer);
+        partyTimer = window.setTimeout(hidePartyBar, 4500);
+    }
+
+    /* ---------- 2. slime branching dialog ---------- */
+    var DIALOGS = [
+        { q: ['Adventure today?', 'Petualangan hari ini?'],
+          choices: [
+            { label: ["Let's go! ▶", 'Ayo berangkat! ▶'],
+              reply: ['Yay! Follow me! ♥', 'Yay! Ikuti aku! ♥'] },
+            { label: ['Rest first…', 'Istirahat dulu…'],
+              reply: ['Okay… snack time!', 'Oke… waktunya camilan!'] }
+          ] },
+        { q: ['Found any treasure?', 'Nemu harta karun?'],
+          choices: [
+            { label: ['Lots of research!', 'Banyak riset!'],
+              reply: ['Wow, shiny knowledge!', 'Wah, ilmu berkilau!'] },
+            { label: ['Not yet…', 'Belum…'],
+              reply: ['Keep scrolling, hero!', 'Terus scroll, pahlawan!'] }
+          ] },
+        { q: ['How is NextOrja?', 'NextOrja gimana?'],
+          choices: [
+            { label: ['A great creator!', 'Kreator hebat!'],
+              reply: ['Hehe, I agree! ♥', 'Hehe, aku setuju! ♥'] },
+            { label: ['Hire him!', 'Rekrut dia!'],
+              reply: ['Press HIRE ME up top!', 'Pencet HIRE ME di atas!'] }
+          ] }
+    ];
+    var WEATHER_DIALOGS = {
+        rain: { q: ['Rainy day…', 'Hari hujan…'],
+          choices: [
+            { label: ['Leaf umbrella!', 'Payung daun!'],
+              reply: ['Dry and cozy! ♥', 'Kering dan nyaman! ♥'] },
+            { label: ['Splash splash!', 'Ciprat-ciprat!'],
+              reply: ['Wheee! But HP drops…', 'Wheee! Tapi HP turun…'] }
+          ] },
+        snow: { q: ['Brr… so cold!', 'Brr… dingin banget!'],
+          choices: [
+            { label: ['Nice snow cap!', 'Topi salju keren!'],
+              reply: ['Hehe, thanks! ♥', 'Hehe, makasih! ♥'] },
+            { label: ['Warm up soon', 'Sebentar lagi hangat'],
+              reply: ['Summer will come!', 'Musim panas akan datang!'] }
+          ] },
+        summer: { q: ['Sunny day!', 'Hari cerah!'],
+          choices: [
+            { label: ['Cool shades!', 'Kacamata keren!'],
+              reply: ['HP recovering fast!', 'HP pulih cepat!'] },
+            { label: ['Adventure time!', 'Waktunya petualangan!'],
+              reply: ["Let's gooo! ♥", 'Ayo berangkat! ♥'] }
+          ] }
+    };
+    var dialog = null, dialogQ = null, dialogChoices = null;
+    var dialogSet = null, dialogAnswered = false, dialogIndex = 0;
+    var dialogTimer = null, openTimer = null;
+    function spawnHearts() {
+        if (!slime) return;
+        var colors = ['#ff5964', '#ff8fa3', '#ffcf3f', '#ff7b9c'];
+        for (var i = 0; i < 4; i++) {
+            var heart = document.createElement('span');
+            heart.className = 'slime-heart';
+            heart.setAttribute('aria-hidden', 'true');
+            heart.textContent = '♥';
+            heart.style.left = (26 + i * 15) + '%';
+            heart.style.fontSize = (18 + i * 3) + 'px';
+            heart.style.color = colors[i];
+            heart.style.animationDelay = (i * 50) + 'ms';
+            heart.style.setProperty('--sway', (6 + i * 3) + 'px');
+            heart.style.setProperty('--sway2', (11 + i * 5) + 'px');
+            heart.style.setProperty('--tilt', (8 + i * 4) + 'deg');
+            slime.appendChild(heart);
+            window.setTimeout(function (el) {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            }, 1900, heart);
+        }
+    }
+    function renderDialog() {
+        if (!dialogSet) return;
+        dialogQ.textContent = tx(dialogSet.q);
+        dialogChoices.innerHTML = '';
+        dialogSet.choices.forEach(function (choice) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'slime-choice';
+            btn.textContent = tx(choice.label);
+            btn.addEventListener('click', function () { answerDialog(choice); });
+            dialogChoices.appendChild(btn);
+        });
+        dialogChoices.style.display = '';
+    }
+    function placeDialog() {
+        if (!slime) return;
+        var rect = slime.getBoundingClientRect();
+        slime.classList.toggle('flip', rect.top > window.innerHeight * 0.52);
+    }
+    function openDialog() {
+        if (!slime || locked() || slime.classList.contains('talking')) return;
+        var kind = weatherKind();
+        dialogSet = WEATHER_DIALOGS[kind] ||
+            DIALOGS[dialogIndex++ % DIALOGS.length];
+        dialogAnswered = false;
+        renderDialog();
+        placeDialog();
+        slime.classList.remove('saying');
+        slime.classList.add('talking');
+        window.clearTimeout(dialogTimer);
+        dialogTimer = window.setTimeout(closeDialog, 14000);
+    }
+    function closeDialog() {
+        if (!slime) return;
+        slime.classList.remove('talking');
+        window.clearTimeout(dialogTimer);
+    }
+    function answerDialog(choice) {
+        dialogAnswered = true;
+        dialogQ.textContent = tx(choice.reply);
+        dialogChoices.style.display = 'none';
+        spawnHearts();
+        if (window.__nextorjaFx) window.__nextorjaFx('slime');
+        window.clearTimeout(dialogTimer);
+        dialogTimer = window.setTimeout(closeDialog, 2600);
+    }
+    if (slime) {
+        dialog = document.createElement('div');
+        dialog.className = 'slime-dialog';
+        dialog.setAttribute('role', 'group');
+        dialog.setAttribute('aria-label', 'Slime dialog');
+        dialog.innerHTML =
+            '<button type="button" class="slime-dialog-close" aria-label="Close">×</button>' +
+            '<p class="slime-dialog-q"></p>' +
+            '<div class="slime-dialog-choices"></div>';
+        slime.appendChild(dialog);
+        dialogQ = dialog.querySelector('.slime-dialog-q');
+        dialogChoices = dialog.querySelector('.slime-dialog-choices');
+        /* choices must not re-trigger the slime press */
+        ['pointerdown', 'click'].forEach(function (type) {
+            dialog.addEventListener(type, function (event) {
+                event.stopPropagation();
+            });
+        });
+        dialog.querySelector('.slime-dialog-close')
+            .addEventListener('click', closeDialog);
+        /* Hello! + hearts first (existing press), then the
+           question pops up beside the slime */
+        var lastPress = 0;
+        function pressSlime() {
+            showPartyBar();
+            if (slime.classList.contains('talking')) return;
+            window.clearTimeout(openTimer);
+            openTimer = window.setTimeout(openDialog, 900);
+        }
+        slime.addEventListener('pointerdown', function () {
+            lastPress = Date.now();
+            pressSlime();
+        });
+        slime.addEventListener('click', function () {
+            if (Date.now() - lastPress < 700) return;
+            pressSlime();
+        });
+        slime.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') { closeDialog(); hidePartyBar(); }
+            else if (event.key === 'Enter' || event.key === ' ') pressSlime();
+        });
+        window.addEventListener('scroll', function () {
+            if (slime.classList.contains('talking')) placeDialog();
+        }, { passive: true });
+    }
+
+    /* ---------- 5. mini enemy ---------- */
+    var ENEMIES = [
+        { name: ['Wild Mushroom', 'Jamur Liar'], hp: 3,
+          svg: '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M6 22Q8 6 24 5Q40 6 42 22Q24 17 6 22Z" fill="#e05252" stroke="#101613" stroke-width="3"/><circle cx="16" cy="13" r="3.4" fill="#ffffff"/><circle cx="30" cy="10" r="2.6" fill="#ffffff"/><circle cx="35" cy="17" r="2" fill="#ffffff"/><path d="M15 21h18l2 17H13Z" fill="#fff3d6" stroke="#101613" stroke-width="3"/><rect x="18" y="27" width="4" height="6" fill="#101613"/><rect x="27" y="27" width="4" height="6" fill="#101613"/><path d="M20 36h9" stroke="#101613" stroke-width="2.5"/></svg>' },
+        { name: ['Cave Bat', 'Kelelawar Gua'], hp: 2,
+          svg: '<svg viewBox="0 0 52 40" aria-hidden="true"><path d="M18 14L4 6l3 10-5 2 9 6 7-3Z" fill="#7a5fd0" stroke="#101613" stroke-width="3"/><path d="M34 14l14-8-3 10 5 2-9 6-7-3Z" fill="#7a5fd0" stroke="#101613" stroke-width="3"/><path d="M17 12l3-7 4 5h4l4-5 3 7v14q-9 7-18 0Z" fill="#9b5de5" stroke="#101613" stroke-width="3"/><rect x="20" y="18" width="4" height="5" fill="#ffcf3f"/><rect x="29" y="18" width="4" height="5" fill="#ffcf3f"/><path d="M22 28l2 5 2-5h2l2 5 2-5" fill="#ffffff" stroke="#101613" stroke-width="1.6"/></svg>' },
+        { name: ['Spooky Ghost', 'Hantu Seram'], hp: 2,
+          svg: '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M10 40V22q0-15 14-15t14 15v18l-5-5-4 5-5-5-5 5-4-5Z" fill="#f4f7ff" stroke="#101613" stroke-width="3"/><rect x="17" y="19" width="5" height="7" fill="#101613"/><rect x="27" y="19" width="5" height="7" fill="#101613"/><ellipse cx="24" cy="31" rx="3.4" ry="4.4" fill="#101613"/><circle cx="14" cy="28" r="2.6" fill="#ffb3ba"/><circle cx="35" cy="28" r="2.6" fill="#ffb3ba"/></svg>' },
+        { name: ['Bone Skeleton', 'Tengkorak Tulang'], hp: 3,
+          svg: '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M11 8q13-6 26 0v16q0 5-6 6v6H17v-6q-6-1-6-6Z" fill="#fdf6e3" stroke="#101613" stroke-width="3"/><circle cx="18" cy="19" r="4.6" fill="#101613"/><circle cx="30" cy="19" r="4.6" fill="#101613"/><circle cx="18" cy="19" r="1.6" fill="#ff5964"/><circle cx="30" cy="19" r="1.6" fill="#ff5964"/><path d="M24 24l-2.4 4h4.8Z" fill="#101613"/><path d="M19 36v-5M24 36v-5M29 36v-5" stroke="#101613" stroke-width="2.2"/></svg>' },
+        { name: ['Cave Spider', 'Laba-laba Gua'], hp: 3,
+          svg: '<svg viewBox="0 0 52 44" aria-hidden="true"><path d="M16 20L4 12M15 26L3 24M16 32l-11 6M36 20l12-8M37 26l12-2M36 32l11 6" stroke="#101613" stroke-width="3.4" fill="none"/><ellipse cx="26" cy="27" rx="13" ry="12" fill="#3b2d5c" stroke="#101613" stroke-width="3"/><circle cx="26" cy="13" r="8" fill="#574b8a" stroke="#101613" stroke-width="3"/><circle cx="22" cy="12" r="2.2" fill="#ff5964"/><circle cx="30" cy="12" r="2.2" fill="#ff5964"/><path d="M21 19l2 5 2.4-4M31 19l-2 5-2.4-4" fill="#ffffff" stroke="#101613" stroke-width="1.4"/><path d="M20 30q6-4 12 0" stroke="#9b8fd0" stroke-width="2.4" fill="none"/></svg>' },
+        { name: ['Pinchy Crab', 'Kepiting Capit'], hp: 3,
+          svg: '<svg viewBox="0 0 52 44" aria-hidden="true"><path d="M14 34l-8 5M16 38l-6 4M38 34l8 5M36 38l6 4" stroke="#101613" stroke-width="3" fill="none"/><circle cx="9" cy="16" r="8" fill="#ff7b54" stroke="#101613" stroke-width="3"/><circle cx="43" cy="16" r="8" fill="#ff7b54" stroke="#101613" stroke-width="3"/><path d="M9 9l3 6M43 9l-3 6" stroke="#101613" stroke-width="2.4"/><ellipse cx="26" cy="29" rx="15" ry="11" fill="#ff5964" stroke="#101613" stroke-width="3"/><path d="M20 19v-6M32 19v-6" stroke="#101613" stroke-width="2.6"/><circle cx="20" cy="11" r="3.6" fill="#ffffff" stroke="#101613" stroke-width="2.2"/><circle cx="32" cy="11" r="3.6" fill="#ffffff" stroke="#101613" stroke-width="2.2"/><circle cx="20" cy="11" r="1.6" fill="#101613"/><circle cx="32" cy="11" r="1.6" fill="#101613"/><path d="M20 32q6 4 12 0" stroke="#101613" stroke-width="2.4" fill="none"/></svg>' },
+        { name: ['Mimic Chest', 'Peti Mimic'], hp: 5,
+          svg: '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M7 18q17-13 34 0l-3 7H10Z" fill="#a9713a" stroke="#101613" stroke-width="3"/><path d="M9 27h30l-2 13H11Z" fill="#8a5a2b" stroke="#101613" stroke-width="3"/><path d="M13 25l3 6 3-6 3 6 3-6 3 6 3-6 3 6 2-6" fill="#ffffff" stroke="#101613" stroke-width="1.6"/><rect x="20" y="30" width="8" height="8" fill="#ffcf3f" stroke="#101613" stroke-width="2.4"/><circle cx="24" cy="34" r="1.8" fill="#101613"/><rect x="7" y="14" width="5" height="10" fill="#ffcf3f" stroke="#101613" stroke-width="2"/><rect x="36" y="14" width="5" height="10" fill="#ffcf3f" stroke="#101613" stroke-width="2"/></svg>' },
+        { name: ['Baby Dragon', 'Naga Kecil'], hp: 5,
+          svg: '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M13 12L7 3l9 3ZM35 12l6-9-9 3Z" fill="#ffe9a8" stroke="#101613" stroke-width="2.6"/><path d="M10 16q14-11 28 0v13q0 11-14 11T10 29Z" fill="#2fae5f" stroke="#101613" stroke-width="3"/><ellipse cx="24" cy="32" rx="9" ry="6.4" fill="#b9ecb0" stroke="#101613" stroke-width="2.4"/><circle cx="20" cy="31" r="1.5" fill="#101613"/><circle cx="28" cy="31" r="1.5" fill="#101613"/><rect x="16" y="18" width="4.6" height="6" fill="#101613"/><rect x="28" y="18" width="4.6" height="6" fill="#101613"/><path d="M19 37l1.8 4 2-4M27 37l1.8 4 2-4" fill="#ffffff" stroke="#101613" stroke-width="1.3"/><circle cx="13" cy="27" r="2.4" fill="#ffb3ba"/><circle cx="35" cy="27" r="2.4" fill="#ffb3ba"/></svg>' },
+        { name: ['Sneaky Goblin', 'Goblin Licik'], hp: 4,
+          svg: '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M13 16L2 10l5 13Z" fill="#57a639" stroke="#101613" stroke-width="3"/><path d="M35 16l11-6-5 13Z" fill="#57a639" stroke="#101613" stroke-width="3"/><path d="M13 12q11-7 22 0v18q-11 9-22 0Z" fill="#7ac74f" stroke="#101613" stroke-width="3"/><rect x="18" y="19" width="4" height="6" fill="#101613"/><rect x="27" y="19" width="4" height="6" fill="#101613"/><path d="M19 31q5 3 10 0" fill="none" stroke="#101613" stroke-width="2.5"/><path d="M21 32l1.6 4L24 32Z" fill="#ffffff"/></svg>' }
+    ];
+    var WIN_SAY = [
+        ['We won! +10 coins!', 'Kita menang! +10 koin!'],
+        ['Victory! Great job!', 'Menang! Kerja bagus!'],
+        ['Enemy defeated! Yay!', 'Musuh kalah! Yay!']
+    ];
+    var SPAWN_SAY = [
+        ['A wild enemy appeared!', 'Musuh liar muncul!'],
+        ['Monster incoming! ⚔', 'Monster datang! ⚔'],
+        ['Careful, hero!', 'Hati-hati, pahlawan!'],
+        ['Another one?! Fight!', 'Satu lagi?! Lawan!']
+    ];
+    var enemy = null, enemyHp = 0, enemyHpMax = 0, enemyKind = null;
+    var lastKind = null, spawnCount = 0;
+    var enemyTimer = null, fleeTimer = null, winCount = 0;
+    function enemyFloat(text, cls) {
+        if (!enemy) return;
+        var el = document.createElement('span');
+        el.className = 'enemy-float' + (cls ? ' ' + cls : '');
+        el.setAttribute('aria-hidden', 'true');
+        el.textContent = text;
+        enemy.appendChild(el);
+        window.setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+        }, 1100);
+    }
+    function removeEnemy() {
+        if (enemy && enemy.parentNode) enemy.parentNode.removeChild(enemy);
+        enemy = null;
+        window.clearTimeout(fleeTimer);
+    }
+    function scheduleEnemy(delay) {
+        window.clearTimeout(enemyTimer);
+        enemyTimer = window.setTimeout(spawnEnemy, delay);
+    }
+    function spawnEnemy() {
+        if (enemy) return;
+        if (locked() || document.hidden ||
+                root.classList.contains('quest-open')) {
+            scheduleEnemy(6000);
+            return;
+        }
+        do {
+            enemyKind = ENEMIES[Math.floor(Math.random() * ENEMIES.length)];
+        } while (ENEMIES.length > 1 && enemyKind === lastKind);
+        lastKind = enemyKind;
+        enemyHp = enemyHpMax = enemyKind.hp;
+        enemy = document.createElement('div');
+        enemy.className = 'mini-enemy';
+        enemy.setAttribute('role', 'button');
+        enemy.setAttribute('tabindex', '0');
+        enemy.innerHTML =
+            '<span class="enemy-tag"></span>' + enemyKind.svg +
+            '<div class="enemy-hp"><span class="enemy-fill"></span></div>';
+        /* wander in at a different height and size each time,
+           so the right edge never feels like the same slot */
+        var slots = [92, 158, 224, 128, 192];
+        enemy.style.bottom = 'calc(' +
+            slots[Math.floor(Math.random() * slots.length)] +
+            'px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))';
+        enemy.style.width = (58 + Math.floor(Math.random() * 17)) + 'px';
+        renderEnemyTag();
+        document.body.appendChild(enemy);
+        slimeComment(SPAWN_SAY[spawnCount++ % SPAWN_SAY.length]);
+        var lastHit = 0;
+        enemy.addEventListener('pointerdown', function () {
+            lastHit = Date.now();
+            hitEnemy();
+        });
+        enemy.addEventListener('click', function () {
+            if (Date.now() - lastHit < 700) return;
+            hitEnemy();
+        });
+        enemy.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                hitEnemy();
+            }
+        });
+        /* ignored enemies wander off on their own */
+        fleeTimer = window.setTimeout(function () {
+            if (!enemy) return;
+            enemy.classList.add('flee');
+            window.setTimeout(function () {
+                removeEnemy();
+                scheduleEnemy(14000 + Math.random() * 10000);
+            }, 550);
+        }, 20000);
+    }
+    function renderEnemyTag() {
+        if (!enemy || !enemyKind) return;
+        enemy.querySelector('.enemy-tag').textContent =
+            '⚔ ' + tx(enemyKind.name);
+        enemy.setAttribute('aria-label',
+            tx(enemyKind.name) + ' — ' +
+            tx(['tap to battle', 'ketuk untuk melawan']));
+    }
+    function hitEnemy() {
+        if (!enemy || enemyHp <= 0) return;
+        enemyHp--;
+        enemyFloat('-1');
+        enemy.classList.remove('hit');
+        void enemy.offsetWidth;
+        enemy.classList.add('hit');
+        var fill = enemy.querySelector('.enemy-fill');
+        if (fill) fill.style.width = (enemyHp / enemyHpMax * 100) + '%';
+        if (enemyHp > 0) return;
+        /* victory: coins, a little MP spent on the slime skill,
+           and the slime celebrates */
+        window.clearTimeout(fleeTimer);
+        enemy.classList.add('dead');
+        enemyFloat('+10', 'coins');
+        party.mp = Math.max(0, party.mp - 6);
+        addCoins(10);
+        if (window.__nextorjaFx) window.__nextorjaFx('coin');
+        slimeComment(WIN_SAY[winCount++ % WIN_SAY.length]);
+        window.setTimeout(function () {
+            removeEnemy();
+            scheduleEnemy(12000 + Math.random() * 9000);
+        }, 750);
+    }
+    if (locked()) {
+        document.addEventListener('nextorja:enter', function () {
+            scheduleEnemy(7000 + Math.random() * 5000);
+        }, { once: true });
+    } else {
+        scheduleEnemy(7000 + Math.random() * 5000);
+    }
+
+    /* language switch re-renders the new bits */
+    if ('MutationObserver' in window) {
+        new MutationObserver(function () {
+            renderParty();
+            renderEnemyTag();
+            if (dialogSet && !dialogAnswered &&
+                    slime && slime.classList.contains('talking')) {
+                renderDialog();
+            }
+        }).observe(root, { attributes: true, attributeFilter: ['lang'] });
+    }
 })();
 </script>
 </body>

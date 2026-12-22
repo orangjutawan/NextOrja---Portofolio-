@@ -3136,6 +3136,232 @@ html.tab-hidden *,html.tab-hidden *::before,html.tab-hidden *::after{
 .hero-avatar{transform:translateX(-2.8%)}
 .avatar-frame.sleeping .hero-avatar{transform:translateX(-2.8%)}
 
+/* ================= RPG WORLD EXTRAS =================
+   Slime-only party frame (small HP/MP plate under the slime,
+   hidden until the slime is touched; the avatar is
+   untouched), branching slime dialog, and mini monsters
+   that pop up at the right edge to battle. (The MAP world
+   map was removed at the owner's request.) */
+/* ---- 1. slime party frame: a small HP/MP plate that rides
+   directly under the slime wherever it hops (not a big box
+   parked in the bottom corner) ---- */
+.party-frame{
+    position:absolute;z-index:2;left:50%;top:calc(100% + 4px);
+    transform:translateX(-42%);
+    width:94px;padding:5px 7px 6px;overflow:hidden;
+    /* still a translucent frosted plate (the portfolio shows
+       through, never a black box), but opaque enough, with a
+       firm green edge, that the bars and numbers stay readable
+       over any artwork behind it */
+    background:rgba(255,255,255,.62);
+    -webkit-backdrop-filter:blur(4px) saturate(1.3);
+    backdrop-filter:blur(4px) saturate(1.3);
+    color:#0b3d22;
+    border:2px solid rgba(13,92,51,.82);
+    box-shadow:2px 2px 0 rgba(13,92,51,.42);
+    text-shadow:0 1px 0 rgba(255,255,255,.8);
+    font-family:var(--vt);pointer-events:none;
+    /* hidden by default: it only pops out when the slime is
+       touched, then tucks itself away again after a few
+       seconds so it never sits over the portfolio */
+    opacity:0;visibility:hidden;
+    transform:translate(-42%,-5px) scale(.9);
+    transform-origin:50% 0;
+    transition:opacity .22s ease,transform .22s steps(3),visibility .22s;
+}
+.party-frame.show{
+    opacity:1;visibility:visible;
+    transform:translateX(-42%) scale(1);
+}
+@media (prefers-reduced-motion:reduce){.party-frame{transition:none}}
+html.night .party-frame{
+    background:rgba(240,255,244,.7);
+    border-color:rgba(46,191,113,.9);
+    box-shadow:2px 2px 0 rgba(0,0,0,.45);
+}
+.intro-lock .party-frame{display:none}
+.party-head{display:flex;align-items:center;margin-bottom:1px}
+.party-name{font-family:var(--px);font-size:7px;letter-spacing:0;color:#0a5c33;white-space:nowrap}
+/* label + number on one line, the bar itself full-width below:
+   squeezed beside the number it shrank to a sliver */
+.pf-row{
+    display:flex;align-items:baseline;justify-content:space-between;
+    gap:4px;margin-top:4px;line-height:1;
+}
+.pf-row b{font-family:var(--px);font-size:7px;letter-spacing:.5px;flex-shrink:0}
+.pf-row .hp-label{color:#b91c2e}
+.pf-row .mp-label{color:#155e9e}
+.party-num{font-size:15px;line-height:1;text-align:right;flex-shrink:0;white-space:nowrap}
+.party-bar{
+    display:block;height:8px;margin-top:2px;
+    background:rgba(16,22,19,.24);
+    border:1.5px solid rgba(11,61,34,.72);overflow:hidden;
+}
+.party-bar .pf-fill{
+    display:block;height:100%;width:100%;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5);
+    transition:width .8s ease;
+}
+.party-bar .party-hp-fill{background-color:#16a34a;background-image:linear-gradient(180deg,#4ade80,#16a34a 55%,#0f7a3c)}
+.party-bar .party-hp-fill.low{background-color:#e11d33;background-image:linear-gradient(180deg,#ff8a94,#e11d33 55%,#b91c2e)}
+.party-bar .party-mp-fill{background-color:#0284c7;background-image:linear-gradient(180deg,#38bdf8,#0284c7 55%,#155e9e)}
+/* status left, coin count right — both inside the plate; the
+   coin used to sit beside the name and spill past the edge */
+.party-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:4px;margin-top:5px;min-width:0;
+}
+.party-status{
+    font-size:14px;line-height:1.1;color:#14532d;
+    white-space:nowrap;overflow:hidden;min-width:0;
+}
+.party-coins{
+    display:flex;align-items:center;gap:3px;flex-shrink:0;
+    padding:1px 4px;
+    background:rgba(255,243,196,.72);
+    border:1.5px solid rgba(122,74,33,.62);
+    font-size:14px;line-height:1;color:#7a4a00;
+}
+.party-coins i{
+    width:9px;height:9px;border-radius:50%;flex-shrink:0;
+    background:radial-gradient(circle at 35% 35%,#ffe98a,#ffcf3f 60%,#e8a812);
+    border:1.5px solid #7a4a21;
+}
+/* the slime plate moved up under the slime, so the ambient
+   chip returns to the bottom-left corner */
+.ambient-chip{
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+/* ---- 2. slime branching dialog ---- */
+.slime-dialog{
+    position:absolute;left:calc(100% + 12px);top:-14px;z-index:3;
+    width:min(218px,calc(100vw - 118px));
+    padding:9px 11px 10px;background:#ffffff;color:var(--ink);
+    border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(16,22,19,.4);
+    font-family:var(--vt);cursor:default;
+    opacity:0;visibility:hidden;transform:scale(.7);transform-origin:0 30%;
+    transition:opacity .15s ease,transform .15s steps(2),visibility .15s;
+    pointer-events:none;
+}
+.pet-slime.talking .slime-dialog{opacity:1;visibility:visible;transform:scale(1);pointer-events:auto}
+.pet-slime.talking.flip .slime-dialog{
+    top:auto;bottom:-8px;transform-origin:0 80%;
+}
+.pet-slime.talking .slime-say{opacity:0!important}
+.slime-dialog::before{
+    content:"";position:absolute;left:-11px;top:26px;
+    border:6px solid transparent;border-right-color:var(--ink);
+    border-left:0;
+}
+.pet-slime.flip .slime-dialog::before{top:auto;bottom:26px}
+.slime-dialog-q{font-size:20px;line-height:1.15;margin-bottom:8px;padding-right:16px}
+.slime-dialog-choices{display:grid;gap:6px}
+.slime-choice{
+    font-family:var(--vt);font-size:18px;line-height:1.1;text-align:left;
+    padding:5px 9px 3px;cursor:pointer;color:var(--ink);
+    background:#eaf7ee;border:2px solid var(--ink);
+    box-shadow:2px 2px 0 rgba(16,22,19,.35);
+}
+.slime-choice:hover,.slime-choice:focus-visible{background:var(--gold)}
+.slime-choice:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(16,22,19,.35)}
+.slime-dialog-close{
+    position:absolute;top:2px;right:5px;padding:2px 4px;
+    background:none;border:0;cursor:pointer;
+    font-family:var(--vt);font-size:18px;line-height:1;color:#7a8a7f;
+}
+.slime-dialog-close:hover{color:var(--red)}
+@media (max-width:700px){
+    .slime-dialog{left:calc(100% + 9px);width:min(198px,calc(100vw - 104px))}
+    .slime-dialog-q{font-size:18px}
+    .slime-choice{font-size:17px}
+}
+/* tap/click burst: above every layer, mouse included */
+.sparkle-layer{z-index:9999}
+.sparkle-star{
+    position:absolute;pointer-events:none;color:#ffffff;line-height:1;
+    text-shadow:0 0 10px #ff2fb3,2px 2px 0 #101613;
+    animation:sparkle-star .55s steps(5) forwards;
+}
+@keyframes sparkle-star{
+    0%{transform:translate(-50%,-50%) scale(.4) rotate(0deg);opacity:1}
+    60%{opacity:1}
+    100%{transform:translate(-50%,-50%) scale(1.5) rotate(45deg);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.sparkle-star{animation:none;opacity:0}}
+/* ---- 5. mini enemy ---- */
+.mini-enemy{
+    position:fixed;z-index:54;right:16px;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:66px;text-align:center;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    animation:enemy-in .45s steps(4) both;
+}
+.intro-lock .mini-enemy{display:none}
+@keyframes enemy-in{
+    from{opacity:0;transform:translateX(46px)}
+    to{opacity:1;transform:translateX(0)}
+}
+.mini-enemy.flee{transition:opacity .5s ease,transform .5s ease;opacity:0;transform:translateX(46px)}
+.mini-enemy svg{
+    display:block;width:100%;height:auto;shape-rendering:crispEdges;
+    filter:drop-shadow(3px 4px 0 rgba(16,22,19,.35));
+    animation:enemy-hop .8s ease-in-out infinite;
+    transform-origin:50% 100%;
+}
+@keyframes enemy-hop{
+    0%,100%{transform:translateY(0) scale(1.04,.94)}
+    40%{transform:translateY(-8px) scale(.97,1.04)}
+}
+.mini-enemy.hit svg{animation:enemy-hit .28s steps(2) both}
+@keyframes enemy-hit{
+    0%{transform:translateX(0);filter:brightness(2.4) saturate(.2)}
+    40%{transform:translateX(7px) rotate(4deg)}
+    100%{transform:translateX(0)}
+}
+.mini-enemy.dead svg{animation:enemy-dead .55s steps(4) both}
+@keyframes enemy-dead{
+    40%{transform:scale(1.25,.55);opacity:1}
+    100%{transform:scale(1.5,.15) translateY(14px);opacity:0}
+}
+.enemy-tag{
+    display:inline-block;margin-bottom:4px;padding:2px 6px 0;
+    max-width:78px;background:rgba(16,22,19,.92);color:#ffb3ba;
+    border:2px solid #000000;
+    font-family:var(--vt);font-size:15px;line-height:1.05;
+}
+.enemy-hp{
+    height:8px;margin-top:4px;background:#26332b;
+    border:2px solid #000000;overflow:hidden;
+}
+.enemy-hp .enemy-fill{
+    display:block;height:100%;width:100%;
+    background:linear-gradient(180deg,#ffb3ba,#ff5964 60%,#d63a47);
+    transition:width .25s ease;
+}
+.enemy-float{
+    position:absolute;left:50%;top:-8px;z-index:2;
+    transform:translateX(-50%);white-space:nowrap;
+    font-family:var(--px);font-size:11px;color:#ffffff;
+    text-shadow:2px 2px 0 var(--red),-1px -1px 0 var(--ink);
+    pointer-events:none;animation:enemy-float-up 1s ease-out forwards;
+}
+.enemy-float.coins{color:var(--gold);text-shadow:2px 2px 0 #7a4a21,-1px -1px 0 var(--ink)}
+@keyframes enemy-float-up{
+    from{opacity:1;transform:translate(-50%,0)}
+    to{opacity:0;transform:translate(-50%,-38px)}
+}
+@media (max-width:700px){
+    .mini-enemy{right:12px;width:58px;
+        bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .enemy-tag{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+    .mini-enemy,.mini-enemy svg{animation:none}
+    .party-bar .pf-fill,.enemy-hp .enemy-fill{transition:none}
+    .enemy-float{animation:none;opacity:1}
+}
+@media print{.party-frame,.mini-enemy,.slime-dialog{display:none!important}}
+
 /* Card thumbnails: original .jpg files from the repo (same filenames as before).
    Same 16/9 slot the gradient panels used, so layout never collapses. */
 .thumb-img{
