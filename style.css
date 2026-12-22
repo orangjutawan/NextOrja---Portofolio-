@@ -24,14 +24,16 @@
     --body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
 body{
     font-family:var(--body);
     color:var(--ink);
     line-height:1.6;
     background:#ffffff;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    overflow-x:clip;
+    /* clip, not hidden: hidden turns body into a scroll container
+       on mobile, which fights momentum scrolling and the sticky HUD */
+    overflow-x:hidden;overflow-x:clip;
 }
 a{color:inherit;text-decoration:none}
 ::selection{background:var(--gold);color:var(--ink)}
@@ -40,8 +42,10 @@ section[id],footer[id]{scroll-margin-top:84px}
 
 /* ================= INTRO / TITLE SCREEN =================
    Full-screen green pixel title screen, shown first on load and
-   only once per session. Only PRESS ENTER (or the Enter key)
-   dismisses it into the portfolio. Scroll is locked while shown. */
+   only once per session. Only pressing the PRESS ENTER button
+   itself (or the Enter key) dismisses it into the portfolio.
+   Tapping anywhere else does nothing. Scroll is
+   locked while shown. */
 .intro-lock,.intro-lock body{overflow:hidden}
 .intro{
     position:fixed;inset:0;z-index:200;
@@ -50,9 +54,11 @@ section[id],footer[id]{scroll-margin-top:84px}
     padding:24px 20px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background-color:var(--green);
     background-image:
-        linear-gradient(rgba(255,255,255,.045) 2px,transparent 2px),
-        linear-gradient(90deg,rgba(255,255,255,.045) 2px,transparent 2px);
-    background-size:22px 22px;
+        radial-gradient(ellipse 72% 56% at 50% 36%,rgba(255,255,255,.22),rgba(255,255,255,0) 66%),
+        linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 34%,rgba(6,61,33,.22)),
+        linear-gradient(rgba(255,255,255,.05) 2px,transparent 2px),
+        linear-gradient(90deg,rgba(255,255,255,.05) 2px,transparent 2px);
+    background-size:100% 100%,100% 100%,22px 22px,22px 22px;
 }
 .intro:focus{outline:none}
 .intro-seen .intro{display:none}
@@ -101,82 +107,178 @@ section[id],footer[id]{scroll-margin-top:84px}
     from{transform:scale(.4);opacity:1}
     to{transform:scale(7);opacity:0}
 }
-/* avatar in a pixel character-select portrait frame: white bg,
-   thick black border, gold corner accents. The frame floats as
-   one unit and clips the bust cut-off at its bottom border, so
-   the cut always looks intentional. Three RPG speech bubbles
-   sit OUTSIDE the frame. */
-.intro-stage{
-    --frame:min(240px,32vw,30dvh);
-    position:relative;width:min(660px,94vw);
-    display:flex;flex-direction:column;align-items:center;
-}
-.intro-glow{
-    position:absolute;z-index:0;left:50%;top:46%;
-    width:calc(var(--frame)*2.1);height:calc(var(--frame)*2.1);
-    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle,rgba(255,255,255,.30) 0%,rgba(255,255,255,.10) 45%,transparent 68%);
-}
-.intro-rays{
-    position:absolute;z-index:0;left:50%;top:46%;
-    width:calc(var(--frame)*2.5);height:calc(var(--frame)*2.5);
-    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:.16;
-    background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0deg 7deg,transparent 7deg 22deg);
-    -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 66%);
-    mask-image:radial-gradient(circle,#000 0%,transparent 66%);
-    animation:intro-rays 46s linear infinite;
-}
-@keyframes intro-rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* character-select portrait frame: the bust avatar sits inside a
+   white pixel frame and is clipped by its bottom border, so the
+   cut-off hoodie reads as an intentional game portrait crop.
+   The whole frame floats as one unit — the avatar never moves
+   relative to the frame, so no cut edge is ever revealed. */
 .intro-portrait{
-    position:relative;z-index:2;overflow:hidden;
-    width:var(--frame);aspect-ratio:1/1.04;
-    background:#ffffff;border:5px solid var(--ink);
-    box-shadow:9px 9px 0 rgba(16,22,19,.55);
+    position:relative;
+    width:min(240px,56vw,23dvh);
     animation:intro-float 1.7s ease-in-out infinite alternate;
 }
+.intro-frame{
+    position:relative;overflow:hidden;
+    aspect-ratio:4/5;
+    background:#ffffff;
+    border:5px solid var(--ink);
+    box-shadow:8px 8px 0 rgba(8,45,26,.5);
+}
 .intro-avatar{
-    display:block;width:100%;height:100%;object-fit:cover;object-position:50% 28%;
-    /* character sits left of centre in the source art; nudge right
-       and anchor at the frame bottom so he is centred and the
-       bust cut-off is clipped by the border, never revealed */
-    transform:translate(8.6%,5px) scale(1.06);
-    transform-origin:50% 100%;
+    position:absolute;left:50%;bottom:-5%;
+    display:block;width:90%;height:auto;
+    transform:translateX(-50%);
 }
-.portrait-corner{
-    position:absolute;z-index:3;width:17px;height:17px;pointer-events:none;
-    background:var(--gold);border:3px solid var(--ink);
+/* gold pixel rivets on the frame corners */
+.intro-corner{
+    position:absolute;z-index:2;width:16px;height:16px;
+    background:var(--gold);border:4px solid var(--ink);
 }
-.corner-tl{top:-2px;left:-2px}.corner-tr{top:-2px;right:-2px}
-.corner-bl{bottom:-2px;left:-2px}.corner-br{bottom:-2px;right:-2px}
-.speech-bubble{
-    position:absolute;z-index:4;max-width:172px;
-    padding:10px 13px;background:#ffffff;color:var(--ink);
-    border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(16,22,19,.55);
-    font-family:var(--vt);font-size:21px;line-height:1.15;text-align:left;
-    animation:bubble-bob 1.7s ease-in-out infinite alternate;
-}
-.speech-bubble::after{
-    content:"";position:absolute;width:13px;height:13px;background:#ffffff;
-    border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);
-}
-.bubble-welcome{left:calc(50% + var(--frame)/2 + 20px);top:2%}
-.bubble-welcome::after{left:-10px;bottom:16px;transform:rotate(135deg)}
-.bubble-how{right:calc(50% + var(--frame)/2 + 20px);top:16%;animation-delay:-.55s}
-.bubble-how::after{right:-10px;top:20px;transform:rotate(-45deg)}
-.bubble-enjoy{left:calc(50% + var(--frame)/2 + 20px);bottom:9%;animation-delay:-1.1s}
-.bubble-enjoy::after{left:-10px;top:12px;transform:rotate(135deg)}
-@keyframes bubble-bob{from{transform:translateY(3px)}to{transform:translateY(-3px)}}
+.intro-corner-tl{top:-8px;left:-8px}
+.intro-corner-tr{top:-8px;right:-8px}
+.intro-corner-bl{bottom:-8px;left:-8px}
+.intro-corner-br{bottom:-8px;right:-8px}
 .intro-shadow{
-    position:relative;z-index:1;
-    width:min(210px,44vw);height:15px;margin-top:14px;border-radius:50%;
-    /* neutral dark shadow only — no green tint/halo */
-    background:rgba(16,22,19,.32);
+    width:min(175px,40vw);height:16px;margin-top:14px;border-radius:50%;
+    background:rgba(0,0,0,.28);
     animation:intro-shadow 1.7s ease-in-out infinite alternate;
 }
-@keyframes intro-float{from{transform:translateY(4px)}to{transform:translateY(0)}}
+@keyframes intro-float{from{transform:translateY(0)}to{transform:translateY(-7px)}}
 @keyframes intro-shadow{from{transform:scaleX(1);opacity:.9}to{transform:scaleX(.82);opacity:.55}}
+/* RPG speech bubble greeting from the avatar, hanging off the
+   frame's right side (fully outside the frame) with its tail
+   pointing left at the avatar's head. It lives inside
+   .intro-portrait, so it floats in exact sync with the frame.
+   The fluid right keeps a 16px screen margin on narrow windows:
+   as space runs out the bubble slides left and overlaps more
+   of the frame's hair edge instead of overflowing the screen. */
+.intro-bubble{
+    position:absolute;z-index:3;
+    left:calc(100% + 18px);
+    width:max-content;max-width:calc(50vw - 154px);
+    top:4%;
+    padding:7px 14px 11px;
+    background:#ffffff;color:var(--ink);
+    border:4px solid var(--ink);
+    box-shadow:5px 5px 0 rgba(8,45,26,.5);
+    font-family:var(--vt);font-size:26px;line-height:1.05;
+    transform-origin:0 50%;
+    animation:intro-bubble-pop .3s steps(3) 0s both,
+              intro-bubble2-bob 1.7s ease-in-out .35s infinite alternate;
+}
+/* diamond tail on the left edge: only its two left-facing
+   edges are inked, so the white fill opens a gap in the
+   bubble's left border where it crosses */
+.intro-bubble::after{
+    content:"";position:absolute;
+    left:-10px;top:50%;margin-top:-8px;width:15px;height:15px;
+    background:#ffffff;
+    border-left:4px solid var(--ink);
+    border-bottom:4px solid var(--ink);
+    transform:rotate(45deg);
+}
+/* blinking dialogue cursor, bottom-right like an RPG text box */
+.intro-bubble i{
+    position:absolute;right:9px;bottom:2px;
+    font-style:normal;font-size:11px;line-height:1;color:var(--green);
+    animation:blink 1s steps(1) infinite;
+}
+@keyframes intro-bubble-pop{
+    from{transform:scale(.6);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+/* second RPG speech bubble, hanging off the frame's left side
+   with its tail pointing right at the avatar's head. It pops in
+   after the greeting bubble, then bobs gently on its own. The
+   fluid left keeps a 16px screen margin on narrow windows: as
+   space runs out the bubble slides right and overlaps more of
+   the frame's hair edge instead of overflowing the screen. */
+.intro-bubble-2{
+    position:absolute;z-index:3;
+    right:calc(100% + 18px);
+    width:max-content;max-width:calc(50vw - 154px);
+    top:24%;
+    padding:7px 12px 9px;
+    background:#ffffff;color:var(--ink);
+    border:4px solid var(--ink);
+    box-shadow:5px 5px 0 rgba(8,45,26,.5);
+    font-family:var(--vt);font-size:24px;line-height:1.05;
+    transform-origin:100% 50%;
+    animation:intro-bubble2-pop .3s steps(3) .15s both,
+              intro-bubble2-bob 1.7s ease-in-out .5s infinite alternate;
+}
+/* diamond tail on the right edge: only its two right-facing
+   edges are inked, so the white fill opens a gap in the
+   bubble's right border where it crosses */
+.intro-bubble-2::after{
+    content:"";position:absolute;
+    right:-10px;top:50%;margin-top:-8px;width:15px;height:15px;
+    background:#ffffff;
+    border-top:4px solid var(--ink);
+    border-right:4px solid var(--ink);
+    transform:rotate(45deg);
+}
+@keyframes intro-bubble2-pop{
+    from{transform:scale(.6);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+@keyframes intro-bubble2-bob{
+    from{transform:translateY(0)}
+    to{transform:translateY(-4px)}
+}
+/* third small RPG speech bubble at the frame's bottom-right,
+   fully outside the frame, tail pointing left at the avatar.
+   Pops in last, then bobs gently like the others. Same fluid
+   right as the greeting bubble so it never leaves the screen. */
+.intro-bubble-3{
+    position:absolute;z-index:3;
+    left:calc(100% + 18px);
+    width:max-content;max-width:calc(50vw - 154px);
+    bottom:3%;
+    padding:5px 12px 8px;
+    background:#ffffff;color:var(--ink);
+    border:4px solid var(--ink);
+    box-shadow:5px 5px 0 rgba(8,45,26,.5);
+    font-family:var(--vt);font-size:25px;line-height:1.05;
+    transform-origin:0 50%;
+    animation:intro-bubble-pop .3s steps(3) .3s both,
+              intro-bubble2-bob 1.7s ease-in-out .65s infinite alternate;
+}
+.intro-bubble-3::after{
+    content:"";position:absolute;
+    left:-10px;top:50%;margin-top:-8px;width:15px;height:15px;
+    background:#ffffff;
+    border-left:4px solid var(--ink);
+    border-bottom:4px solid var(--ink);
+    transform:rotate(45deg);
+}
+/* fourth bubble, bottom-left: the avatar's reply when the
+   visitor picks "Great, how about you?" — it types first,
+   then Enjoy! (bubble-3) follows. Choice 1 skips it. */
+.intro-bubble-4{
+    position:absolute;z-index:3;
+    right:calc(100% + 18px);
+    width:max-content;max-width:calc(50vw - 154px);
+    bottom:3%;
+    padding:5px 12px 8px;
+    background:#ffffff;color:var(--ink);
+    border:4px solid var(--ink);
+    box-shadow:5px 5px 0 rgba(8,45,26,.5);
+    font-family:var(--vt);font-size:24px;line-height:1.05;
+    transform-origin:100% 50%;
+    animation:intro-bubble2-pop .3s steps(3) .45s both,
+              intro-bubble2-bob 1.7s ease-in-out .8s infinite alternate;
+}
+.intro-bubble-4::after{
+    content:"";position:absolute;
+    right:-10px;top:50%;margin-top:-8px;width:15px;height:15px;
+    background:#ffffff;
+    border-top:4px solid var(--ink);
+    border-right:4px solid var(--ink);
+    transform:rotate(45deg);
+}
 .intro-badge{
-    margin-top:clamp(14px,2.6dvh,24px);
+    margin-top:clamp(18px,3.5dvh,30px);
     font-family:var(--px);font-size:clamp(10px,2.4vw,13px);letter-spacing:1px;line-height:1.4;
     padding:9px 15px;color:var(--ink);
     background:var(--gold);border:3px solid var(--ink);
@@ -198,8 +300,8 @@ section[id],footer[id]{scroll-margin-top:84px}
     border-top:3px dashed rgba(255,255,255,.65);
 }
 .intro-enter{
-    margin-top:clamp(26px,5dvh,46px);
-    padding:12px 16px;cursor:pointer;
+    margin-top:0;
+    padding:14px 24px;cursor:pointer;
     background:none;border:none;
     font-family:var(--px);font-size:clamp(15px,3.4vw,20px);letter-spacing:1px;line-height:1.4;
     color:var(--gold);text-shadow:2px 2px 0 #0a4d2a;
@@ -211,33 +313,135 @@ section[id],footer[id]{scroll-margin-top:84px}
     margin-top:8px;
     font-family:var(--vt);font-size:22px;line-height:1.1;color:#dff7e7;
 }
-/* intro decoration: clouds, coins, cubes, hills — edges only */
-.intro-decor{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.intro-decor svg{position:absolute;display:block;shape-rendering:crispEdges}
-.intro-cloud{width:min(190px,34vw);animation:cloud-drift 11s ease-in-out infinite alternate}
-.intro-cloud-l{left:4%;top:6%}
-.intro-cloud-r{right:4%;top:11%;animation-delay:-5s}
-@keyframes cloud-drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
-.intro-cubes{width:min(270px,36vw);opacity:.55;animation:decor-float 5.5s ease-in-out infinite alternate}
-.intro-cubes-l{left:-16px;bottom:2%}
-.intro-cubes-r{right:-16px;bottom:2%;transform:scaleX(-1);opacity:.42;animation-delay:-2.4s}
-.intro-hills{left:0;right:0;bottom:0;width:100%;height:min(110px,15dvh)}
-.intro-coin{
-    position:absolute;width:22px;height:22px;border-radius:50%;
-    background:var(--gold);border:3px solid var(--gold-dark);
-    box-shadow:inset 0 0 0 3px rgba(255,255,255,.45);
-    animation:coin-bob 1.9s ease-in-out infinite alternate;
+/* interactive dialogue: the reply choices take the PRESS ENTER
+   spot until the visitor answers, then Enjoy! types and PRESS
+   ENTER appears. The actions area reserves its height from the
+   start, so the title never shifts between stages. */
+.intro-actions{
+    margin-top:clamp(26px,5dvh,46px);
+    min-height:96px;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
 }
-.intro-coin-1{left:11%;top:34%}
-.intro-coin-2{right:10%;top:42%;animation-delay:-.6s}
-.intro-coin-3{left:16%;bottom:22%;width:17px;height:17px;animation-delay:-1.2s}
-@keyframes coin-bob{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
-.intro-spark{position:absolute;z-index:1;width:64px;opacity:.85;pointer-events:none;shape-rendering:crispEdges;animation:decor-twinkle 3.2s ease-in-out infinite alternate}
+.intro-choices{
+    display:none;flex-direction:column;align-items:center;gap:12px;
+}
+.intro.dialogue-choices .intro-choices{
+    display:flex;
+    animation:intro-bubble-pop .3s steps(3) both;
+}
+.intro-choice{
+    padding:10px 22px 13px;cursor:pointer;
+    background:#ffffff;color:var(--ink);
+    border:4px solid var(--ink);
+    box-shadow:5px 5px 0 rgba(8,45,26,.5);
+    font-family:var(--vt);font-size:26px;line-height:1.05;
+    transition:transform .08s steps(2),background .08s steps(2);
+}
+.intro-choice::before{content:"▶ ";color:var(--green)}
+.intro-choice:hover,.intro-choice:focus-visible{background:var(--gold)}
+.intro-choice:focus-visible{outline:3px dashed var(--gold);outline-offset:4px}
+.intro-choice:active{transform:scale(.95)}
+.intro-enter,.intro-tap{display:none}
+.intro.dialogue-ready .intro-enter{display:block}
+.intro.dialogue-ready .intro-tap{display:block}
+@media (min-width:640px){
+    .intro-choices{flex-direction:row}
+}
+@media (max-width:639px){
+    .intro-actions{min-height:132px}
+    .intro-choice{font-size:24px;padding:9px 18px 12px;width:min(340px,calc(100vw - 48px))}
+}
+.intro-spark{position:absolute;z-index:1;width:78px;opacity:.85;pointer-events:none;shape-rendering:crispEdges;animation:decor-twinkle 3.2s ease-in-out infinite alternate}
 .intro-spark-tl{left:18px;top:18px}
 .intro-spark-tr{right:18px;top:18px;animation-delay:-1.6s}
 .intro-spark-bl{left:18px;bottom:18px;animation-delay:-.8s}
 .intro-spark-br{right:18px;bottom:18px;animation-delay:-2.4s}
-@media print{.intro,.fade-black{display:none!important}}
+/* faint blockchain cubes + network nodes tucked into the bottom
+   corners, same motif as the hero board. They sit behind the
+   sparkles and content, cropped by the screen edges, so
+   the avatar, bubbles and title stay the focus. The right one
+   is mirrored (in its markup), smaller and fainter. */
+.intro-cubes{
+    position:absolute;z-index:0;pointer-events:none;
+    width:min(330px,36vw);height:auto;
+    shape-rendering:crispEdges;
+    animation:decor-float 5.5s ease-in-out infinite alternate;
+}
+.intro-cubes-bl{left:-30px;bottom:-20px;opacity:.60}
+.intro-cubes-br{right:-52px;bottom:-26px;opacity:.48;animation-delay:-2.2s}
+/* soft radial glow behind the avatar frame only: it lives on the
+   portrait, so it floats in sync with the frame and bubbles,
+   and stays behind all of them */
+.intro-portrait::before{
+    content:"";position:absolute;z-index:-1;pointer-events:none;
+    inset:-42% -60%;
+    background:radial-gradient(ellipse closest-side at 50% 50%,
+        rgba(255,255,255,.36) 0%,
+        rgba(142,230,154,.22) 42%,
+        rgba(142,230,154,0) 72%);
+}
+/* very soft pixel sun-rays turning slowly behind the frame,
+   faded out well before they reach the bubbles or title */
+.intro-portrait::after{
+    content:"";position:absolute;z-index:-2;pointer-events:none;
+    inset:-105% -135%;
+    background:repeating-conic-gradient(from 0deg at 50% 50%,
+        rgba(255,255,255,.10) 0deg 7deg,transparent 7deg 19deg);
+    -webkit-mask-image:radial-gradient(circle closest-side,#000 0%,transparent 70%);
+    mask-image:radial-gradient(circle closest-side,#000 0%,transparent 70%);
+    animation:intro-rays 80s linear infinite;
+}
+@keyframes intro-rays{to{transform:rotate(360deg)}}
+/* ---- title-screen scenery: pixel clouds, hills, stars, coins.
+   All decoration stays at the edges / behind the content, so the
+   avatar, bubbles and title remain the focus on any screen. ---- */
+.intro-cloud{
+    position:absolute;z-index:0;pointer-events:none;
+    shape-rendering:crispEdges;
+    animation:cloud-drift 12s ease-in-out infinite alternate;
+}
+.intro-cloud-1{left:3%;top:4.5%;width:clamp(120px,19vw,240px);opacity:.52}
+.intro-cloud-2{right:4%;top:9%;width:clamp(95px,15vw,190px);opacity:.40;animation-duration:15s;animation-delay:-6s}
+.intro-cloud-3{left:15%;top:17%;width:clamp(70px,10vw,130px);opacity:.28;animation-duration:10s;animation-delay:-3s}
+.intro-cloud-4{right:17%;top:2.5%;width:clamp(65px,9vw,115px);opacity:.32;animation-duration:17s;animation-delay:-9s}
+@keyframes cloud-drift{from{transform:translateX(-16px)}to{transform:translateX(24px)}}
+.intro-hills{
+    position:absolute;left:0;right:0;bottom:0;z-index:0;
+    width:100%;height:clamp(78px,17dvh,155px);
+    pointer-events:none;shape-rendering:crispEdges;
+}
+.intro-star{
+    position:absolute;z-index:1;width:14px;height:14px;pointer-events:none;
+    color:#ffffff;animation:star-twinkle 2.8s ease-in-out infinite alternate;
+}
+.intro-star::before,.intro-star::after{content:"";position:absolute;background:currentColor}
+.intro-star::before{left:50%;top:0;width:4px;height:100%;margin-left:-2px}
+.intro-star::after{left:0;top:50%;width:100%;height:4px;margin-top:-2px}
+@keyframes star-twinkle{from{opacity:.22;transform:scale(.72)}to{opacity:.95;transform:scale(1.12)}}
+.star-1{left:9%;top:26%;color:var(--gold)}
+.star-2{left:20%;top:8%;width:10px;height:10px;animation-delay:-.7s}
+.star-3{left:30%;top:14%;width:11px;height:11px;color:#b9f4cd;animation-delay:-1.4s}
+.star-4{right:10%;top:24%;color:var(--gold);animation-delay:-.4s}
+.star-5{right:22%;top:15%;width:10px;height:10px;animation-delay:-1.9s}
+.star-6{right:31%;top:6%;width:11px;height:11px;color:#b9f4cd;animation-delay:-1.1s}
+.star-7{left:6%;top:52%;width:11px;height:11px;animation-delay:-2.2s}
+.star-8{right:6%;top:56%;width:11px;height:11px;color:var(--gold);animation-delay:-.9s}
+.star-9{left:13%;bottom:24%;width:10px;height:10px;color:#b9f4cd;animation-delay:-1.6s}
+.star-10{right:14%;bottom:30%;width:10px;height:10px;animation-delay:-.2s}
+.star-11{left:36%;top:5%;width:9px;height:9px;color:var(--gold);animation-delay:-2.5s}
+.star-12{right:38%;top:11%;width:9px;height:9px;animation-delay:-1.3s}
+.intro-coin{
+    position:absolute;z-index:1;width:36px;height:auto;pointer-events:none;
+    shape-rendering:crispEdges;opacity:.92;
+    filter:drop-shadow(3px 3px 0 rgba(8,45,26,.45));
+    animation:coin-float 2.7s ease-in-out infinite alternate;
+}
+.coin-1{left:7.5%;top:36%}
+.coin-2{right:8.5%;top:42%;animation-delay:-1.2s}
+.coin-3{left:13%;bottom:17%;width:27px;animation-delay:-.6s}
+.coin-4{right:15%;bottom:21%;width:27px;animation-delay:-1.9s}
+@keyframes coin-float{from{transform:translateY(0) scaleX(1)}to{transform:translateY(-13px) scaleX(.86)}}
+@media print{.intro,.fade-black,.press-start{display:none!important}}
 
 /* ================= HUD MENU ================= */
 .hud{
@@ -269,7 +473,7 @@ section[id],footer[id]{scroll-margin-top:84px}
 .sound-toggle:hover,.sound-toggle:focus-visible{
     color:var(--ink);border-color:var(--ink);background:var(--gold);
 }
-.sound-toggle[aria-pressed="false"]{color:#a9c6b4}
+.sound-toggle[aria-pressed="false"]{color:#b5d3bf}
 .sound-toggle[aria-pressed="false"]:hover{color:var(--ink)}
 
 /* ================= HERO / GUILD LEADERBOARD =================
@@ -429,18 +633,19 @@ section[id],footer[id]{scroll-margin-top:84px}
     position:relative;border:4px solid var(--ink);
     background:#ffffff;
     overflow:hidden;
+    aspect-ratio:1/.94;
+    display:flex;align-items:flex-end;justify-content:center;
 }
 .hero-avatar{
-    display:block;width:100%;aspect-ratio:1/.94;object-fit:cover;object-position:50% 30%;
-    /* centre the character in the frame (he is left of centre in the
-       source art), shifted slightly down and anchored/clipped at the
-       frame bottom so the bobbing never reveals the cut-off bust
-       edge; plain white background, no fade/green tint below */
-    transform:translate(8.6%,6px) scale(1.06);
-    transform-origin:50% 100%;
-    animation:bob .95s steps(3) infinite alternate;
+    /* cutout avatar centred on a plain white background, shifted
+       a little down and extending past the bottom of the frame,
+       so while it bobs up and down the cut-off bottom edge stays
+       hidden behind the frame border — no fade, no green below */
+    display:block;height:104%;width:auto;max-width:86%;min-width:0;
+    margin:0 auto -18px;object-fit:contain;object-position:50% 100%;
+    animation:bob .9s steps(3) infinite alternate;
 }
-@keyframes bob{from{transform:translate(8.6%,6px) scale(1.06)}to{transform:translate(8.6%,3px) scale(1.06)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 .avatar-rank,.avatar-lv{
     position:absolute;z-index:1;
     font-family:var(--px);font-size:10px;line-height:1.4;
@@ -448,12 +653,17 @@ section[id],footer[id]{scroll-margin-top:84px}
 }
 .avatar-rank{top:10px;left:10px;background:var(--gold);color:var(--ink)}
 .avatar-lv{right:10px;bottom:10px;background:var(--ink);color:var(--gold)}
-.status-name{margin-top:18px;font-family:var(--px);font-size:15px;line-height:1.6;letter-spacing:.5px}
-/* PLAYER 1 + HP hearts, moved here from the top nav bar:
+/* PLAYER label first, then NEXTORJA + HP hearts under it:
    3 full hearts + 1 half heart = 3.5 of 4 HP */
+.player-label{
+    margin-top:18px;
+    font-family:var(--px);font-size:10px;letter-spacing:2px;line-height:1.6;
+    color:var(--green);
+}
+.status-name{font-family:var(--px);font-size:15px;line-height:1.6;letter-spacing:.5px}
 .player-hp{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-    margin-top:10px;
+    margin-top:8px;
     font-family:var(--px);font-size:9.5px;letter-spacing:1px;line-height:1.4;
 }
 .hp-tag{
@@ -481,7 +691,7 @@ section[id],footer[id]{scroll-margin-top:84px}
     order:2;min-width:46px;text-align:right;
     font-family:var(--vt);font-size:23px;line-height:1;
 }
-.pct-green{color:var(--green)} .pct-gold{color:#96690a} .pct-blue{color:#1f7fd1}
+.pct-green{color:var(--green)} .pct-gold{color:#96600a} .pct-blue{color:#1f7fd1}
 .status-badges{
     display:flex;flex-wrap:wrap;gap:12px;
     margin-top:22px;padding-top:20px;
@@ -500,23 +710,27 @@ section[id],footer[id]{scroll-margin-top:84px}
     box-shadow:3px 3px 0 rgba(16,22,19,.25);
 }
 /* living bars: JS counts the fill + percentage up on load,
-   then a soft shine keeps sweeping across the filled part */
+   then a soft shine keeps sweeping across the filled part.
+   Pulse = white overlay opacity, shine = a translated band:
+   transform/opacity only, so the compositor runs them without
+   repainting the bars (filter/background-position repainted
+   every frame and made mobile scrolling feel stiff). */
 .bar i{
-    position:relative;display:block;height:100%;width:var(--w);overflow:hidden;
+    position:relative;display:block;height:100%;width:var(--w);
+    overflow:hidden;
     background-image:repeating-linear-gradient(90deg,transparent 0 14px,rgba(16,22,19,.28) 14px 18px);
-}
-/* shine/pulse via transform+opacity only (compositor-friendly,
-   no per-frame repaint while scrolling) */
-.bar i::after{
-    content:"";position:absolute;top:0;bottom:0;left:0;width:55%;pointer-events:none;
-    background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.5) 50%,transparent 80%);
-    transform:translateX(-130%);
-    animation:bar-shine 2.8s linear infinite;
 }
 .bar i::before{
     content:"";position:absolute;inset:0;pointer-events:none;
     background:#ffffff;opacity:0;
     animation:bar-pulse 2.6s ease-in-out infinite alternate;
+}
+.bar i::after{
+    content:"";position:absolute;top:0;bottom:0;left:-60%;width:60%;
+    pointer-events:none;
+    background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.5) 50%,transparent 80%);
+    transform:translateX(0);
+    animation:bar-shine 2.8s linear infinite;
 }
 .stat:nth-child(2) .bar i::before,.stat:nth-child(2) .bar i::after{animation-delay:.45s}
 .stat:nth-child(3) .bar i::before,.stat:nth-child(3) .bar i::after{animation-delay:.9s}
@@ -524,7 +738,7 @@ section[id],footer[id]{scroll-margin-top:84px}
 .bar .fill-gold{background-color:var(--gold)}
 .bar .fill-blue{background-color:var(--blue)}
 @keyframes bar-pulse{from{opacity:0}to{opacity:.13}}
-@keyframes bar-shine{from{transform:translateX(-130%)}to{transform:translateX(290%)}}
+@keyframes bar-shine{from{transform:translateX(0)}to{transform:translateX(280%)}}
 
 /* ================= MARQUEE ================= */
 .marquee{
@@ -535,38 +749,67 @@ section[id],footer[id]{scroll-margin-top:84px}
 .marquee-track{
     display:flex;width:max-content;white-space:nowrap;
     font-family:var(--px);font-size:12px;letter-spacing:1px;
+    will-change:transform;
     animation:scrollx 22s linear infinite;
 }
 .marquee-track span{padding-right:14px}
 @keyframes scrollx{to{transform:translateX(-50%)}}
 
-/* stats strip: 14+ / 5 / 2 under the hero */
+/* ================= STATS STRIP =================
+   Quick-glance numbers between the marquee and WHAT I CAN DO:
+   one white pixel panel, three stats, dashed dividers. */
 .stats-strip{
     width:min(1100px,calc(100% - 40px));
-    margin:44px auto 0;padding:26px 30px;
-    display:grid;grid-template-columns:repeat(3,1fr);
-    background:#ffffff;border:4px solid var(--ink);
-    box-shadow:10px 10px 0 var(--green),10px 10px 0 4px var(--ink);
+    margin:44px auto 0;
+    background:var(--paper);
+    border:4px solid var(--ink);
+    box-shadow:8px 8px 0 var(--green),8px 8px 0 4px var(--ink);
 }
-.stat-item{
-    display:flex;align-items:center;justify-content:center;gap:16px;
-    padding:4px 14px;
+.stats-list{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    list-style:none;
 }
-.stat-item+.stat-item{border-left:3px dashed #c4cec6}
+.stats-item{
+    min-width:0;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    gap:10px;padding:32px 16px 28px;
+}
+.stats-item + .stats-item{border-left:3px dashed #c4cec6}
 .stats-icon{
-    flex-shrink:0;width:52px;height:52px;display:grid;place-items:center;
-    border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);color:#fff;
+    width:58px;height:58px;display:grid;place-items:center;
+    border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    color:#fff;
+    /* gentle bob like the skill icons, staggered per stat;
+       transform only, and paused offscreen with the other
+       infinite animations (see the anim-off zones below) */
     animation:stats-bob 1.8s ease-in-out infinite alternate;
 }
-.stats-icon svg{width:30px;height:30px;shape-rendering:crispEdges;fill:currentColor}
-.stats-icon-green{background:var(--green)} .stats-icon-gold{background:var(--gold-dark)}
-.stats-icon-blue{background:#1f7fd1}
-.stat-item:nth-child(2) .stats-icon{animation-delay:-.6s}
-.stat-item:nth-child(3) .stats-icon{animation-delay:-1.2s}
-@keyframes stats-bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-.stat-item p{display:flex;flex-direction:column;line-height:1.15}
-.stat-item strong{font-family:var(--px);font-weight:400;font-size:clamp(19px,3vw,28px);color:var(--green)}
-.stat-item p span:last-child{font-family:var(--vt);font-size:21px;color:var(--muted)}
+@keyframes stats-bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.stats-item:nth-child(1) .stats-icon{animation-delay:0s}
+.stats-item:nth-child(2) .stats-icon{animation-delay:-.6s}
+.stats-item:nth-child(3) .stats-icon{animation-delay:-1.2s}
+.stats-icon svg{width:34px;height:34px;shape-rendering:crispEdges;fill:currentColor}
+.stats-number{
+    font-family:var(--px);font-size:clamp(32px,4.6vw,44px);line-height:1.3;
+    color:var(--green);text-shadow:3px 3px 0 #cdeeda;
+}
+.stats-label{
+    max-width:100%;overflow-wrap:break-word;
+    font-family:var(--vt);font-size:30px;line-height:1.05;color:var(--muted);
+}
+@media (max-width:700px){
+    .stats-strip{width:calc(100% - 32px);margin-top:36px;box-shadow:6px 6px 0 var(--green),6px 6px 0 3px var(--ink)}
+    .stats-item{gap:8px;padding:22px 4px 20px}
+    .stats-icon{width:44px;height:44px;box-shadow:3px 3px 0 var(--ink)}
+    .stats-icon svg{width:26px;height:26px}
+    .stats-number{font-size:26px}
+    /* labels may wrap to two lines at this size; the reserved
+       height keeps all three columns level either way */
+    .stats-label{
+        font-size:22px;min-height:2.1em;
+        display:flex;align-items:flex-start;justify-content:center;
+    }
+}
 
 /* ================= SECTIONS / GAME PANELS ================= */
 .section{
@@ -586,15 +829,14 @@ section[id],footer[id]{scroll-margin-top:84px}
 }
 .section-heading h2{
     font-family:var(--px);font-weight:400;
-    font-size:clamp(19px,3.4vw,32px);line-height:1.55;
-    letter-spacing:1px;
+    font-size:clamp(19px,3.4vw,32px);line-height:1.55;letter-spacing:1px;
     text-shadow:2px 2px 0 #cdeeda;
 }
-/* only WHAT I CAN DO was too spaced out; other headings stay as approved */
+/* WHAT I CAN DO only: tighter letters than the other headings */
 .what-i-can-do .section-heading h2{letter-spacing:-1px}
 .section-heading p{max-width:720px;margin-top:18px;font-size:16.5px;color:var(--muted)}
 
-/* skill tree: same width as the other sections */
+/* skill tree */
 .skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .skill-card{
     padding:24px 20px 20px;background:#f7fbf8;
@@ -607,7 +849,6 @@ section[id],footer[id]{scroll-margin-top:84px}
     border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
     color:#fff;margin-bottom:18px;
     animation:skill-bob 1.8s ease-in-out infinite alternate;
-    transition:box-shadow .15s ease,filter .15s ease;
 }
 @keyframes skill-bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 .skill-card:nth-child(1) .skill-icon{animation-delay:0s}
@@ -647,7 +888,10 @@ section[id],footer[id]{scroll-margin-top:84px}
 .quest strong{display:block;font-size:18.5px;line-height:1.4}
 .quest p{margin-top:4px;color:var(--muted);font-size:15.5px}
 .quest .quest-no{
-    margin-left:auto;flex-shrink:0;min-width:148px;text-align:center;
+    margin-left:auto;flex-shrink:0;
+    /* equal-width badges (DONE and LOCKED alike), so both edges
+       of the badge column stay straight down the quest log */
+    min-width:calc(17ch + 24px);text-align:center;white-space:nowrap;
     font-family:var(--vt);font-size:19px;color:var(--green);
     border:3px solid var(--green);padding:3px 9px 1px;background:#eaf7ee;line-height:1.2;
 }
@@ -677,9 +921,12 @@ section[id],footer[id]{scroll-margin-top:84px}
     padding:6px 14px 4px;background:var(--paper-2);
     border:3px solid var(--ink);box-shadow:4px 4px 0 var(--green);
 }
+/* plain info card only — not a link and not clickable; the
+   research cards below carry the actual links */
 .research-featured{
-    display:block;padding:26px;background:#fff8dd;cursor:default;
+    display:block;padding:26px;background:#fff8dd;
     border:4px solid var(--ink);box-shadow:8px 8px 0 var(--gold-dark);
+    cursor:default;
 }
 .research-featured .main-quest{
     display:inline-block;margin-bottom:14px;
@@ -753,12 +1000,15 @@ section[id],footer[id]{scroll-margin-top:84px}
 .card-link a:hover{background:var(--gold);color:var(--ink);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 
 /* party roster: numbered slots, 01-05 left / 06-10 locked right.
-   Each column is one grid with a fixed-width name track, so every
-   role badge starts at the same x and stretches to the widest
-   badge — the badges form one straight aligned column downward. */
+   Each column is one grid with a wide fixed name track (full
+   "Plume Network" / "Pharos Network" always visible) and a
+   bounded badge track, so every role badge starts at the same x
+   at the same width — one straight aligned column downward.
+   The badge track must never be max-content: the longest badge
+   would squeeze the name track and cover the end of the name. */
 .party-roster{
-    position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;
-    margin-top:26px;padding:8px 16px;
+    position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;
+    margin-top:26px;padding:8px 20px;
     border:3px solid var(--ink);background:#f7fbf8;box-shadow:6px 6px 0 var(--ink);
 }
 .party-roster::before{
@@ -767,26 +1017,26 @@ section[id],footer[id]{scroll-margin-top:84px}
 }
 .party-col{
     display:grid;align-items:center;
-    grid-template-columns:32px 28px minmax(168px,196px) max-content;
+    grid-template-columns:36px 32px 176px 264px;
 }
 .party-row{display:contents}
 .party-row>*{padding-top:14px;padding-bottom:14px;border-bottom:3px dashed #ddd2ab}
 .party-row:last-child>*{border-bottom:none}
 .p-num{
-    padding-right:6px;white-space:nowrap;
+    padding-right:10px;white-space:nowrap;
     font-family:var(--vt);font-size:25px;line-height:1;color:var(--green);
 }
-.p-sprite{display:flex;padding-right:8px}
+.p-sprite{display:flex;padding-right:12px}
 .sprite{width:20px;height:20px;flex-shrink:0;border:3px solid var(--ink)}
 .p-name{
-    min-width:0;padding-right:8px;white-space:normal;overflow-wrap:break-word;
-    font-size:16px;font-weight:600;line-height:1.3;
+    min-width:0;padding-right:10px;white-space:nowrap;
+    font-size:17.5px;font-weight:600;line-height:1.35;
 }
 .p-role{display:flex}
 .role{
-    display:block;width:100%;text-align:center;white-space:nowrap;
-    font-family:var(--vt);font-weight:400;font-size:17.5px;line-height:1.1;
-    padding:5px 7px 3px;background:#eaf7ee;color:var(--green);
+    display:block;width:100%;text-align:center;white-space:normal;overflow-wrap:break-word;
+    font-family:var(--vt);font-weight:400;font-size:20px;line-height:1.1;
+    padding:5px 9px 3px;background:#eaf7ee;color:var(--green);
     border:3px solid var(--green);
 }
 .sp-1{background:var(--gold)} .sp-2{background:var(--green-bright)}
@@ -831,7 +1081,9 @@ section[id],footer[id]{scroll-margin-top:84px}
 /* ================= CONTACT / NEW QUEST ================= */
 .contact{
     position:relative;overflow:hidden;
-    margin-top:80px;padding:96px 7% 60px;
+    /* extra bottom room so the fixed PRESS START button never
+       sits on top of the footer line */
+    margin-top:80px;padding:96px 7% 92px;
     background-color:var(--green);
     /* same thin pixel grid texture as the hero board */
     background-image:
@@ -886,6 +1138,23 @@ section[id],footer[id]{scroll-margin-top:84px}
     display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 }
 
+/* PRESS START: fixed bottom-right shortcut back to the title
+   screen. Hidden while the title screen itself is up
+   (.intro-lock), so it only ever shows inside the portfolio. */
+.press-start{
+    position:fixed;z-index:60;
+    right:16px;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    font-family:var(--px);font-size:10px;letter-spacing:1px;line-height:1.5;
+    padding:13px 15px;cursor:pointer;
+    background:var(--gold);color:var(--ink);
+    border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    transition:transform .08s steps(2),box-shadow .08s steps(2);
+}
+.press-start:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.press-start:active,.press-start.is-pressed{transform:translate(4px,4px) scale(.97);box-shadow:0 0 0 var(--ink)}
+.intro-lock .press-start{display:none}
+
 /* ================= PRESS FEEDBACK =================
    Tactile game-button press: everything clickable dips down and
    its hard shadow shrinks, like physically pushing the button. */
@@ -919,13 +1188,16 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
    once only. The .reveal class is added by JS (never without JS
    or with reduced motion) and removed again after the rise, so
    hover/press transitions go back to their snappy selves. */
-/* infinite animations pause while their zone is offscreen */
-.anim-off,.anim-off *{animation-play-state:paused!important}
 .reveal{opacity:0;transform:translateY(10px)}
 .reveal.in{
-    opacity:1;transform:none;
-    transition:opacity .45s ease,transform .45s ease;
+    opacity:1;transform:none;will-change:opacity,transform;
+    transition:opacity .42s cubic-bezier(.22,.61,.36,1),transform .42s cubic-bezier(.22,.61,.36,1);
 }
+/* offscreen zones: every infinite animation inside pauses, so
+   hero decor / marquee / stats + skill icons / footer decor cost
+   nothing while the visitor is scrolling another part of the
+   page. Toggled by IntersectionObserver below. */
+.anim-off,.anim-off *{animation-play-state:paused!important}
 
 /* ================= DESKTOP HERO BALANCE =================
    Wide screens: the compact status card sits centred beside the
@@ -949,13 +1221,15 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
     .party-col{align-items:stretch}
     .party-row>*{display:flex;align-items:center}
 }
-/* two-column roster: the name track flexes to fill the column,
-   so both columns are exactly the same width, the dashed lines
-   run the full column length on both sides at the same height,
-   the locked grey fills its whole row, and the Locked badges
-   end flush with the role badges opposite them */
+/* two-column roster: both columns are exactly the same width and
+   share the same track sizes, so the dashed lines run the full
+   column length on both sides at the same height, the locked
+   grey fills its whole row, and every badge (Locked included)
+   is the same width with its left edge aligned. The name track
+   keeps a 168px floor — full names never get covered — and the
+   badge track takes the rest, wrapping its text if it must. */
 @media (min-width:1110px){
-    .party-col{grid-template-columns:32px 28px minmax(150px,1fr) max-content}
+    .party-col{grid-template-columns:36px 32px minmax(168px,1fr) minmax(0,1.35fr)}
 }
 
 /* roster: one centred column until the section is wide enough
@@ -969,7 +1243,8 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
 
 /* ================= MOBILE ================= */
 @media (max-width:920px){
-    .board-body{grid-template-columns:1fr;gap:36px}
+    .board-body{grid-template-columns:minmax(0,1fr);gap:36px}
+    .hero-copy,.status-panel{min-width:0}
     .status-panel{width:100%;max-width:480px}
     .skill-grid{grid-template-columns:repeat(2,1fr)}
 }
@@ -993,9 +1268,12 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
     .about-me p{font-size:16px}
     .btn{font-size:11.5px;padding:16px 18px}
     .status-body{padding:18px 18px 20px}
-    .status-name{font-size:13px;margin-top:15px}
+    .player-label{margin-top:15px}
+    .status-name{font-size:13px}
+    .player-hp{gap:8px}
+    .player-hp .hearts{font-size:17px}
     .stat{margin-top:16px}
-    .stat-row label{font-size:10px}
+    .stat-row label{font-size:10px;letter-spacing:.5px}
     .bar{height:16px}
     .section{
         width:calc(100% - 32px);margin:44px auto;padding:34px 22px;
@@ -1007,28 +1285,25 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
     .skill-icon{margin-bottom:0;flex-shrink:0}
     .skill-card .unlocked{margin-top:6px}
     .quest{gap:14px;padding:20px 14px;flex-wrap:wrap}
-    .quest .quest-no{display:inline-block;margin-left:52px;min-width:0}
+    /* badges stay visible on phones too: the text column keeps a
+       usable width and the QUEST · DONE / LOCKED badge drops
+       under it, aligned with the text (marker 38px + gap 14px) */
+    .quest>div{flex:1 1 200px;min-width:0}
+    .quest .quest-no{
+        display:inline-block;margin-left:52px;
+        min-width:0;max-width:calc(100% - 52px);
+        font-size:18px;text-align:left;
+    }
     .quest-locked{padding:17px 11px}
     .quest-locked:last-child{padding-bottom:17px}
-    .stats-strip{width:calc(100% - 32px);margin-top:36px;padding:18px 8px}
-    .stat-item{flex-direction:column;gap:8px;padding:2px 4px;text-align:center}
-    .stat-item p{align-items:center}
-    .stats-icon{width:42px;height:42px}
-    .stats-icon svg{width:24px;height:24px}
-    .stat-item p span:last-child{font-size:17px;line-height:1.05}
-    .speech-bubble{max-width:min(118px,29vw);padding:7px 9px;font-size:16.5px}
-    .bubble-welcome{left:calc(50% + var(--frame)/2 + 12px)}
-    .bubble-how{right:calc(50% + var(--frame)/2 + 12px)}
-    .bubble-enjoy{left:calc(50% + var(--frame)/2 + 12px)}
-    .intro-coin-1{left:5%}.intro-coin-2{right:4%}.intro-coin-3{left:7%}
     .decor-cubes{width:170px;opacity:.4}
     .decor-candles{width:120px;opacity:.38}
     .decor-spark-tl,.decor-spark-tr{width:40px;top:112px}
     /* roster stacks 01-10; badge drops under the name, still one
        aligned column of equal-width badges */
     .party-roster{padding:6px 16px}
-    .party-col{grid-template-columns:32px 28px minmax(0,1fr);justify-content:stretch}
-    .p-name{font-size:16px}
+    .party-col{grid-template-columns:36px 32px minmax(0,1fr);justify-content:stretch}
+    .p-name{font-size:16.5px}
     .party-row>*{border-bottom:none}
     .p-num,.p-sprite{align-self:start;grid-row:span 2;padding-bottom:0}
     .p-name{padding-bottom:8px}
@@ -1039,27 +1314,1804 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
     .party-col+.party-col .party-row:first-child .p-sprite,
     .party-col+.party-col .party-row:first-child .p-name{border-top:3px dashed #ddd2ab}
     .role{width:min(240px,100%);font-size:17px;white-space:normal}
-    .intro-spark{width:42px}
-    .intro-spark-br{bottom:18px}
+    .intro-bubble{
+        left:calc(100% + 14px);width:max-content;max-width:calc(50vw - 148px);
+        font-size:23px;padding:6px 12px 10px;
+    }
+    .intro-bubble-2{
+        right:calc(100% + 14px);width:max-content;max-width:calc(50vw - 148px);
+        font-size:21px;padding:6px 11px 8px;
+    }
+    .intro-bubble-3{
+        left:calc(100% + 14px);width:max-content;max-width:calc(50vw - 148px);
+        font-size:22px;padding:4px 10px 7px;
+    }
+    .intro-bubble-4{
+        right:calc(100% + 14px);width:max-content;max-width:calc(50vw - 148px);
+        font-size:21px;padding:4px 10px 7px;
+    }
+    .intro-spark{width:46px}
+    .intro-spark-br{bottom:82px}
+    .intro-cubes{width:min(195px,44vw)}
+    .intro-cubes-bl{left:-36px;bottom:-18px;opacity:.46}
+    .intro-cubes-br{right:-52px;bottom:-22px;opacity:.37}
+    .intro-cloud-1{left:-6%;top:3%;width:150px;opacity:.46}
+    .intro-cloud-2{right:-7%;top:8%;width:125px;opacity:.36}
+    .intro-cloud-3,.intro-cloud-4{display:none}
+    .intro-hills{height:clamp(64px,13dvh,100px)}
+    .intro-coin{width:24px}
+    .coin-1{left:5%;top:18.5%}
+    .coin-2{right:5.5%;bottom:16%;width:22px}
+    .coin-3{left:6%;bottom:15%;width:20px}
+    .coin-4{display:none}
+    .star-3,.star-6,.star-11,.star-12{display:none}
     .intro-subtitle{gap:0;font-size:clamp(18px,5vw,24px)}
     .intro-subtitle::before,.intro-subtitle::after{display:none}
     .footer-cubes{width:180px;opacity:.24}
     .footer-candles{width:125px;opacity:.22}
     .footer-spark-tl,.footer-spark-tr{width:36px;top:32px}
-    .contact{padding:84px 22px 52px}
+    .contact{padding:84px 22px 84px}
     .social-links{flex-direction:column;align-items:stretch}
     .social-links a{text-align:left}
+}
+/* phones: the two-line bubble is wider than the space beside
+   the frame, so the wish wraps to its own line and the bubble
+   sits higher, over the hair edge — never over the eyes/mask,
+   the title below, or off the left of the screen */
+@media (max-width:560px){
+    /* narrower frame on phones so all three bubbles fit fully
+       outside it, in the side space, without overflowing */
+    .intro-portrait{width:min(168px,36vw)}
+    .intro-bubble{top:1%;font-size:16px;padding:5px 7px 8px;max-width:calc(32vw - 24px)}
+    .bubble1-welcome{display:block}
+    .intro-bubble-2{top:12%;font-size:16px;padding:5px 7px 7px;max-width:calc(32vw - 24px)}
+    .bubble2-well{display:block}
+    .intro-bubble-3{bottom:1%;font-size:18px;max-width:calc(32vw - 24px)}
+    .intro-bubble-4{bottom:1%;font-size:16px;padding:5px 7px 7px;max-width:calc(32vw - 24px)}
 }
 @media (max-width:400px){
     .status-body{padding:16px 14px 18px}
     .status-head{font-size:9.5px;padding:12px 14px}
 }
+/* ================= PIXEL CURSOR + TAP SPARKLES =================
+   Desktop only: a chunky gold pixel arrow replaces the system
+   cursor. On touch screens there is no cursor to replace, so
+   every tap/click instead bursts a few pixel sparkles at the
+   exact touch point (spawned by JS on a clean tap, never while
+   scrolling). */
+@media (hover:hover) and (pointer:fine){
+    body{
+        cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 2h3v3h3v3h3v3h3v3H9l3 6-4 2-3-6-2 3H3z' fill='%23ffcf3f' stroke='%23101613' stroke-width='2'/%3E%3C/svg%3E") 3 2,auto;
+    }
+    a,button,.skill-card,.research-card,.education-card,.other-post-card{
+        cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 2h3v3h3v3h3v3h3v3H9l3 6-4 2-3-6-2 3H3z' fill='%23ffcf3f' stroke='%23101613' stroke-width='2'/%3E%3C/svg%3E") 3 2,pointer;
+    }
+}
+.sparkle-layer{
+    position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden;
+}
+.sparkle{
+    position:absolute;width:7px;height:7px;margin:-3px 0 0 -3px;
+    background:var(--gold);
+    box-shadow:2px 2px 0 rgba(16,22,19,.35);
+    animation:sparkle-burst .5s steps(5) forwards;
+}
+.sparkle.s2{background:var(--lime)}
+.sparkle.s3{background:#ffffff}
+.sparkle.s4{background:var(--green-bright)}
+@keyframes sparkle-burst{
+    from{transform:translate(0,0) scale(1);opacity:1}
+    to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}
+}
+
+/* ================= KONAMI EASTER EGG =================
+   Coin rain over the whole screen + the avatar dances. The
+   rain layer never catches touches and removes itself. */
+.coin-rain{
+    position:fixed;inset:0;z-index:350;pointer-events:none;overflow:hidden;
+}
+.coin-rain i{
+    position:absolute;top:-40px;display:grid;place-items:center;
+    width:26px;height:26px;
+    background:radial-gradient(circle,#ffe27a 0 42%,var(--gold) 43% 68%,var(--gold-dark) 69% 100%);
+    color:#8a5c00;
+    border:3px solid var(--ink);
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+    font-style:normal;font-size:14px;line-height:1;
+    animation:coin-fall linear forwards;
+}
+@keyframes coin-fall{
+    from{transform:translateY(0) scaleX(1)}
+    25%{transform:translateY(28dvh) scaleX(.25)}
+    50%{transform:translateY(55dvh) scaleX(1)}
+    75%{transform:translateY(82dvh) scaleX(.25)}
+    to{transform:translateY(calc(100dvh + 60px)) scaleX(1)}
+}
+.hero-avatar.dancing{
+    animation:avatar-dance .36s steps(2) 7 alternate;
+    transform-origin:50% 100%;
+}
+@keyframes avatar-dance{
+    from{transform:translateY(0) rotate(-3deg) scale(1,1)}
+    to{transform:translateY(-15px) rotate(3deg) scale(.96,1.05)}
+}
+.intro-avatar.dancing{
+    animation:intro-avatar-dance .36s steps(2) 7 alternate;
+    transform-origin:50% 100%;
+}
+@keyframes intro-avatar-dance{
+    from{transform:translateX(-50%) translateY(0) rotate(-3deg)}
+    to{transform:translateX(-50%) translateY(-7px) rotate(3deg)}
+}
+.secret-toast{
+    position:fixed;z-index:360;left:50%;top:74px;
+    transform:translateX(-50%);
+    max-width:calc(100vw - 32px);text-align:center;
+    padding:12px 18px 10px;
+    background:var(--ink);color:var(--gold);
+    border:3px solid var(--gold);box-shadow:5px 5px 0 rgba(16,22,19,.55);
+    font-family:var(--px);font-size:11px;letter-spacing:1px;line-height:1.7;
+    animation:toast-pop .28s steps(3) both;
+}
+.secret-toast[hidden]{display:none}
+@keyframes toast-pop{
+    from{transform:translateX(-50%) translateY(-14px);opacity:0}
+    to{transform:translateX(-50%) translateY(0);opacity:1}
+}
+
+/* ================= ACHIEVEMENT POPUP =================
+   Pixel toast bottom-left (PRESS START owns bottom-right),
+   once per session when the footer is reached. */
+.achievement{
+    position:fixed;z-index:340;left:16px;
+    bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;align-items:center;gap:14px;
+    width:min(360px,calc(100vw - 32px));
+    padding:14px 16px;
+    background:var(--ink);color:#ffffff;
+    border:3px solid var(--gold);box-shadow:6px 6px 0 rgba(16,22,19,.55);
+    animation:achievement-in .34s steps(4) both;
+}
+.achievement[hidden]{display:none}
+.achievement.leaving{animation:achievement-out .3s steps(3) both}
+@keyframes achievement-in{
+    from{transform:translateY(22px);opacity:0}
+    to{transform:translateY(0);opacity:1}
+}
+@keyframes achievement-out{
+    from{transform:translateY(0);opacity:1}
+    to{transform:translateY(22px);opacity:0}
+}
+.ach-icon{
+    flex-shrink:0;width:46px;height:46px;display:grid;place-items:center;
+    background:var(--gold);color:var(--ink);
+    border:3px solid #ffffff;
+    font-size:24px;line-height:1;
+}
+.ach-kicker{
+    font-family:var(--px);font-size:9px;letter-spacing:1px;line-height:1.6;color:var(--gold);
+}
+.ach-title{
+    margin-top:4px;
+    font-family:var(--vt);font-size:25px;line-height:1.05;color:#ffffff;
+}
+.ach-close{
+    flex-shrink:0;align-self:flex-start;
+    width:30px;height:30px;cursor:pointer;
+    background:none;border:3px solid rgba(255,255,255,.55);
+    color:#ffffff;font-size:16px;line-height:1;
+}
+.ach-close:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+
+/* ================= NIGHT MODE =================
+   Same green identity, lights off: deep green-black page,
+   dark green panels, gold accents untouched. Toggled from
+   the nav, remembered for the session. */
+html.night{color-scheme:dark}
+html.night body{background:#07130d;color:#eafff2}
+html.night .hero{background:#07130d}
+html.night .hud{background:#062b18}
+html.night .intro{background-color:#0b3d24}
+html.night .guild-board{background-color:#12713f}
+html.night .board-top{background:#0b5a31}
+html.night .contact{background-color:#0f6b3c}
+html.night .section,html.night .stats-strip{
+    background:#0f2618;color:#eafff2;
+    box-shadow:12px 12px 0 var(--green),12px 12px 0 4px #000000;
+}
+html.night .stats-strip{box-shadow:8px 8px 0 var(--green),8px 8px 0 4px #000000}
+html.night .section-heading h2{text-shadow:2px 2px 0 #14532d}
+html.night .section-heading p,html.night .quest p,html.night .card-link span,
+html.night .stats-label{color:#b9d6c2}
+html.night .stats-number{color:var(--green-bright);text-shadow:3px 3px 0 #0a4d2a}
+html.night .skill-card,html.night .research-card,html.night .education-card,
+html.night .other-post-card,html.night .party-roster{
+    background:#173324;color:#eafff2;
+}
+html.night .skill-card .unlocked{color:#8ee6b0}
+html.night .about-me,html.night .hero .class-plate,html.night .status-panel{
+    background:#173324;color:#eafff2;
+}
+html.night .about-me p{color:#d8f3e2}
+html.night .hero .class-plate b{color:#8ee6b0}
+html.night .btn-ghost{background:#173324;color:#8ee6b0}
+html.night .btn-ghost:hover{background:#1e4230}
+html.night .player-label{color:#8ee6b0}
+html.night .pct-green{color:#8ee6b0}
+html.night .pct-gold{color:var(--gold)}
+html.night .pct-blue{color:#8ec9ff}
+html.night .bar{background:#0b3d24}
+html.night .stat-row::after,html.night .status-badges{border-color:#2c5c40}
+html.night .badge-open{background:#173324;color:#8ee6b0}
+html.night .research-category>h3,html.night .contribution-group>h3{
+    background:#173a26;color:#eafff2;
+}
+html.night .research-featured{background:#33290f;color:#fff3c4}
+html.night .research-featured p{color:#e8dcb0}
+html.night .quest{border-bottom-color:#2c5c40}
+html.night .quest-locked{background:#12241a;border-color:#33523f}
+html.night .quest-locked:last-child{border-bottom-color:#33523f}
+html.night .quest-locked strong{color:#9db8a7}
+html.night .quest-locked p{color:#7e9787}
+html.night .quest-locked .quest-no{background:#173324;border-color:#33523f;color:#9db8a7}
+html.night .party-locked>*{background:#12241a}
+html.night .p-unknown{color:#7e9787}
+html.night .role-locked{background:#173324;border-color:#33523f;color:#9db8a7}
+html.night .ability-chips span{background:#173324;color:#eafff2}
+html.night .social-links a{background:#173324;color:#eafff2}
+html.night .social-links a::before{color:#8ee6b0}
+html.night .social-links a:hover{background:var(--gold);color:var(--ink)}
+body,.hero,.section,.stats-strip,.about-me,.status-panel{
+    transition:background-color .28s ease,color .28s ease;
+}
+/* cards keep their snappy hover/press transition, night fade rides along */
+.skill-card,.research-card,.education-card,.other-post-card{
+    transition:transform .1s steps(2),box-shadow .1s steps(2),
+               background-color .28s ease,color .28s ease;
+}
+@media (max-width:700px){
+    html.night .section{box-shadow:8px 8px 0 var(--green),8px 8px 0 3px #000000}
+    .achievement{left:12px;width:min(340px,calc(100vw - 24px))}
+    .secret-toast{top:118px;font-size:10px}
+}
+/* ================= XP SCROLL BAR =================
+   Fixed to the very top, above the HUD, below the title
+   screen. The green-to-gold fill grows with scroll progress
+   (JS sets --xp 0..1; transform only, so scrolling stays
+   smooth) with a little gold diamond riding the tip. */
+.xp-bar{
+    position:fixed;top:0;left:0;right:0;z-index:90;
+    height:10px;pointer-events:none;
+    background:rgba(16,22,19,.9);
+    border-bottom:3px solid var(--ink);
+}
+.xp-fill{
+    position:absolute;inset:0;
+    transform-origin:0 50%;
+    transform:scaleX(var(--xp,0));
+    background:linear-gradient(90deg,var(--green) 0%,var(--green-bright) 52%,var(--lime) 80%,var(--gold) 100%);
+}
+.xp-fill::after{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg,transparent 0 16px,rgba(16,22,19,.30) 16px 19px);
+}
+.xp-tip{
+    position:absolute;top:50%;z-index:1;
+    left:calc(7px + var(--xp,0) * (100% - 14px));
+    width:12px;height:12px;
+    background:var(--gold);border:3px solid var(--ink);
+    transform:translate(-50%,-50%) rotate(45deg);
+    opacity:0;transition:opacity .2s ease;
+}
+.xp-bar.has-xp .xp-tip{opacity:1}
+.xp-tag{
+    position:absolute;left:6px;top:50%;z-index:1;
+    transform:translateY(-50%);
+    font-family:var(--vt);font-size:13px;line-height:1;letter-spacing:1px;
+    color:var(--gold);text-shadow:1px 1px 0 var(--ink);
+}
+
+/* ================= NPC QUEST DIALOG (HIRE ME) =================
+   Pressing HIRE ME opens an RPG dialogue box instead of
+   jumping to the footer: avatar, "What? You want to hire me?" and
+   the four contact options as selectable quest rows. */
+button.btn{cursor:pointer;-webkit-appearance:none;appearance:none;text-align:center}
+html.quest-open,html.quest-open body{overflow:hidden}
+.quest-backdrop{
+    position:fixed;inset:0;z-index:320;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(7,19,13,.68);
+}
+.quest-backdrop[hidden]{display:none}
+.quest-dialog{
+    position:relative;width:min(480px,100%);
+    max-height:calc(100dvh - 48px);overflow-y:auto;
+    background:#ffffff;color:var(--ink);
+    border:4px solid var(--ink);
+    box-shadow:10px 10px 0 var(--green),10px 10px 0 4px var(--ink);
+    animation:quest-pop .22s steps(3) both;
+}
+@keyframes quest-pop{
+    from{transform:translateY(14px) scale(.97);opacity:0}
+    to{transform:translateY(0) scale(1);opacity:1}
+}
+.quest-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 16px;background:var(--ink);color:var(--gold);
+    font-family:var(--px);font-size:11px;letter-spacing:1px;line-height:1.6;
+}
+.quest-close{
+    flex-shrink:0;width:32px;height:32px;cursor:pointer;
+    background:none;border:3px solid rgba(255,255,255,.55);
+    color:#ffffff;font-size:16px;line-height:1;
+    transition:transform .08s steps(2);
+}
+.quest-close:hover,.quest-close:focus-visible{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.quest-close:active{transform:scale(.92)}
+.quest-body{padding:22px 22px 20px}
+.quest-npc{display:flex;align-items:center;gap:16px}
+.quest-avatar{
+    flex-shrink:0;width:76px;height:76px;overflow:hidden;
+    background:var(--paper-2);border:4px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink);
+}
+.quest-avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.quest-speech small{
+    display:block;margin-bottom:6px;
+    font-family:var(--px);font-size:9px;letter-spacing:1px;line-height:1.6;color:var(--green);
+}
+.quest-speech p{font-family:var(--vt);font-size:28px;line-height:1.1}
+.quest-options{display:grid;gap:12px;margin-top:22px}
+.quest-option{
+    display:flex;align-items:center;gap:14px;
+    padding:13px 15px;background:#f7fbf8;color:var(--ink);
+    border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+    transition:transform .08s steps(2),box-shadow .08s steps(2),background .08s;
+}
+.quest-option:hover,.quest-option:focus-visible{
+    background:var(--gold);transform:translate(2px,2px);box-shadow:3px 3px 0 var(--ink);
+}
+.quest-option:active{transform:translate(5px,5px) scale(.99);box-shadow:0 0 0 var(--ink)}
+.quest-option .q-icon{
+    flex-shrink:0;width:42px;height:42px;display:grid;place-items:center;
+    border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+    color:#ffffff;font-family:var(--px);font-size:13px;line-height:1;
+}
+.q-icon-x{background:var(--ink)}
+.q-icon-telegram{background:#1f7fd1}
+.q-icon-discord{background:var(--purple)}
+.q-icon-email{background:var(--red)}
+.quest-option>span:nth-child(2){min-width:0}
+.quest-option strong{display:block;font-size:17px;line-height:1.25}
+.quest-option small{display:block;font-family:var(--vt);font-size:19px;line-height:1.1;color:var(--muted);overflow-wrap:anywhere}
+.quest-option .q-arrow{margin-left:auto;font-family:var(--vt);font-size:24px;line-height:1;color:var(--green)}
+.quest-option:hover .q-arrow,.quest-option:focus-visible .q-arrow{color:var(--ink)}
+.quest-hint{
+    margin-top:18px;text-align:center;
+    font-family:var(--vt);font-size:19px;line-height:1.1;color:var(--muted);
+}
+.quest-hint i{font-style:normal;color:var(--green);animation:blink 1s steps(1) infinite}
+html.night .quest-dialog{background:#10241a;color:#eafff2}
+html.night .quest-speech small{color:#8ee6b0}
+html.night .quest-avatar{background:#173324}
+html.night .quest-option{background:#173324;color:#eafff2}
+html.night .quest-option small,html.night .quest-hint{color:#b9d6c2}
+html.night .quest-option:hover,html.night .quest-option:focus-visible{background:var(--gold);color:var(--ink)}
+html.night .quest-option:hover small,html.night .quest-option:focus-visible small{color:#4c3a00}
+@media (max-width:700px){
+    .quest-body{padding:18px 16px 16px}
+    .quest-avatar{width:60px;height:60px}
+    .quest-speech p{font-size:24px}
+    .quest-option{padding:11px 12px;gap:12px}
+    .quest-option .q-icon{width:38px;height:38px}
+    .quest-option small{font-size:17px}
+}
+
+/* ================= NIGHT AMBIENCE =================
+   Only in night mode: glowing pixel lanterns hanging at the
+   screen edges plus fireflies drifting and blinking across
+   the page. Fixed, touch-transparent, transform/opacity
+   animations only, and paused while the title screen is up
+   or night mode is off, so it costs nothing the rest of
+   the time. Sits above the page, below the HUD. */
+.night-ambience{
+    position:fixed;inset:0;z-index:40;
+    overflow:hidden;pointer-events:none;
+    opacity:0;visibility:hidden;
+    transition:opacity .45s ease,visibility 0s linear .45s;
+}
+html.night .night-ambience{
+    opacity:1;visibility:visible;
+    transition:opacity .45s ease;
+}
+.night-ambience *{animation-play-state:paused}
+html.night .night-ambience *{animation-play-state:running}
+html.night.intro-lock .night-ambience *{animation-play-state:paused}
+.night-lamp{
+    position:absolute;
+    width:clamp(38px,6vw,58px);
+    transform-origin:50% 0;
+    animation:lamp-sway 4.6s ease-in-out infinite alternate;
+}
+.night-lamp svg{
+    position:relative;z-index:1;display:block;width:100%;height:auto;
+    shape-rendering:crispEdges;
+    filter:drop-shadow(0 0 10px rgba(255,207,63,.55));
+}
+/* warm halo around the glass, breathing slowly */
+.night-lamp::before{
+    content:"";position:absolute;z-index:0;
+    left:50%;top:52%;width:340%;aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(255,207,63,.34) 0%,rgba(255,183,71,.16) 38%,rgba(255,183,71,0) 68%);
+    animation:lamp-glow 3.2s ease-in-out infinite alternate;
+}
+@keyframes lamp-sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+@keyframes lamp-glow{
+    from{opacity:.65;transform:translate(-50%,-50%) scale(.92)}
+    to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+}
+.lamp-tl{left:14px;top:76px}
+.lamp-tr{right:14px;top:76px;animation-delay:-1.5s}
+.lamp-tr::before{animation-delay:-1.1s}
+.lamp-bl{left:10px;bottom:118px;width:clamp(32px,5vw,46px);animation-delay:-2.6s}
+.lamp-bl::before{animation-delay:-.6s}
+.lamp-br{right:10px;bottom:196px;width:clamp(32px,5vw,46px);animation-delay:-.8s}
+.lamp-br::before{animation-delay:-2s}
+@media (max-width:700px){
+    .lamp-tl,.lamp-tr{top:112px}
+    .lamp-tl{left:8px}
+    .lamp-tr{right:8px}
+    .lamp-bl{left:6px;bottom:104px}
+    .lamp-br{right:6px;bottom:178px}
+}
+.fireflies{position:absolute;inset:0}
+.firefly{
+    position:absolute;left:var(--x);top:var(--y);
+    width:5px;height:5px;background:#ffe27a;
+    box-shadow:0 0 10px 3px rgba(255,207,63,.75),0 0 24px 9px rgba(255,183,71,.26);
+    animation:firefly-drift var(--d,9s) ease-in-out var(--delay,0s) infinite alternate,
+              firefly-blink var(--blink,3.4s) ease-in-out var(--delay,0s) infinite;
+}
+.firefly:nth-child(3n){
+    background:#c6f542;
+    box-shadow:0 0 10px 3px rgba(142,230,58,.7),0 0 24px 9px rgba(142,230,58,.24);
+}
+.firefly:nth-child(4n){width:4px;height:4px}
+@keyframes firefly-drift{
+    from{transform:translate(0,0)}
+    50%{transform:translate(calc(var(--dx) * -.45),calc(var(--dy) * .65))}
+    to{transform:translate(var(--dx),var(--dy))}
+}
+@keyframes firefly-blink{
+    0%,100%{opacity:.12}
+    35%{opacity:1}
+    55%{opacity:.3}
+    75%{opacity:.9}
+}
+@media print{.achievement,.secret-toast,.coin-rain,.sparkle-layer,.xp-bar,.night-ambience,.quest-backdrop{display:none!important}}
+
 @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .hero-avatar,.about-me .cursor,.marquee-track,.bar i::before,.bar i::after,.skill-icon,.stats-icon,.hero-decor svg,.footer-decor svg,.intro-portrait,.intro-shadow,.intro-enter,.intro-spark,.intro-cloud,.intro-cubes,.intro-coin,.intro-rays,.speech-bubble{animation:none}
-    .btn,.skill-card,.skill-icon,.skill-icon svg,.research-card,.education-card,.other-post-card,.card-link a,.social-links a,.intro,.hud nav a,.sound-toggle,.intro-enter,.intro-inner,.intro::after,.fade-black{transition:none}
-    .intro-ripple{display:none}
+    .hero-avatar,.about-me .cursor,.marquee-track,.bar i::before,.bar i::after,.skill-icon,.stats-icon,.hero-decor svg,.footer-decor svg,.intro-portrait,.intro-shadow,.intro-enter,.intro-spark,.intro-cubes,.intro-cloud,.intro-coin,.intro-star,.intro-portrait::after,.intro-bubble,.intro-bubble i,.intro-bubble-2,.intro-bubble-3,.intro-bubble-4,.intro-choices,.achievement,.secret-toast,.hero-avatar.dancing,.intro-avatar.dancing,.quest-dialog,.quest-hint i,.night-lamp,.night-lamp::before{animation:none}
+    .btn,.skill-card,.skill-icon,.skill-icon svg,.research-card,.education-card,.other-post-card,.card-link a,.social-links a,.intro,.hud nav a,.sound-toggle,.intro-enter,.intro-inner,.intro::after,.fade-black,.press-start,body,.hero,.section,.stats-strip,.about-me,.status-panel,.xp-tip,.quest-option,.quest-close,.night-ambience{transition:none}
+    /* night ambience stays as a still scene: lanterns lit,
+       fireflies as faint fixed dots */
+    .firefly{animation:none;opacity:.55}
+    .intro-ripple,.sparkle-layer,.coin-rain{display:none}
     .intro.pressed .intro-inner{transform:none}
+}
+
+/* ================= LOADING SCREEN =================
+   Pixel "LOADING QUEST..." bar for ~1s before the title
+   screen. CSS hides it on its own even without JS; JS
+   removes the node. Skipped when the intro was already
+   seen this session, and for reduced-motion visitors. */
+.loading-screen{
+    position:fixed;inset:0;z-index:500;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    padding:24px;color:#ffffff;text-align:center;
+    background-color:var(--green);
+    background-image:
+        linear-gradient(rgba(255,255,255,.05) 2px,transparent 2px),
+        linear-gradient(90deg,rgba(255,255,255,.05) 2px,transparent 2px);
+    background-size:22px 22px;
+    animation:loading-hide .28s ease .92s forwards;
+}
+.intro-seen .loading-screen{display:none}
+@keyframes loading-hide{to{opacity:0;visibility:hidden}}
+.loading-star{
+    font-size:44px;line-height:1;color:var(--gold);
+    text-shadow:3px 3px 0 #0a4d2a;
+    animation:loading-bounce .45s steps(2) infinite alternate;
+}
+@keyframes loading-bounce{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-12px) rotate(8deg)}}
+.loading-text{
+    font-family:var(--px);font-size:clamp(13px,3.6vw,19px);letter-spacing:1px;line-height:1.6;
+    text-shadow:2px 2px 0 #0a4d2a;
+}
+.loading-bar{
+    width:min(280px,72vw);height:24px;padding:3px;
+    background:#0a4d2a;border:4px solid var(--ink);
+    box-shadow:5px 5px 0 rgba(8,45,26,.55);
+}
+.loading-fill{
+    height:100%;width:0;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 14px,var(--gold-dark) 14px 18px);
+    animation:loading-fill .88s steps(14) forwards;
+}
+@keyframes loading-fill{to{width:100%}}
+.loading-tip{font-family:var(--vt);font-size:21px;line-height:1.1;color:#dff7e7}
+
+/* ================= WEATHER =================
+   Day: a few pixel clouds drifting at the top edges.
+   Night: clouds fade out, lanterns + fireflies take over.
+   Occasional rain shower: pixel drops on a canvas (JS,
+   only while raining) + a soft dim. Never catches touches. */
+.weather-layer{
+    position:fixed;inset:0;z-index:38;overflow:hidden;pointer-events:none;
+}
+.rain-dim{
+    position:absolute;inset:0;background:rgba(10,35,55,.16);
+    opacity:0;transition:opacity .8s ease;
+}
+html.raining .rain-dim{opacity:1}
+#rain-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s ease}
+html.raining #rain-canvas{opacity:1}
+.weather-cloud{
+    position:absolute;top:58px;width:clamp(90px,14vw,170px);
+    opacity:.34;shape-rendering:crispEdges;
+    animation:cloud-drift 14s ease-in-out infinite alternate;
+    transition:opacity .6s ease;
+}
+.wcloud-1{left:2%}
+.wcloud-2{right:3%;top:86px;width:clamp(70px,10vw,130px);animation-delay:-6s}
+.wcloud-3{left:38%;top:44px;width:clamp(60px,8vw,105px);opacity:.22;animation-delay:-3s}
+html.night .weather-cloud{opacity:0}
+html.raining .weather-cloud{opacity:.55}
+html.night.raining .weather-cloud{opacity:.28}
+.intro-lock .weather-layer{display:none}
+
+/* ================= MINIMAP =================
+   Small map in the right-middle corner: one dot per area,
+   the current area lit gold, tap a dot to jump there.
+   Collapsible; starts collapsed on phones. The header chip
+   shows the current weather. */
+.minimap{
+    position:fixed;z-index:55;right:12px;top:50%;
+    transform:translateY(-50%);
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    font-family:var(--vt);
+}
+.intro-lock .minimap{display:none}
+.minimap-toggle{
+    font-family:var(--px);font-size:9px;letter-spacing:1px;line-height:1.5;
+    padding:9px 10px;cursor:pointer;text-align:center;
+    background:var(--ink);color:var(--gold);
+    border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(16,22,19,.45);
+}
+.minimap-panel{
+    margin-top:8px;padding:10px;
+    background:rgba(255,255,255,.94);color:var(--ink);
+    border:3px solid var(--ink);box-shadow:5px 5px 0 rgba(16,22,19,.45);
+}
+html.night .minimap-panel{background:rgba(16,36,26,.95);color:#eafff2}
+.minimap.collapsed .minimap-panel{display:none}
+.weather-chip{
+    display:block;text-align:center;margin-bottom:9px;padding:4px 6px 2px;
+    font-size:17px;line-height:1.15;color:var(--green);
+    border:2px dashed #b9cdbf;background:#eaf7ee;
+    white-space:nowrap;
+}
+html.night .weather-chip{background:#173324;color:#8ee6b0;border-color:#2c5c40}
+.minimap-list{display:grid;gap:3px}
+.minimap-dot{
+    display:flex;align-items:center;gap:8px;width:100%;
+    padding:4px 7px 2px;cursor:pointer;text-align:left;
+    background:none;border:2px solid transparent;
+    font-family:var(--vt);font-size:18px;line-height:1.1;color:inherit;
+    white-space:nowrap;
+}
+.minimap-dot i{
+    flex-shrink:0;width:10px;height:10px;font-style:normal;
+    background:#c4cec6;border:2px solid var(--ink);
+}
+.minimap-dot:hover,.minimap-dot:focus-visible{border-color:var(--ink);background:var(--gold);color:var(--ink)}
+.minimap-dot.active{font-weight:700}
+.minimap-dot.active i{background:var(--gold);box-shadow:0 0 0 2px var(--ink) inset,0 0 8px rgba(255,207,63,.9)}
+@media (max-width:700px){
+    .minimap{right:8px}
+    .minimap-panel{padding:8px}
+    .minimap-dot{font-size:16px;padding:3px 5px 1px}
+    .weather-chip{font-size:15px}
+}
+
+/* ================= PET SLIME =================
+   A little slime companion hopping along the left edge;
+   its height follows how far the page is scrolled.
+   Tap it and it gets excited. */
+.pet-slime{
+    position:fixed;z-index:45;left:10px;top:18vh;
+    width:48px;cursor:pointer;
+    transition:top .35s ease-out;
+    -webkit-tap-highlight-color:transparent;
+}
+.intro-lock .pet-slime{display:none}
+.pet-slime svg{
+    display:block;width:100%;height:auto;shape-rendering:crispEdges;
+    filter:drop-shadow(3px 4px 0 rgba(16,22,19,.35));
+    animation:slime-hop 1.15s ease-in-out infinite;
+    transform-origin:50% 100%;
+}
+@keyframes slime-hop{
+    0%,100%{transform:translateY(0) scale(1.06,.92)}
+    35%{transform:translateY(-11px) scale(.96,1.05)}
+    55%{transform:translateY(0) scale(1.08,.9)}
+    72%{transform:translateY(-5px) scale(1,1)}
+}
+.pet-slime.excited svg{animation-duration:.38s}
+.slime-bubble{
+    position:absolute;left:78%;top:-16px;
+    padding:2px 7px;background:#ffffff;color:var(--red);
+    border:3px solid var(--ink);box-shadow:3px 3px 0 rgba(16,22,19,.4);
+    font-size:14px;line-height:1.2;
+    opacity:0;transform:scale(.6);transition:opacity .15s ease,transform .15s steps(2);
+    pointer-events:none;
+}
+.pet-slime.excited .slime-bubble{opacity:1;transform:scale(1)}
+@media (max-width:700px){
+    .pet-slime{left:5px;width:37px}
+}
+
+/* ================= SHARE + SKILL POPUPS =================
+   RPG item/dialogue boxes, same family as the quest dialog. */
+.px-backdrop{
+    position:fixed;inset:0;z-index:330;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(7,19,13,.68);
+}
+.px-backdrop[hidden]{display:none}
+.px-dialog{
+    position:relative;width:min(460px,100%);
+    max-height:calc(100dvh - 48px);overflow-y:auto;
+    background:#ffffff;color:var(--ink);
+    border:4px solid var(--ink);
+    box-shadow:10px 10px 0 var(--green),10px 10px 0 4px var(--ink);
+    animation:quest-pop .22s steps(3) both;
+}
+html.night .px-dialog{background:#10241a;color:#eafff2}
+.px-body{padding:22px}
+.share-options{display:grid;gap:12px}
+.share-option{
+    display:flex;align-items:center;gap:14px;width:100%;
+    padding:13px 15px;cursor:pointer;text-align:left;
+    background:#f7fbf8;color:var(--ink);
+    border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+    font-family:var(--body);font-size:16.5px;font-weight:600;
+    transition:transform .08s steps(2),box-shadow .08s steps(2),background .08s;
+}
+html.night .share-option{background:#173324;color:#eafff2}
+.share-option:hover,.share-option:focus-visible{background:var(--gold);color:var(--ink);transform:translate(2px,2px);box-shadow:3px 3px 0 var(--ink)}
+.share-option:active{transform:translate(5px,5px) scale(.99);box-shadow:0 0 0 var(--ink)}
+.share-option .q-icon{
+    flex-shrink:0;width:42px;height:42px;display:grid;place-items:center;
+    border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+    color:#ffffff;font-family:var(--px);font-size:13px;line-height:1;
+}
+.share-option>span:nth-child(2){min-width:0}
+.share-option small{display:block;font-family:var(--vt);font-weight:400;font-size:18px;color:var(--muted);overflow-wrap:anywhere}
+html.night .share-option small{color:#b9d6c2}
+.share-option:hover small{color:#4c3a00}
+.skill-pop-head{display:flex;align-items:center;gap:16px}
+.skill-pop-icon{
+    flex-shrink:0;width:64px;height:64px;display:grid;place-items:center;
+    border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);color:#ffffff;
+}
+.skill-pop-icon svg{width:38px;height:38px;shape-rendering:crispEdges;fill:currentColor}
+.skill-pop-rarity{
+    font-family:var(--px);font-size:9px;letter-spacing:1px;line-height:1.6;color:var(--gold-dark);
+}
+html.night .skill-pop-rarity{color:var(--gold)}
+.skill-pop-name{font-size:21px;font-weight:800;line-height:1.3}
+.skill-pop-type{font-family:var(--vt);font-size:19px;line-height:1.1;color:var(--muted)}
+html.night .skill-pop-type{color:#b9d6c2}
+.skill-pop-desc{margin-top:16px;font-size:16px;line-height:1.65}
+.skill-pop-effect{
+    margin-top:16px;padding:11px 14px 9px;
+    background:#eaf7ee;border:3px dashed var(--green);
+    font-family:var(--vt);font-size:20px;line-height:1.2;color:var(--green);
+}
+html.night .skill-pop-effect{background:#173324;color:#8ee6b0}
+.skill-card{cursor:pointer}
+.copy-toast{
+    position:fixed;z-index:370;left:50%;
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);
+    max-width:calc(100vw - 32px);text-align:center;
+    padding:11px 18px 9px;
+    background:var(--ink);color:var(--gold);
+    border:3px solid var(--gold);box-shadow:5px 5px 0 rgba(16,22,19,.55);
+    font-family:var(--px);font-size:10.5px;letter-spacing:1px;line-height:1.7;
+    animation:toast-pop .28s steps(3) both;
+}
+.copy-toast[hidden]{display:none}
+
+/* ================= SAVE POINT =================
+   Spinning crystal in the footer; tap to copy the
+   portfolio link, like saving the game. */
+.save-point-wrap{margin-top:52px;text-align:center}
+.save-point{
+    display:inline-flex;flex-direction:column;align-items:center;gap:8px;
+    padding:14px 26px 12px;cursor:pointer;
+    background:rgba(255,255,255,.08);color:#ffffff;
+    border:3px dashed rgba(255,255,255,.55);
+    transition:transform .08s steps(2),background .15s ease;
+    -webkit-tap-highlight-color:transparent;
+}
+.save-point:hover,.save-point:focus-visible{background:rgba(255,207,63,.18)}
+.save-point:active{transform:scale(.96)}
+.save-crystal{perspective:300px;animation:save-bob 2.2s ease-in-out infinite alternate}
+.save-crystal svg{
+    display:block;width:52px;height:auto;shape-rendering:crispEdges;
+    filter:drop-shadow(0 0 12px rgba(142,230,154,.85));
+    animation:save-spin 3.4s linear infinite;
+}
+@keyframes save-spin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+@keyframes save-bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.save-label{font-family:var(--px);font-size:11px;letter-spacing:1px;line-height:1.6;color:var(--gold)}
+.save-hint{font-family:var(--vt);font-size:19px;line-height:1.1;color:#dff7e7}
+
+/* Desktop: the crystal sits beside the footer text/contact
+   instead of below it, so the footer doesn't run so long
+   downward. Mobile keeps the stacked layout above. */
+@media (min-width:1024px){
+    .contact-inner{
+        display:grid;
+        grid-template-columns:minmax(0,1fr) auto;
+        column-gap:44px;
+    }
+    .contact-inner>.section-label{grid-column:1;justify-self:start}
+    .contact-inner>h2,
+    .contact-inner>p,
+    .contact-inner>.social-links{grid-column:1}
+    .save-point-wrap{
+        grid-column:2;grid-row:1/span 4;
+        align-self:center;justify-self:end;
+        margin-top:0;
+    }
+    .save-point{max-width:248px}
+    .save-hint{text-align:center}
+    .footer-bottom{grid-column:1/-1;margin-top:52px}
+}
+
+/* ================= LEVEL UP =================
+   With the Quest Complete achievement: LV.99 becomes
+   LV.100 with a burst of light, on the card and as a
+   banner, so it is seen even down at the footer. */
+.avatar-lv.level-100{
+    background:var(--gold);color:var(--ink);
+    box-shadow:0 0 14px rgba(255,207,63,.95);
+    animation:lv-glow 1.6s ease-in-out infinite alternate;
+}
+@keyframes lv-glow{from{box-shadow:0 0 6px rgba(255,207,63,.7)}to{box-shadow:0 0 18px rgba(255,207,63,1)}}
+.levelup-banner{
+    position:fixed;z-index:365;left:50%;top:16%;
+    transform:translateX(-50%);
+    max-width:calc(100vw - 32px);text-align:center;
+    padding:20px 34px 17px;overflow:hidden;
+    background:var(--ink);color:#ffffff;
+    border:4px solid var(--gold);
+    box-shadow:8px 8px 0 rgba(16,22,19,.55),0 0 34px rgba(255,207,63,.65);
+    animation:levelup-pop .4s steps(4) both;
+}
+.levelup-banner[hidden]{display:none}
+.levelup-banner::before{
+    content:"";position:absolute;inset:-70%;pointer-events:none;
+    background:repeating-conic-gradient(from 0deg at 50% 50%,
+        rgba(255,207,63,.20) 0deg 8deg,transparent 8deg 22deg);
+    animation:intro-rays 9s linear infinite;
+}
+@keyframes levelup-pop{
+    from{transform:translateX(-50%) translateY(26px) scale(.85);opacity:0}
+    to{transform:translateX(-50%) translateY(0) scale(1);opacity:1}
+}
+.levelup-title{
+    position:relative;
+    font-family:var(--px);font-size:clamp(17px,4.6vw,26px);letter-spacing:1px;line-height:1.5;
+    color:var(--gold);text-shadow:3px 3px 0 #0a4d2a;
+}
+.levelup-sub{
+    position:relative;margin-top:8px;
+    font-family:var(--vt);font-size:26px;line-height:1.1;color:#eafff2;
+}
+
+@media print{.loading-screen,.weather-layer,.minimap,.pet-slime,.px-backdrop,.copy-toast,.levelup-banner{display:none!important}}
+@media (prefers-reduced-motion:reduce){
+    .loading-screen{display:none}
+    .weather-cloud,.pet-slime svg,.save-crystal,.save-crystal svg,
+    .levelup-banner,.levelup-banner::before,.avatar-lv.level-100,.copy-toast{animation:none}
+    .pet-slime{transition:none}
+    #rain-canvas{display:none}
+}
+
+/* ================= AUDIT FIXES =================
+   Yellow badge hugs its text; minimap sits bottom-centre in
+   black; slime fully on screen; bigger stats; darker night;
+   roomier XP tag; popups clear of the footer; tighter footer;
+   calmer mobile nav; readable Other Posts on phones. */
+.section-label{width:fit-content;max-width:100%;justify-self:start}
+.contact{padding:72px 7% 64px}
+.contact h2{margin-top:24px}
+.social-links{margin-top:32px}
+.save-point-wrap{margin-top:36px}
+.footer-bottom{margin-top:44px}
+.save-point{padding:20px 34px 16px;gap:10px}
+.save-crystal svg{width:86px}
+.save-label{font-size:12.5px}
+.save-hint{font-size:21px}
+@media (min-width:1024px){.footer-bottom{margin-top:40px}}
+@media (max-width:700px){
+    .contact{padding:60px 22px 76px}
+    .save-crystal svg{width:76px}
+}
+/* minimap: bottom centre, black panel, opens upward */
+.minimap{
+    left:50%;right:auto;top:auto;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);
+    flex-direction:column-reverse;align-items:center;
+}
+.minimap-toggle{background:#101613;color:var(--gold);border-color:#000000;min-width:96px}
+.minimap-panel{
+    margin:0 0 8px;max-width:min(320px,calc(100vw - 32px));
+    background:#101613;color:#eafff2;border-color:#000000;
+}
+html.night .minimap-panel{background:#050a07;color:#eafff2}
+.minimap .weather-chip{background:#173324;color:#8ee6b0;border-color:#2c5c40}
+.minimap-dot{color:#eafff2}
+.minimap-dot i{background:#3d5a47;border-color:#000000}
+.minimap-dot:hover,.minimap-dot:focus-visible{background:var(--gold);color:var(--ink);border-color:#000000}
+@media (max-width:700px){.minimap{right:auto}}
+/* slime: fully inside the left edge at every size */
+.pet-slime{left:16px;transform:none}
+@media (max-width:700px){.pet-slime{left:12px;width:44px}}
+/* stats: bigger numbers, + sits on the baseline, smaller */
+.stats-number{font-size:clamp(40px,5.2vw,54px);line-height:1.15;white-space:nowrap}
+.stats-plus{font-size:.58em;margin-left:3px;vertical-align:baseline}
+@media (max-width:700px){.stats-number{font-size:36px}}
+@media (max-width:700px){.stats-label{font-size:20px;overflow-wrap:anywhere}}
+/* night: hero board, footer and panels go properly dark */
+html.night .guild-board{background-color:#0a4a29}
+html.night .board-top{background:#073d21}
+html.night .contact{background-color:#0a4a29}
+html.night .section,html.night .stats-strip{background:#0c2115}
+html.night .skill-card,html.night .research-card,html.night .education-card,
+html.night .other-post-card,html.night .party-roster{background:#122b1c}
+html.night .marquee{background:#0a4a29}
+html.night .avatar-frame{background:#dcefe2}
+html.night .rain-dim{background:rgba(4,18,34,.34)}
+html.raining .rain-dim{background:rgba(10,35,55,.24)}
+/* XP bar: tag fully inside the bar, HUD clears it */
+.xp-bar{height:16px}
+.xp-tag{font-size:12px;left:8px}
+.hud{top:16px}
+section[id],footer[id]{scroll-margin-top:96px}
+/* popups clear of footer text */
+.levelup-banner{top:92px;padding:16px 28px 13px}
+.achievement{
+    top:92px;bottom:auto;left:16px;
+    width:min(340px,calc(100vw - 32px));
+}
+@media (max-width:700px){
+    .levelup-banner{top:118px}
+    .achievement{top:118px;left:12px;width:min(320px,calc(100vw - 24px))}
+}
+/* mobile nav: two calm centred rows instead of one crush */
+@media (max-width:820px){
+    .hud{padding:8px 10px;gap:4px}
+    .hud nav{margin-left:0;justify-content:center;gap:2px 4px;width:100%}
+    .hud nav a,.sound-toggle{font-size:17px;padding:5px 8px 3px}
+    section[id],footer[id]{scroll-margin-top:126px}
+}
+/* Other Posts: one readable column until truly wide */
+@media (max-width:1023px){
+    .posts-grid{grid-template-columns:1fr}
+    .other-post-card{width:min(640px,100%);margin:0 auto}
+    .other-post-card h3{font-size:20px}
+    .other-post-card .card-link span{font-size:23px}
+}
+
+/* ================= TOUCH / MAP / WEATHER FIXES =================
+   MAP/PETA on the left edge, a little above middle, black;
+   tap sparkles big and bright enough to actually see on a
+   phone; snow + summer join the weather cycle and rain
+   gets lightning. */
+.minimap{
+    left:12px;right:auto;top:42%;bottom:auto;
+    transform:translateY(-50%);
+    flex-direction:column;align-items:flex-start;
+}
+.minimap-toggle{background:#101613;color:var(--gold);border-color:#000000;min-width:96px}
+.minimap-panel{margin:8px 0 0;background:#101613;color:#eafff2;border-color:#000000}
+@media (max-width:700px){
+    .minimap{left:8px;right:auto;top:42%}
+    .minimap-toggle{min-width:84px}
+}
+.sparkle{
+    width:13px;height:13px;margin:-7px 0 0 -7px;
+    background:var(--gold);
+    border:2px solid var(--ink);
+    box-shadow:0 0 10px 2px rgba(255,207,63,.95),3px 3px 0 rgba(16,22,19,.4);
+    animation:sparkle-burst .85s steps(7) forwards;
+}
+.sparkle.s2{background:#ffffff;box-shadow:0 0 10px 2px rgba(255,255,255,.95),3px 3px 0 rgba(16,22,19,.4)}
+.sparkle.s3{background:var(--lime);box-shadow:0 0 10px 2px rgba(142,230,58,.95),3px 3px 0 rgba(16,22,19,.4)}
+.sparkle.s4{background:var(--green-bright);box-shadow:0 0 10px 2px rgba(47,191,113,.95),3px 3px 0 rgba(16,22,19,.4)}
+@keyframes sparkle-burst{
+    0%{transform:translate(0,0) scale(1.25) rotate(0deg);opacity:1}
+    55%{opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) scale(.35) rotate(45deg);opacity:0}
+}
+.sparkle-ring{
+    position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;
+    border:4px solid var(--gold);
+    box-shadow:0 0 14px 3px rgba(255,207,63,.9),inset 0 0 0 2px rgba(255,255,255,.8);
+    animation:sparkle-ring .7s steps(6) forwards;
+}
+@keyframes sparkle-ring{
+    from{transform:scale(.5) rotate(0deg);opacity:1}
+    to{transform:scale(3.4) rotate(45deg);opacity:0}
+}
+.summer-rays{
+    position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;
+    background:
+        radial-gradient(circle 340px at 88% -6%,rgba(255,214,64,.55),rgba(255,214,64,0) 70%),
+        linear-gradient(180deg,rgba(255,190,60,.16),rgba(255,190,60,0) 46%);
+}
+.summer-rays::before{
+    content:"";position:absolute;right:-24vmax;top:-24vmax;
+    width:62vmax;height:62vmax;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg at 50% 50%,
+        rgba(255,214,64,.20) 0deg 6deg,transparent 6deg 17deg);
+    -webkit-mask-image:radial-gradient(circle closest-side,#000 0%,transparent 72%);
+    mask-image:radial-gradient(circle closest-side,#000 0%,transparent 72%);
+    animation:summer-rays-turn 70s linear infinite;
+}
+@keyframes summer-rays-turn{to{transform:rotate(360deg)}}
+html.summer .summer-rays{opacity:1}
+html.night .summer-rays{opacity:0}
+.summer-mote{
+    position:absolute;width:9px;height:9px;opacity:0;
+    background:var(--gold);border:2px solid rgba(16,22,19,.55);
+    box-shadow:0 0 10px 2px rgba(255,207,63,.85);
+}
+html.summer .summer-mote{animation:summer-mote-rise 4.6s ease-in-out infinite}
+@keyframes summer-mote-rise{
+    0%{transform:translateY(26px) scale(.7);opacity:0}
+    25%{opacity:.95}
+    70%{opacity:.8}
+    100%{transform:translateY(-72px) scale(1.1) rotate(45deg);opacity:0}
+}
+html.snowing .rain-dim{opacity:1;background:rgba(150,190,230,.14)}
+html.snowing #rain-canvas{opacity:1}
+html.snowing .weather-cloud{opacity:.5}
+html.night.snowing .weather-cloud{opacity:.3}
+.lightning-flash{
+    position:absolute;inset:0;opacity:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(235,244,255,.95),rgba(180,205,255,.55));
+}
+.lightning-flash.strike{animation:lightning-flash .55s steps(1) both}
+@keyframes lightning-flash{
+    0%{opacity:0}8%{opacity:.75}18%{opacity:.12}
+    30%{opacity:.6}46%{opacity:.08}62%{opacity:.34}100%{opacity:0}
+}
+.lightning-bolt{
+    position:absolute;top:44px;width:clamp(54px,11vw,92px);height:auto;
+    opacity:0;pointer-events:none;shape-rendering:crispEdges;
+    filter:drop-shadow(0 0 14px rgba(255,230,120,.95));
+}
+.lightning-bolt.strike{animation:lightning-bolt .55s steps(1) both}
+@keyframes lightning-bolt{
+    0%{opacity:0}8%{opacity:1}20%{opacity:.15}
+    32%{opacity:1}52%{opacity:.2}70%{opacity:.7}100%{opacity:0}
+}
+@media print{.summer-rays,.summer-mote,.lightning-flash,.lightning-bolt{display:none!important}}
+@media (prefers-reduced-motion:reduce){
+    .summer-rays::before,.summer-mote{animation:none!important}
+    .lightning-flash,.lightning-bolt{display:none!important}
+}
+
+/* ================= MAP RIGHT + ABOUT TYPEWRITER =================
+   MAP/PETA smaller, on the right edge a little above middle,
+   black; its panel opens downward but is capped well clear of
+   PRESS START in the bottom-right corner. The About text types
+   out character by character with a blinking cursor; the ▼
+   dialogue cursor waits until typing finishes. */
+.minimap{
+    left:auto;right:12px;top:42%;bottom:auto;
+    transform:translateY(-50%);
+    flex-direction:column;align-items:flex-end;
+}
+.minimap-toggle{
+    min-width:64px;padding:6px 8px;font-size:8px;
+    background:#101613;color:var(--gold);
+    border-width:2px;border-color:#000000;
+    box-shadow:3px 3px 0 rgba(16,22,19,.45);
+}
+.minimap-panel{
+    margin:6px 0 0;padding:7px;
+    max-height:min(340px,calc(100dvh - 190px));overflow-y:auto;
+    background:#101613;color:#eafff2;border-color:#000000;
+}
+.minimap .weather-chip{font-size:14px;margin-bottom:6px}
+.minimap-dot{font-size:15px;padding:3px 5px 1px;gap:6px}
+.minimap-dot i{width:8px;height:8px}
+@media (max-width:700px){
+    .minimap{left:auto;right:8px;top:42%}
+    .minimap-toggle{min-width:58px;padding:5px 7px}
+    .minimap-dot{font-size:14px}
+}
+.about-me .type-cursor{
+    display:inline-block;width:.52em;height:1em;
+    margin-left:3px;vertical-align:-.12em;
+    background:var(--green);
+    animation:blink 1s steps(1) infinite;
+}
+.about-me.typing .cursor{opacity:0;animation:none}
+@media (prefers-reduced-motion:reduce){
+    .about-me .type-cursor{animation:none}
+}
+@media print{.minimap{display:none!important}}
+
+/* ================= DESKTOP + NIGHT READABILITY FIXES =================
+   Night About Me text was dark on its dark card; the desktop
+   stats numbers were small, uneven and the + floated above the
+   baseline; the slime's love heart was too small and brief to
+   notice. Only these three things change. */
+/* About Me: dark text on the white day card, near-white text on
+   the dark night card — readable in both modes */
+.about-me p{color:#1d2b22;font-weight:500;opacity:1}
+html.night .about-me{background:#10261a;color:#eafff2}
+html.night .about-me p,html.night .about-me .about-typed{color:#f2fff6;opacity:1}
+html.night .about-me .type-cursor{background:var(--gold)}
+html.night .about-me .cursor{color:var(--gold)}
+
+/* Stats: on desktop each stat is icon left, big number + label
+   right, all three columns centred the same way so the icons,
+   number baselines and labels line up evenly. The + is the
+   same size as the number and sits on its baseline. Phones
+   keep the stacked layout. */
+.stats-text{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.stats-plus{font-size:1em;margin-left:2px;vertical-align:baseline}
+html.night .stats-number{color:#5eeaa0}
+html.night .stats-label{color:#cfe9d8}
+@media (min-width:701px){
+    .stats-item{
+        flex-direction:row;justify-content:center;align-items:center;
+        gap:12px;padding:26px 10px;text-align:left;
+    }
+    .stats-text{align-items:flex-start;gap:8px}
+    .stats-icon{width:52px;height:52px;flex:0 0 auto}
+    /* icons bob together, never at different heights */
+    .stats-list .stats-item .stats-icon{animation-delay:0s}
+    .stats-number{font-size:clamp(28px,3.6vw,36px);line-height:1}
+    .stats-label{font-size:22px;line-height:1;white-space:nowrap}
+}
+@media (min-width:961px){
+    .stats-item{gap:18px;padding:30px 18px 28px}
+    .stats-icon{width:62px;height:62px}
+    .stats-icon svg{width:38px;height:38px}
+    .stats-number{font-size:clamp(36px,3.8vw,44px)}
+    .stats-label{font-size:29px}
+}
+
+/* Pet slime: pressing it pops a bigger love bubble, a happy
+   squash-and-stretch bounce, and little hearts float up */
+/* above the HUD, so the hearts are never hidden behind the
+   top menu when the slime is near the top of the page */
+.pet-slime{overflow:visible;z-index:65}
+.slime-bubble{left:72%;top:-24px;padding:3px 9px;font-size:18px}
+.pet-slime.excited svg{animation:slime-happy .42s ease-in-out infinite}
+@keyframes slime-happy{
+    0%,100%{transform:translateY(0) scale(1.12,.86)}
+    40%{transform:translateY(-16px) scale(.94,1.08)}
+    70%{transform:translateY(-4px) scale(1.04,.96)}
+}
+.slime-heart{
+    position:absolute;bottom:78%;left:50%;z-index:2;
+    pointer-events:none;line-height:1;color:var(--red);
+    text-shadow:2px 2px 0 rgba(16,22,19,.35);
+    opacity:0;animation:slime-heart-float 1.35s ease-out forwards;
+}
+@keyframes slime-heart-float{
+    0%{transform:translate(-50%,0) scale(.7) rotate(0deg);opacity:0}
+    10%{opacity:1}
+    55%{transform:translate(calc(-50% + var(--sway,0px)),-42px) scale(1.15) rotate(var(--tilt,0deg));opacity:1}
+    100%{transform:translate(calc(-50% + var(--sway2,0px)),-86px) scale(1) rotate(var(--tilt,0deg));opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+    .pet-slime.excited svg{animation:none}
+    .slime-heart{animation:none;opacity:1;transform:translate(-50%,-32px)}
+}
+@media print{.slime-heart{display:none!important}}
+
+/* ================= NIGHT CONTRAST — WHOLE PAGE =================
+   Final night pass over every section: each text element gets
+   an explicit readable pairing (near-white / bright mint /
+   gold on dark green, or ink on gold), so nothing is left as
+   pale text on a white box or dark text on a dark panel.
+   Day mode is untouched — every rule is html.night only. */
+/* base + HUD + XP */
+html.night body{background:#07130d;color:#eafff2}
+html.night .hud{background:#062b18;color:#fff8e7}
+html.night .hud nav a,html.night .sound-toggle{color:#8ee6b0}
+html.night .sound-toggle[aria-pressed="false"]{color:#c4ddcd}
+html.night .hud nav a:hover,html.night .hud nav a:focus-visible,
+html.night .sound-toggle:hover,html.night .sound-toggle:focus-visible{
+    background:var(--gold);color:var(--ink);
+}
+html.night .xp-tag{color:var(--gold)}
+/* intro / loading (shown when night was left on) */
+html.night .intro{background-color:#0b3d24;color:#ffffff}
+html.night .intro-title{color:#ffffff}
+html.night .intro-subtitle{color:#eafff2}
+html.night .intro-tap{color:#dff7e7}
+html.night .intro-badge{background:var(--gold);color:var(--ink)}
+html.night .intro-bubble,html.night .intro-bubble-2,html.night .intro-bubble-3{
+    background:#ffffff;color:var(--ink);
+}
+html.night .loading-screen{background-color:#0b3d24;color:#ffffff}
+html.night .loading-tip{color:#dff7e7}
+/* hero board */
+html.night .hero{background:#07130d;color:#eafff2}
+html.night .guild-board{background-color:#0a4a29;color:#ffffff}
+html.night .board-top{background:#073d21}
+html.night .board-kicker{color:var(--gold)}
+html.night .board-title{color:#ffffff}
+html.night .board-season{color:#eafff2;background:rgba(255,255,255,.10)}
+html.night .eyebrow{background:var(--gold);color:var(--ink)}
+html.night .hero h1{color:#ffffff}
+html.night .hero .class-plate{background:#10261a;color:#eafff2}
+html.night .hero .class-plate::before{color:var(--gold)}
+html.night .hero .class-plate b{color:#8ee6b0}
+html.night .about-me{background:#10261a;color:#eafff2}
+html.night .about-me h3{background:var(--ink);color:var(--gold)}
+html.night .about-me p,html.night .about-me .about-typed{color:#f2fff6;opacity:1}
+html.night .btn-gold{background:var(--gold);color:var(--ink)}
+html.night .btn-ghost{background:#173324;color:#8ee6b0}
+html.night .btn-ghost:hover{background:#1e4230;color:#c9f5d8}
+/* status / character card */
+html.night .status-panel{background:#122b1c;color:#eafff2}
+html.night .status-head{background:var(--ink);color:#ffffff}
+html.night .status-head .rank-no{color:var(--gold)}
+html.night .status-head .p1{color:#8ee6b0}
+html.night .avatar-frame{background:#dcefe2}
+html.night .avatar-rank{background:var(--gold);color:var(--ink)}
+html.night .avatar-lv{background:var(--ink);color:var(--gold)}
+html.night .player-label{color:#8ee6b0}
+html.night .status-name{color:#ffffff}
+html.night .player-hp{color:#eafff2}
+html.night .stat-row label{color:#eafff2}
+html.night .pct-green{color:#8ee6b0}
+html.night .pct-gold{color:var(--gold)}
+html.night .pct-blue{color:#8ec9ff}
+html.night .bar{background:#0b3d24}
+html.night .stat-row::after,html.night .status-badges{border-color:#2c5c40}
+html.night .badge-open{background:#173324;color:#8ee6b0}
+html.night .badge-open i{color:#5eeaa0}
+html.night .badge-guild{background:var(--gold);color:var(--ink)}
+/* marquee + stats */
+html.night .marquee{background:#0a4a29;color:#ffffff}
+html.night .stats-strip{background:#0c2115;color:#eafff2}
+html.night .stats-item + .stats-item{border-left-color:#2c5c40}
+html.night .stats-number{color:#5eeaa0;text-shadow:3px 3px 0 #0a4d2a}
+html.night .stats-label{color:#cfe9d8}
+/* sections + headings */
+html.night .section{background:#0c2115;color:#eafff2}
+html.night .chapter-tag{background:var(--green);color:#ffffff}
+html.night .section-heading h2{color:#f2fff6;text-shadow:2px 2px 0 #14532d}
+html.night .section-heading p{color:#c4ddcd}
+/* skills */
+html.night .skill-card{background:#122b1c;color:#eafff2}
+html.night .skill-card h3{color:#f2fff6}
+html.night .skill-card .unlocked{color:#8ee6b0}
+/* experience / quest log */
+html.night .quest{border-bottom-color:#2c5c40}
+html.night .quest strong{color:#f2fff6}
+html.night .quest p{color:#c4ddcd}
+html.night .quest-marker{background:var(--gold);color:var(--ink)}
+html.night .quest .quest-no{
+    background:#173a26;color:#8ee6b0;border-color:#2fbf71;
+}
+html.night .quest-locked{background:#12241a;border-color:#33523f}
+html.night .quest-locked:last-child{border-bottom-color:#33523f}
+html.night .quest-locked .quest-marker{background:#22382b;color:#b9d6c2}
+html.night .quest-locked strong{color:#c9dcd0}
+html.night .quest-locked p{color:#a9c2b2}
+html.night .quest-locked .quest-no{
+    background:#173324;color:#b9d6c2;border-color:#33523f;
+}
+/* sub-chapter bars (01 / 02 ...) */
+html.night .research-category>h3,html.night .contribution-group>h3{
+    background:#173a26;color:#eafff2;
+}
+/* featured case study */
+html.night .research-featured{background:#33290f;color:#fff3c4}
+html.night .research-featured h3{color:#fff3c4}
+html.night .research-featured p{color:#f0e2b6}
+html.night .research-featured .main-quest{background:var(--red);color:#ffffff}
+/* research / education / other-post cards */
+html.night .research-card,html.night .education-card,
+html.night .other-post-card{background:#122b1c;color:#eafff2}
+html.night .research-card h4,html.night .education-card h3,
+html.night .other-post-card h3{color:#f2fff6}
+html.night .card-link span{color:#cfe9d8}
+html.night .card-link a{background:var(--green);color:#ffffff}
+html.night .card-link a:hover{background:var(--gold);color:var(--ink)}
+/* party roster + role badges + locked slots */
+html.night .party-roster{background:#122b1c;color:#eafff2}
+html.night .party-roster::before{border-left-color:#2c5c40}
+html.night .party-row>*{border-bottom-color:#2c5c40}
+html.night .p-num{color:#8ee6b0}
+html.night .p-name{color:#f2fff6}
+html.night .role{background:#173a26;color:#8ee6b0;border-color:#2fbf71}
+html.night .role-1{background:#33290f;border-color:var(--gold-dark);color:#ffd968}
+html.night .role-2{background:#123524;border-color:#2fbf71;color:#8ee6b0}
+html.night .role-3{background:#2a1a44;border-color:var(--purple);color:#cda6ff}
+html.night .role-4{background:#3d1620;border-color:var(--red);color:#ff9aa5}
+html.night .role-5{background:#122c44;border-color:var(--blue);color:#8ec9ff}
+html.night .party-locked>*{background:#12241a}
+html.night .party-locked .p-num{color:#a9c2b2}
+html.night .sprite-locked{background:#22382b;border-color:#33523f;color:#b9d6c2}
+html.night .p-unknown{color:#a9c2b2}
+html.night .role-locked{background:#173324;border-color:#33523f;color:#b9d6c2}
+/* community contributor chips */
+html.night .ability-chips span{background:#173324;color:#eafff2}
+html.night .ability-chips span::before{color:var(--gold)}
+/* footer / contact */
+html.night .contact{background-color:#0a4a29;color:#ffffff}
+html.night .section-label{background:var(--gold);color:var(--ink)}
+html.night .contact h2{color:#ffffff}
+html.night .contact p{color:#eafff2}
+html.night .social-links a{background:#173324;color:#eafff2}
+html.night .social-links a::before{color:#8ee6b0}
+html.night .social-links a:hover{background:var(--gold);color:var(--ink)}
+html.night .social-links a:hover::before{color:var(--ink)}
+html.night .footer-bottom{color:#dff7e7;border-top-color:rgba(255,255,255,.4)}
+html.night .save-point{background:rgba(255,255,255,.08);color:#ffffff}
+html.night .save-label{color:var(--gold)}
+html.night .save-hint{color:#dff7e7}
+html.night .press-start{background:var(--gold);color:var(--ink)}
+/* dialogs, popups, toasts, minimap */
+html.night .quest-dialog,html.night .px-dialog{background:#10241a;color:#eafff2}
+html.night .quest-head{background:var(--ink);color:var(--gold)}
+html.night .quest-avatar{background:#173324}
+html.night .quest-speech{color:#eafff2}
+html.night .quest-speech small{color:#8ee6b0}
+html.night .quest-option{background:#173324;color:#eafff2}
+html.night .quest-option small{color:#c4ddcd}
+html.night .quest-option .q-arrow{color:#8ee6b0}
+html.night .quest-option:hover,html.night .quest-option:focus-visible{
+    background:var(--gold);color:var(--ink);
+}
+html.night .quest-option:hover small,
+html.night .quest-option:focus-visible small{color:#4c3a00}
+html.night .quest-option:hover .q-arrow,
+html.night .quest-option:focus-visible .q-arrow{color:var(--ink)}
+html.night .quest-hint{color:#c4ddcd}
+html.night .quest-hint i{color:#8ee6b0}
+html.night .share-option{background:#173324;color:#eafff2}
+html.night .share-option small{color:#c4ddcd}
+html.night .share-option:hover,html.night .share-option:focus-visible{
+    background:var(--gold);color:var(--ink);
+}
+html.night .share-option:hover small,
+html.night .share-option:focus-visible small{color:#4c3a00}
+html.night .skill-pop-name{color:#f2fff6}
+html.night .skill-pop-rarity{color:var(--gold)}
+html.night .skill-pop-type{color:#c4ddcd}
+html.night .skill-pop-desc{color:#eafff2}
+html.night .skill-pop-effect{background:#173324;color:#8ee6b0}
+html.night .achievement{background:var(--ink);color:#ffffff}
+html.night .ach-kicker{color:var(--gold)}
+html.night .ach-title{color:#ffffff}
+html.night .secret-toast,html.night .copy-toast{background:var(--ink);color:var(--gold)}
+html.night .levelup-banner{background:var(--ink);color:#ffffff}
+html.night .levelup-title{color:var(--gold)}
+html.night .levelup-sub{color:#eafff2}
+html.night .minimap-toggle{background:#101613;color:var(--gold)}
+html.night .minimap-panel{background:#050a07;color:#eafff2}
+html.night .minimap .weather-chip{background:#173324;color:#8ee6b0;border-color:#2c5c40}
+html.night .minimap-dot{color:#eafff2}
+html.night .minimap-dot:hover,html.night .minimap-dot:focus-visible{
+    background:var(--gold);color:var(--ink);
+}
+html.night .slime-bubble{background:#ffffff;color:var(--red)}
+
+/* ================= SLIME CLICK + STATS SIZE =================
+   The slime answered taps on phones but not clicks in desktop
+   mode: it now sits above the HUD/minimap layers, takes
+   pointer events explicitly, and carries a hit area bigger
+   than the sprite itself, so a mouse click (or a tap in a
+   phone browser's desktop mode, where the slime renders
+   small) lands just as reliably. The stats strip was overshot
+   on the last pass — numbers, labels, icons and padding all
+   come down to a moderate size on phones and desktop alike,
+   keeping the even columns and the + on the baseline. */
+.pet-slime{
+    z-index:80;pointer-events:auto;cursor:pointer;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.pet-slime::after{content:"";position:absolute;inset:-16px -14px}
+.pet-slime svg{pointer-events:none}
+.pet-slime:hover svg{filter:drop-shadow(3px 4px 0 rgba(16,22,19,.35)) brightness(1.1)}
+.pet-slime:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+
+/* stats: moderate size, same even layout */
+@media (max-width:700px){
+    .stats-item{gap:6px;padding:16px 4px 14px}
+    .stats-text{gap:4px}
+    .stats-icon{width:38px;height:38px}
+    .stats-icon svg{width:22px;height:22px}
+    .stats-number{font-size:27px;line-height:1.1}
+    .stats-label{font-size:17px;line-height:1.1}
+}
+@media (min-width:701px){
+    .stats-item{gap:12px;padding:20px 10px}
+    .stats-text{gap:5px}
+    .stats-icon{width:46px;height:46px}
+    .stats-icon svg{width:28px;height:28px}
+    .stats-number{font-size:clamp(26px,3vw,30px);line-height:1}
+    .stats-label{font-size:20px;line-height:1}
+}
+@media (min-width:961px){
+    .stats-item{gap:14px;padding:22px 16px}
+    .stats-icon{width:50px;height:50px}
+    .stats-icon svg{width:30px;height:30px}
+    .stats-number{font-size:32px}
+    .stats-label{font-size:21px}
+}
+
+/* ================= AUDIT ROUND 2 =================
+   Stats bigger and balanced (+ on the baseline, not oversized);
+   a clear gap between the XP bar and the HUD nav (SHARE /
+   QUESTS / EDUCATION ...); Featured Case readable at night;
+   LEVEL UP and Quest Complete queued, never overlapping;
+   slime + hearts fully inside the left edge on desktop;
+   weather effects exclusive (lanterns/fireflies only at night
+   and not in snow/rain, summer motes only in summer, lightning
+   clear of the status card); PRESS ENTER blink stays visible
+   at night; CHARACTER STATUS on one line; research grid's odd
+   card spans instead of leaving a void; tap sparkle distinct
+   (magenta/white star burst, unlike weather particles). */
+/* XP bar vs HUD nav: thinner bar, nav pushed well below it */
+.xp-bar{height:14px}
+.hud{top:14px;padding-top:26px}
+section[id],footer[id]{scroll-margin-top:118px}
+@media (max-width:820px){
+    .hud{padding-top:22px}
+    section[id],footer[id]{scroll-margin-top:148px}
+}
+/* stats: bigger, even, + aligned on the number baseline */
+.stats-number{line-height:1.05;white-space:nowrap}
+.stats-plus{font-size:.68em;margin-left:3px;vertical-align:baseline}
+.stats-label{line-height:1.05}
+@media (max-width:700px){
+    .stats-item{gap:7px;padding:20px 4px 18px}
+    .stats-text{gap:5px}
+    .stats-icon{width:44px;height:44px}
+    .stats-icon svg{width:26px;height:26px}
+    .stats-number{font-size:34px}
+    .stats-label{font-size:20px;min-height:2.1em}
+}
+@media (min-width:701px){
+    .stats-item{gap:14px;padding:26px 12px}
+    .stats-text{gap:7px}
+    .stats-icon{width:54px;height:54px}
+    .stats-icon svg{width:32px;height:32px}
+    .stats-number{font-size:clamp(36px,4vw,42px)}
+    .stats-label{font-size:25px;white-space:nowrap}
+}
+@media (min-width:961px){
+    .stats-item{gap:16px;padding:30px 18px}
+    .stats-icon{width:58px;height:58px}
+    .stats-icon svg{width:34px;height:34px}
+    .stats-number{font-size:44px}
+    .stats-label{font-size:27px}
+}
+/* Featured Case Study at night: dark card, bright text */
+html.night .research-featured{background:#2b2108;color:#fff6d8;border-color:#000000}
+html.night .research-featured h3{color:#fff6d8}
+html.night .research-featured p{color:#f5e7b8;opacity:1}
+html.night .research-featured .main-quest{background:var(--red);color:#ffffff}
+/* LEVEL UP first (centred), Quest Complete after it hides:
+   different vertical bands too, so they can never overlap */
+.levelup-banner{top:104px}
+.achievement{top:auto;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:700px){
+    .levelup-banner{top:132px}
+    .achievement{top:auto;bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+/* slime fully inside the left edge; hearts/bubble stay on screen */
+.pet-slime{left:20px;width:52px}
+.slime-bubble{left:64%}
+.slime-heart{margin-left:6px}
+@media (max-width:700px){.pet-slime{left:14px;width:46px}}
+/* weather exclusivity: lanterns + fireflies are night-clear
+   only; summer motes/rays only in daytime summer; no summer
+   decor in snow/rain; clouds only for snow/rain */
+html:not(.night) .night-ambience,
+html.raining .night-ambience,
+html.snowing .night-ambience{opacity:0!important;visibility:hidden!important}
+html:not(.summer) .summer-rays,html:not(.summer) .summer-mote,
+html.night .summer-rays,html.night .summer-mote,
+html.raining .summer-rays,html.raining .summer-mote,
+html.snowing .summer-rays,html.snowing .summer-mote{opacity:0!important;animation:none!important}
+html:not(.raining):not(.snowing) .weather-cloud{opacity:0!important}
+/* lightning: bolt kept to the left sky, flash softened, both
+   below the HUD/status layer so percentages stay readable */
+.weather-layer{z-index:30}
+.lightning-bolt{top:120px;left:4%;width:clamp(44px,8vw,72px)}
+.lightning-flash{background:linear-gradient(180deg,rgba(235,244,255,.55),rgba(180,205,255,.28))}
+/* PRESS ENTER: blink never drops below readable, night included */
+.intro-enter{color:#ffe45e;text-shadow:2px 2px 0 #073d21,0 0 14px rgba(255,207,63,.55)}
+html.night .intro-enter{color:#ffe45e;opacity:1}
+@keyframes intro-blink{0%,62%{opacity:1}63%,100%{opacity:.55}}
+/* CHARACTER STATUS: one line at every width */
+.status-head{flex-wrap:nowrap;white-space:nowrap}
+.status-head>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.status-head{font-size:8.5px;letter-spacing:.4px;padding:12px 12px;gap:8px}}
+/* research grid: an odd last card spans the row (centred,
+   capped) instead of leaving a big empty half-row */
+@media (min-width:701px){
+    .research-grid>.research-card:last-child:nth-child(odd){
+        grid-column:1/-1;width:min(560px,100%);justify-self:center;
+    }
+}
+/* tap sparkle: magenta/white star burst + thick ring, unlike
+   gold fireflies / summer motes / snow / rain */
+.sparkle{border:2px solid #ffffff;background:#ff2fb3;box-shadow:0 0 12px 3px rgba(255,47,179,.9),3px 3px 0 rgba(16,22,19,.45)}
+.sparkle.s2{background:#ffffff;box-shadow:0 0 12px 3px rgba(255,255,255,.95),3px 3px 0 rgba(16,22,19,.45)}
+.sparkle.s3{background:#ff2fb3;box-shadow:0 0 12px 3px rgba(255,47,179,.9),3px 3px 0 rgba(16,22,19,.45)}
+.sparkle.s4{background:#00e5ff;box-shadow:0 0 12px 3px rgba(0,229,255,.9),3px 3px 0 rgba(16,22,19,.45)}
+.sparkle-ring{border-color:#ff2fb3;box-shadow:0 0 16px 4px rgba(255,47,179,.85),inset 0 0 0 2px #ffffff}
+
+/* ================= SCREENSHOT LAYOUT FIXES =================
+   Research odd cards sit in the left column at the same width
+   as every other card (no centred wide card); the slime is
+   bigger and fully inside the left edge; the MAP button sits
+   fully inside the right edge; the HUD nav (SHARE and SFX
+   included) always fits — one row when there's room, calm
+   centred wrapping when there isn't, never clipped. */
+/* research: odd last card = normal left-column card */
+@media (min-width:701px){
+    .research-grid>.research-card:last-child:nth-child(odd){
+        grid-column:auto;width:auto;justify-self:stretch;
+    }
+}
+/* slime: bigger, clear of the left edge at every size */
+.pet-slime{left:20px;width:68px}
+.pet-slime::after{inset:-14px -12px -14px -8px}
+.slime-bubble{left:68%}
+@media (max-width:700px){
+    .pet-slime{left:14px;width:56px}
+}
+/* MAP: fully inside the right edge, shadow included */
+.minimap{right:18px;align-items:flex-end}
+.minimap-toggle{min-width:76px;padding:8px 10px;font-size:9.5px}
+.minimap-panel{max-width:calc(100vw - 36px)}
+@media (max-width:700px){
+    .minimap{right:14px}
+    .minimap-toggle{min-width:68px;padding:7px 9px}
+    .minimap-panel{max-width:calc(100vw - 28px)}
+}
+/* HUD nav: all nine items fit, none pushed off the edge */
+.hud{padding-left:clamp(10px,3%,48px);padding-right:clamp(10px,3%,48px)}
+.hud nav{
+    margin-left:auto;justify-content:flex-end;flex-wrap:wrap;
+    gap:2px 4px;max-width:100%;
+}
+.hud nav a,.hud nav .sound-toggle{
+    font-size:clamp(16px,1.85vw,21px);
+    padding:6px 8px 4px;white-space:nowrap;
+}
+@media (max-width:820px){
+    .hud nav{margin-left:0;justify-content:center;width:100%}
+    .hud nav a,.hud nav .sound-toggle{font-size:16.5px;padding:5px 7px 3px}
+}
+
+/* ================= X FOLLOWERS + BIGGER STATS =================
+   Four stats now (14+ Research Posts, 5 Project Roles,
+   2 Communities, 1,256 X Followers). Each stat stacks icon /
+   number / label centred, so the numbers and labels can be
+   noticeably bigger without crowding: four even columns on
+   desktop and tablet, a calm 2x2 grid on phones. */
+.stats-strip{width:min(1180px,calc(100% - 40px))}
+.stats-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats-item{
+    flex-direction:column;justify-content:flex-start;align-items:center;
+    text-align:center;
+}
+.stats-text{align-items:center}
+.stats-number{letter-spacing:-2px}
+.stats-item:nth-child(4) .stats-icon{animation-delay:-1.8s}
+@media (min-width:961px){
+    .stats-item{gap:14px;padding:34px 14px 30px}
+    .stats-text{gap:8px}
+    .stats-icon{width:64px;height:64px}
+    .stats-icon svg{width:38px;height:38px}
+    .stats-number{font-size:52px}
+    .stats-label{font-size:32px;white-space:nowrap}
+}
+@media (min-width:701px) and (max-width:960px){
+    .stats-item{gap:12px;padding:28px 8px 24px}
+    .stats-text{gap:7px}
+    .stats-icon{width:56px;height:56px}
+    .stats-icon svg{width:33px;height:33px}
+    .stats-number{font-size:clamp(36px,4.6vw,44px)}
+    .stats-label{font-size:27px;white-space:nowrap}
+}
+@media (max-width:700px){
+    .stats-strip{width:calc(100% - 32px)}
+    .stats-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stats-item{gap:10px;padding:24px 8px 22px}
+    .stats-item:nth-child(3){border-left:none}
+    .stats-item:nth-child(3),.stats-item:nth-child(4){
+        border-top:3px dashed #c4cec6;
+    }
+    html.night .stats-item:nth-child(3),
+    html.night .stats-item:nth-child(4){border-top-color:#2c5c40}
+    .stats-text{gap:6px}
+    .stats-icon{width:52px;height:52px}
+    .stats-icon svg{width:31px;height:31px}
+    .stats-number{font-size:clamp(32px,9.7vw,40px);letter-spacing:-3px}
+    .stats-label{font-size:24px;min-height:0}
+}
+
+/* ================= HIRE ME DIALOG: SYMMETRICAL + SLIME HELLO =================
+   The avatar sat on the left with the speech beside it, so the
+   dialog read lopsided. Avatar, name and line now stack dead
+   centre. The slime bubble says Hello! (hearts still float). */
+.quest-npc{flex-direction:column;align-items:center;gap:12px;text-align:center}
+.quest-avatar{width:92px;height:92px}
+.quest-avatar img{object-position:50% 0}
+.quest-speech small{margin-bottom:4px}
+.slime-bubble{
+    font-family:var(--vt);font-size:21px;line-height:1.1;
+    padding:2px 10px;color:var(--ink);white-space:nowrap;
+}
+@media (max-width:700px){
+    .quest-avatar{width:76px;height:76px}
+}
+
+/* ================= RPG PARTY EXTRAS =================
+   Slime party-member comments + weather gear (leaf umbrella in
+   rain, shivering in snow, shades in summer), the avatar looking
+   toward touch/cursor and sleeping when idle, collectible
+   research cards (rarity stars + element on the card frame). */
+.slime-say{
+    position:absolute;left:72%;bottom:82%;z-index:2;
+    width:max-content;max-width:190px;
+    padding:4px 10px;background:#ffffff;color:var(--ink);
+    border:3px solid var(--ink);box-shadow:3px 3px 0 rgba(16,22,19,.4);
+    font-family:var(--vt);font-size:19px;line-height:1.15;
+    opacity:0;transform:scale(.6);transform-origin:0 100%;
+    transition:opacity .15s ease,transform .15s steps(2);
+    pointer-events:none;
+}
+.pet-slime.saying .slime-say{opacity:1;transform:scale(1)}
+.pet-slime.excited .slime-say{opacity:0}
+.pet-slime svg.slime-gear{animation:none;filter:none}
+.slime-gear{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.slime-umbrella{left:0;top:-54%;width:104%;transform:rotate(-7deg);transform-origin:68% 100%}
+html.raining .slime-umbrella{opacity:1;animation:umbrella-bob 1.15s ease-in-out infinite}
+@keyframes umbrella-bob{
+    0%,100%{transform:rotate(-7deg) translateY(0)}
+    35%{transform:rotate(-4deg) translateY(-7px)}
+    55%{transform:rotate(-8deg) translateY(0)}
+}
+.slime-shades{left:0;top:0;width:100%}
+html.summer .slime-shades{opacity:1;animation:slime-hop 1.15s ease-in-out infinite;transform-origin:50% 100%}
+.pet-slime.excited .slime-shades{animation:slime-happy .42s ease-in-out infinite}
+html.snowing .pet-slime:not(.excited) svg:not(.slime-gear){animation:slime-shiver .16s steps(2) infinite}
+@keyframes slime-shiver{
+    0%{transform:translateX(-1.6px)}
+    50%{transform:translateX(1.6px) translateY(-1px)}
+    100%{transform:translateX(-1.6px)}
+}
+.avatar-look{
+    display:flex;align-items:flex-end;justify-content:center;
+    width:100%;height:100%;
+    transition:transform .28s ease-out;will-change:transform;
+}
+.avatar-zzz,.avatar-wake{position:absolute;z-index:2;pointer-events:none;opacity:0}
+.avatar-zzz{right:15%;top:9%;font-family:var(--px);color:var(--green)}
+.avatar-zzz i{position:absolute;left:0;top:0;font-style:normal;opacity:0}
+.avatar-zzz i:nth-child(1){font-size:11px}
+.avatar-zzz i:nth-child(2){font-size:15px}
+.avatar-zzz i:nth-child(3){font-size:20px}
+.avatar-frame.sleeping .avatar-zzz{opacity:1}
+.avatar-frame.sleeping .avatar-zzz i{animation:zzz-float 2.4s ease-in-out infinite}
+.avatar-frame.sleeping .avatar-zzz i:nth-child(2){animation-delay:.8s}
+.avatar-frame.sleeping .avatar-zzz i:nth-child(3){animation-delay:1.6s}
+@keyframes zzz-float{
+    0%{opacity:0;transform:translate(0,6px) scale(.7)}
+    30%{opacity:1}
+    100%{opacity:0;transform:translate(12px,-24px) scale(1.15)}
+}
+.avatar-frame.sleeping .hero-avatar{
+    animation:none;transform:rotate(-2.5deg) translateY(3px);
+    filter:brightness(.94) saturate(.85);
+}
+.avatar-wake{right:17%;top:6%;font-family:var(--px);font-size:20px;color:var(--red)}
+.avatar-frame.woke .avatar-wake{animation:wake-pop .7s steps(3) both}
+@keyframes wake-pop{
+    0%{opacity:0;transform:translateY(6px) scale(.6)}
+    35%{opacity:1;transform:translateY(0) scale(1.2)}
+    100%{opacity:0;transform:translateY(-10px) scale(1)}
+}
+.rarity-badge{
+    position:absolute;z-index:2;top:10px;right:10px;
+    display:flex;flex-direction:column;align-items:flex-end;gap:2px;
+    padding:5px 8px;background:rgba(16,22,19,.84);
+    border:2px solid rgba(255,255,255,.65);
+    font-family:var(--px);font-size:9px;letter-spacing:1px;
+    line-height:1.5;color:#ffffff;text-align:right;
+}
+.rarity-badge .stars{color:var(--gold);font-size:11px;letter-spacing:2px}
+.rarity-badge .stars .dim{color:rgba(255,255,255,.35)}
+.rarity-badge .element{color:var(--el,#8ee6b0)}
+.research-card.rare-5 .thumb{box-shadow:inset 0 0 0 3px var(--gold)}
+@media (max-width:700px){
+    .slime-say{max-width:150px;font-size:17px}
+    .rarity-badge{font-size:8px;padding:4px 6px}
+    .rarity-badge .stars{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+    html.raining .slime-umbrella,html.summer .slime-shades,
+    html.snowing .pet-slime:not(.excited) svg:not(.slime-gear),
+    .avatar-frame.woke .avatar-wake{animation:none}
+    .avatar-frame.sleeping .avatar-zzz i{animation:none;opacity:1}
+    .avatar-look{transition:none}
+}
+
+/* ================= PARTY EXTRAS FIXES =================
+   Rarity plate sits ON the research card frame (straddling the
+   top border), the avatar leans toward
+   your touch/cursor and sleeps (Zzz) when idle, the
+   slime wears a snow cap with falling flakes in snow, the
+   section ambience gets a visible icon chip, and the guild
+   crest bobs with a soft glow. */
+.guild-crest{animation:crest-bob 2.6s ease-in-out infinite}
+.guild-crest svg{animation:crest-sway 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes crest-bob{
+    0%,100%{transform:translateY(0);box-shadow:5px 5px 0 var(--ink),0 0 0 rgba(255,207,63,0)}
+    50%{transform:translateY(-4px);box-shadow:5px 9px 0 var(--ink),0 0 18px rgba(255,207,63,.75)}
+}
+@keyframes crest-sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+
+.research-card{position:relative}
+.rarity-badge{
+    top:-15px;right:16px;z-index:4;
+    flex-direction:row;align-items:center;gap:9px;
+    padding:5px 10px;
+    box-shadow:3px 3px 0 rgba(16,22,19,.45);
+}
+
+/* avatar wrap carries the bob/sleep tilt */
+.avatar-wrap{
+    position:relative;display:block;height:104%;margin-bottom:-18px;
+    animation:bob .9s steps(3) infinite alternate;
+}
+.avatar-wrap .hero-avatar{height:100%;max-width:none;margin:0;animation:none}
+.avatar-frame.sleeping .avatar-wrap{
+    animation:none;transform:rotate(-2.5deg) translateY(3px);
+}
+.avatar-frame.sleeping .hero-avatar{transform:none}
+/* snow on the slime: cap + dusting + little falling flakes */
+.slime-snow{left:0;top:0;width:100%}
+html.snowing .slime-snow{opacity:1;animation:slime-shiver .16s steps(2) infinite}
+.pet-slime.excited .slime-snow{animation:slime-happy .42s ease-in-out infinite}
+.snow-flake{
+    position:absolute;top:-16px;width:5px;height:5px;z-index:2;
+    background:#ffffff;border:1.5px solid #9fc6e8;pointer-events:none;
+    opacity:0;
+}
+.snow-flake.f1{left:-4px}
+.snow-flake.f2{left:46%}
+.snow-flake.f3{right:-4px}
+html.snowing .snow-flake{animation:flake-fall 1.7s linear infinite}
+html.snowing .snow-flake.f2{animation-delay:.55s}
+html.snowing .snow-flake.f3{animation-delay:1.1s}
+@keyframes flake-fall{
+    0%{opacity:0;transform:translate(0,0) rotate(0deg)}
+    18%{opacity:1}
+    55%{transform:translate(5px,30px) rotate(120deg)}
+    100%{opacity:0;transform:translate(-3px,58px) rotate(220deg)}
+}
+
+/* ambient icon chip, bottom-left near the slime's corner */
+.ambient-chip{
+    position:fixed;z-index:60;left:14px;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:none;align-items:center;gap:9px;
+    padding:8px 12px;background:var(--ink);color:#8ee6b0;
+    border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(16,22,19,.45);
+    font-family:var(--px);font-size:9px;letter-spacing:1px;line-height:1.5;
+}
+.ambient-chip.show{display:flex}
+.intro-lock .ambient-chip{display:none!important}
+.ambient-icon{display:grid;place-items:center;width:24px;height:24px}
+.ambient-icon svg{width:24px;height:24px;display:none}
+.ambient-chip[data-kind="library"] .amb-book{display:block}
+.ambient-chip[data-kind="bell"] .amb-bell{display:block}
+.ambient-chip[data-kind="campfire"] .amb-fire{display:block}
+.ambient-bars{display:flex;align-items:flex-end;gap:2.5px;height:14px}
+.ambient-bars i{width:3.5px;background:var(--gold);height:40%;animation:amb-bar .7s ease-in-out infinite alternate}
+.ambient-bars i:nth-child(2){animation-delay:.22s}
+.ambient-bars i:nth-child(3){animation-delay:.44s}
+@keyframes amb-bar{from{height:25%}to{height:100%}}
+.ambient-chip.muted{opacity:.55}
+.ambient-chip.muted .ambient-bars i{animation:none;height:25%;background:#8ee6b0}
+
+@media (max-width:700px){
+    .rarity-badge{top:-13px;right:10px;gap:7px;padding:4px 8px}
+    .ambient-chip{left:10px;padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+    .guild-crest,.guild-crest svg,.avatar-wrap,html.snowing .slime-snow,
+    html.snowing .snow-flake,.ambient-bars i{animation:none}
+}
+@media print{.slime-say,.avatar-zzz,.avatar-wake,.ambient-chip,.snow-flake{display:none!important}}
+
+/* ================= LIGHTWEIGHT / ANTI-CRASH =================
+   A phone renderer died on this page (grey screen, sad-face
+   icon): too many full-screen fixed layers were kept alive
+   while invisible, on top of a very long animated page.
+   Layers that are not on show are now display:none so the
+   browser frees their tiles entirely, every animation
+   pauses while the tab is hidden, and on phones the
+   sections below the fold are only rendered as they near
+   the screen. Nothing visible changes. */
+html:not(.night) .night-ambience{display:none}
+html.night:not(.raining):not(.snowing) .weather-cloud{display:none}
+#rain-canvas{display:none}
+html.raining #rain-canvas,html.snowing #rain-canvas{display:block}
+html:not(.summer) .summer-rays,html:not(.summer) .summer-mote{display:none}
+.fade-black{visibility:hidden}
+.fade-black.to-black,.fade-black.from-black{visibility:visible}
+html.tab-hidden *,html.tab-hidden *::before,html.tab-hidden *::after{
+    animation-play-state:paused!important;
+}
+@media (max-width:700px){
+    /* the rotating sun-ray disc and the lantern halos are
+       the biggest single layers on the page; a smaller disc
+       reads the same behind the hero */
+    .summer-rays::before{
+        width:44vmax;height:44vmax;right:-16vmax;top:-16vmax;
+    }
+    .night-lamp::before{width:240%}
+    .firefly{box-shadow:0 0 8px 2px rgba(255,207,63,.7)}
+    .firefly:nth-child(3n){box-shadow:0 0 8px 2px rgba(142,230,58,.65)}
+    /* long page, small phone: skip rendering (and holding
+       tiles for) each section until it approaches */
+    main .section,footer.contact{
+        content-visibility:auto;
+        contain-intrinsic-size:auto 900px;
+    }
+    /* per-section size estimates (phone layout) so a menu
+       jump lands on the right section even before it has
+       rendered once; after that the browser remembers the
+       true height on its own */
+    #skills{contain-intrinsic-size:auto 1100px}
+    #experience{contain-intrinsic-size:auto 1100px}
+    #research{contain-intrinsic-size:auto 2900px}
+    #education{contain-intrinsic-size:auto 1550px}
+    #contributions{contain-intrinsic-size:auto 1350px}
+    #other-posts{contain-intrinsic-size:auto 1550px}
+    footer.contact{contain-intrinsic-size:auto 780px}
 }
 
 /* Card thumbnails: original .jpg files from the repo (same filenames as before).
@@ -1067,345 +3119,4 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
 .thumb-img{
     display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
     border:3px solid var(--ink);border-radius:6px;background:var(--paper-2);
-}
-
-/* ===== synced preview features ===== */
-.loading-screen{position:fixed;inset:0;z-index:200;background:#0d5c34;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .35s}
-.loading-screen.done{opacity:0;pointer-events:none}
-.loading-title{font-family:var(--px);font-size:clamp(14px,4vw,24px);letter-spacing:1px}
-.loading-bar{width:min(320px,72vw);height:20px;border:3px solid #101613;background:#fff;box-shadow:5px 5px 0 #101613}
-.loading-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffcf3f 0 14px,#16834a 14px 28px);animation:loadfill .9s steps(12) forwards}
-@keyframes loadfill{to{width:100%}}
-.xp-bar{position:fixed;top:0;left:0;right:0;z-index:120;display:flex;align-items:center;gap:6px;padding:2px 8px;background:rgba(16,22,19,.85);pointer-events:none}
-.xp-tag{font-family:var(--px);font-size:9px;color:#ffcf3f}
-.xp-track{position:relative;flex:1;height:8px;border:2px solid #101613;background:#e8f3ec}
-.xp-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16834a,#ffcf3f)}
-.xp-track b{position:absolute;top:-7px;left:0;color:#ffcf3f;font-size:13px;transform:translateX(-50%)}
-.stat-item strong{font-size:clamp(30px,5vw,44px)!important}
-.stat-item p span:last-child{font-size:clamp(19px,2.6vw,26px)!important}
-.stats-icon{width:52px;height:52px}
-@media(max-width:640px){.stat-item strong{font-size:30px!important}.stat-item p span:last-child{font-size:18px!important}.stats-icon{width:42px;height:42px}.stats-strip{padding:20px 6px}}
-.press-start-btn{position:fixed;right:14px;bottom:14px;z-index:110;font-family:var(--px);font-size:11px;padding:12px 14px;background:#ffcf3f;color:#101613;border:3px solid #101613;box-shadow:4px 4px 0 #101613;cursor:pointer}
-.press-start-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #101613}
-.intro-lock .press-start-btn,.intro-lock .minimap,.intro-lock .pet-slime{display:none}
-.minimap{position:fixed;left:12px;bottom:14px;z-index:110;background:#fff;border:3px solid #101613;box-shadow:4px 4px 0 #101613;padding:6px}
-.minimap-toggle{font-family:var(--px);font-size:10px;background:#16834a;color:#fff;border:2px solid #101613;padding:7px 9px;cursor:pointer}
-.minimap-dots{display:none;flex-direction:column;gap:5px;margin-top:7px}
-.minimap.open .minimap-dots{display:flex}
-.minimap-dots button{font-family:var(--vt);font-size:17px;text-align:left;background:#eaf7ee;border:2px solid #101613;padding:2px 8px;cursor:pointer}
-.minimap-dots button.active{background:#ffcf3f}
-.pet-slime{position:fixed;left:8px;top:45%;z-index:105;width:34px;height:26px;pointer-events:none;transition:top .25s linear}
-.pet-slime span{display:block;width:100%;height:100%;background:#39d98a;border:3px solid #101613;border-radius:50% 50% 42% 42%;position:relative;animation:slimehop .7s ease-in-out infinite alternate}
-.pet-slime span::before,.pet-slime span::after{content:"";position:absolute;top:9px;width:4px;height:6px;background:#101613}
-.pet-slime span::before{left:9px}.pet-slime span::after{right:9px}
-@keyframes slimehop{from{transform:translateY(0) scale(1.06,.92)}to{transform:translateY(-11px) scale(.96,1.05)}}
-.toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,20px);z-index:150;background:#101613;color:#ffcf3f;border:3px solid #ffcf3f;box-shadow:5px 5px 0 rgba(0,0,0,.4);font-family:var(--px);font-size:11px;line-height:1.7;padding:13px 16px;opacity:0;pointer-events:none;transition:.3s;text-align:center;max-width:88vw}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.levelup-banner{position:fixed;inset:0;z-index:145;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:var(--px);font-size:clamp(26px,7vw,52px);color:#ffcf3f;text-shadow:4px 4px 0 #101613;opacity:0;pointer-events:none}
-.levelup-banner small{font-size:clamp(13px,3.4vw,22px);color:#fff}
-.levelup-banner.show{animation:levelup 2.6s ease forwards}
-@keyframes levelup{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.06)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
-.coin-layer{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden}
-.coin{position:absolute;top:-30px;width:20px;height:20px;border-radius:50%;background:#ffcf3f;border:3px solid #b97e06;box-shadow:inset 0 0 0 3px #ffe89a;animation:coinfall linear forwards}
-@keyframes coinfall{to{transform:translateY(110vh) rotate(720deg)}}
-.avatar-dance{animation:avatardance .45s ease-in-out 6 alternate!important}
-@keyframes avatardance{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-14px)}}
-.tap-spark{position:fixed;z-index:150;pointer-events:none;color:#ffcf3f;font-size:18px;transform:translate(-50%,-50%);animation:sparkpop .55s ease-out forwards;text-shadow:2px 2px 0 #101613}
-@keyframes sparkpop{to{transform:translate(-50%,-160%) scale(1.5) rotate(40deg);opacity:0}}
-@media(hover:hover) and (pointer:fine){body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M4 2l14 10-8 2 4 8-4 2-4-8-4 5z' fill='%23ffcf3f' stroke='%23101613' stroke-width='2'/%3E%3C/svg%3E") 3 2,auto}a,button{cursor:pointer}}
-.dialog-backdrop{position:fixed;inset:0;z-index:160;background:rgba(8,25,16,.62);display:flex;align-items:center;justify-content:center;padding:18px}
-.dialog-backdrop[hidden]{display:none}
-.rpg-dialog{position:relative;width:min(430px,94vw);background:#fff;border:4px solid #101613;box-shadow:8px 8px 0 #101613;padding:20px}
-.dialog-close{position:absolute;right:8px;top:6px;font-size:26px;background:#ffcf3f;border:3px solid #101613;width:36px;height:36px;cursor:pointer;line-height:1}
-.dialog-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-.dialog-head img{width:58px;height:58px;object-fit:cover;object-position:top;border:3px solid #101613;background:#eaf7ee}
-.dialog-head h3{font-family:var(--px);font-size:14px;line-height:1.7}
-.dialog-options{display:flex;flex-direction:column;gap:10px}
-.dialog-options a,.dialog-options button{font-family:var(--vt);font-size:23px;text-align:left;background:#eaf7ee;color:#101613;border:3px solid #101613;box-shadow:4px 4px 0 #101613;padding:9px 13px;text-decoration:none;cursor:pointer}
-.dialog-options a:hover,.dialog-options button:hover{background:#ffcf3f}
-.dialog-options p{font-size:19px;line-height:1.45}
-.save-point-wrap{display:flex;justify-content:center;margin:26px 0 6px}
-.save-point{display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.1);color:#fff;border:3px solid #ffcf3f;padding:14px 22px;font-family:var(--px);font-size:11px;cursor:pointer}
-.save-point small{font-family:var(--vt);font-size:17px;opacity:.85}
-.save-crystal{font-size:40px;color:#7ef0c1;text-shadow:0 0 16px #39d98a;display:block;animation:crystalspin 2.6s ease-in-out infinite}
-@keyframes crystalspin{0%,100%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(180deg) translateY(-7px)}}
-@media(min-width:1024px){.contact-inner{display:grid;grid-template-columns:1fr auto;column-gap:44px;align-items:center}.contact-inner>*{grid-column:1}.contact-inner>.save-point-wrap{grid-column:2;grid-row:1/span 4;margin:0}.contact-inner>.footer-bottom{grid-column:1/-1;margin-top:22px}}
-.night-ambience{display:none}
-body.night{background:#08170f;color:#eafff2}
-body.night .section,body.night .stats-strip{background:#10261a;color:#eafff2;border-color:#000}
-body.night .skill-card,body.night .research-card,body.night .education-card,body.night .other-post-card,body.night .quest,body.night .featured-card{background:#173324;color:#eafff2}
-body.night .section-heading p,body.night .stat-item p span:last-child{color:#b9d8c4}
-body.night .night-ambience{display:block;position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
-.lantern{position:absolute;font-size:30px;filter:drop-shadow(0 0 15px #ffb703);animation:lanternsway 3.4s ease-in-out infinite alternate}
-.lantern-1{left:14px;top:84px}.lantern-2{right:14px;top:120px;animation-delay:-1s}.lantern-3{left:18px;bottom:110px;animation-delay:-2s}.lantern-4{right:18px;bottom:150px;animation-delay:-.5s}
-@keyframes lanternsway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-.firefly{position:absolute;width:6px;height:6px;border-radius:50%;background:#d9ff7a;box-shadow:0 0 11px 3px rgba(217,255,122,.75);animation:fireflydrift linear infinite alternate,fireflyblink 1.7s ease-in-out infinite alternate}
-@keyframes fireflydrift{to{transform:translate(46px,-58px)}}
-@keyframes fireflyblink{from{opacity:.15}to{opacity:1}}
-.rain-layer{position:absolute;inset:0;display:none}
-body.night.raining .rain-layer{display:block}
-.raindrop{position:absolute;top:-24px;width:2px;height:17px;background:rgba(170,220,255,.75);transform:rotate(9deg);animation:rainfall linear infinite}
-@keyframes rainfall{to{transform:translate(-38px,108vh) rotate(9deg)}}
-.skill-card{cursor:pointer}
-@media(prefers-reduced-motion:reduce){.pet-slime span,.save-crystal,.lantern,.firefly,.raindrop,.coin{animation:none!important}.loading-bar i{animation-duration:.01s}}
-
-/* ===== audit + weather fixes synced from preview ===== */
-.contact .section-label{display:inline-block;width:max-content;max-width:100%}
-.xp-bar{padding-top:5px;padding-bottom:5px}.xp-tag{line-height:1;padding-top:2px}
-.pet-slime{left:14px}
-.stat-item strong{display:inline-flex;align-items:baseline;gap:2px;line-height:1}
-.save-crystal{font-size:58px}.save-point{padding:18px 28px}
-.contact{padding-top:76px;padding-bottom:44px}.footer-bottom{margin-top:38px}
-.toast{bottom:auto;top:74px}.levelup-banner{inset:auto;left:50%;top:86px;transform:translateX(-50%);background:rgba(16,22,19,.88);border:3px solid #ffcf3f;padding:14px 20px}
-@keyframes levelup{0%{opacity:0;transform:translateX(-50%) scale(.7)}18%{opacity:1;transform:translateX(-50%) scale(1.06)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%)}}
-.minimap{left:auto;right:10px;bottom:auto;top:42%;background:#101613;border-color:#000;box-shadow:4px 4px 0 rgba(0,0,0,.45);padding:4px;max-height:46vh}
-.minimap-toggle{background:#101613;color:#fff;border-color:#ffcf3f;font-size:9px;padding:6px 8px;width:58px}
-@media(min-width:701px){.minimap-toggle{width:64px}}
-.minimap-dots button{background:#1d2b22;color:#eafff2;border-color:#000}
-.weather-chip{font-family:var(--px);font-size:7px;color:#ffcf3f;text-align:center;padding:5px 2px 2px;letter-spacing:.5px}
-.tap-spark{width:10px;height:10px;background:#ffcf3f;border:2px solid #101613;font-size:0;animation:sparkburst .65s ease-out forwards}
-@keyframes sparkburst{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(90deg) scale(.4);opacity:0}}
-.tap-ring{position:fixed;z-index:150;width:18px;height:18px;border:4px solid #ffcf3f;box-shadow:0 0 0 2px #101613;pointer-events:none;transform:translate(-50%,-50%);animation:ringpop .6s ease-out forwards}
-@keyframes ringpop{to{width:74px;height:74px;opacity:0}}
-body.night .guild-board,body.night .contact{background-color:#0a3d24}
-body.night .about-me,body.night .status-panel,body.night .party-roster,body.night .marquee{background-color:#10261a;color:#eafff2}
-body.night .hero-copy,body.night .section p,body.night .skill-card p,body.night .quest p{color:#dff7e7}
-.night-ambience{display:block;position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
-body:not(.night) .lantern,body:not(.night) .firefly{display:none}
-.snow-layer,.summer-layer{position:absolute;inset:0;display:none}
-body.weather-snow .snow-layer{display:block}
-body.weather-summer .summer-layer{display:block;background:radial-gradient(circle at 88% 6%,rgba(255,207,63,.35),transparent 34%)}
-.snowflake{position:absolute;top:-14px;width:7px;height:7px;background:#fff;border:1px solid #bfe3ff;animation:snowfall linear infinite}
-@keyframes snowfall{to{transform:translate(-46px,108vh) rotate(180deg)}}
-.sun-mote{position:absolute;width:7px;height:7px;background:#ffcf3f;box-shadow:0 0 12px 3px rgba(255,207,63,.65);animation:fireflydrift linear infinite alternate,fireflyblink 1.9s ease-in-out infinite alternate}
-body.raining .rain-layer{display:block}
-.raindrop{width:3px;height:22px;background:rgba(170,220,255,.9)}
-.lightning-flash{position:absolute;inset:0;background:#fff;opacity:0}
-.lightning-bolt{position:absolute;top:4vh;font-size:92px;opacity:0;filter:drop-shadow(0 0 18px #ffe89a)}
-.lightning-flash.strike{animation:flashbolt .55s steps(2) forwards}
-.lightning-bolt.strike{animation:boltshow .55s steps(2) forwards}
-@keyframes flashbolt{0%,100%{opacity:0}18%{opacity:.72}38%{opacity:.12}58%{opacity:.5}}
-@keyframes boltshow{0%,100%{opacity:0}20%,60%{opacity:1}}
-.about-me p{min-height:5.2em;cursor:pointer}
-.about-me p.typing::after{content:"▋";color:var(--green);animation:cursorblink .7s steps(1) infinite}
-@keyframes cursorblink{50%{opacity:0}}
-@media(max-width:700px){
- .hud nav{gap:3px;justify-content:center}
- .hud nav a,.sound-toggle{font-size:16px;padding:3px 5px 1px}
- .posts-grid{grid-template-columns:1fr!important}
- .contact{padding:68px 20px 40px}
- .minimap{top:42%}
-}
-@media(prefers-reduced-motion:reduce){.snowflake,.sun-mote,.lightning-flash,.lightning-bolt,.tap-spark,.tap-ring{animation:none!important}}
-
-/* ===== approved preview fixes: night contrast, stats, slime ===== */
-body.night{color-scheme:dark}
-.about-me p{color:#1d2b22;font-weight:500;opacity:1}
-body.night .about-me{background:#10261a;color:#eafff2}
-body.night .about-me p{color:#f2fff6;opacity:1}
-body.night .about-me h3{background:var(--ink);color:var(--gold)}
-body.night .about-me p.typing::after,body.night .about-me .cursor{color:var(--gold)}
-/* stats: moderate, even columns, + on baseline, icons bob together */
-.stat-item strong{display:inline-flex;align-items:baseline;gap:2px;line-height:1}
-.stats-strip .stats-icon{animation-delay:0s!important}
-@media(max-width:700px){
- .stats-strip{padding:16px 6px 14px}
- .stat-item{gap:6px;padding:2px 4px}
- .stat-item p{gap:4px;align-items:center}
- .stats-icon{width:38px;height:38px}.stats-icon svg{width:22px;height:22px}
- .stat-item strong{font-size:27px!important;line-height:1.1}
- .stat-item p span:last-child{font-size:17px!important;line-height:1.1}
-}
-@media(min-width:701px){
- .stats-strip{padding:20px 18px}
- .stat-item{gap:12px;padding:4px 10px}
- .stat-item p{gap:5px}
- .stats-icon{width:46px;height:46px}.stats-icon svg{width:28px;height:28px}
- .stat-item strong{font-size:clamp(26px,3vw,30px)!important}
- .stat-item p span:last-child{font-size:20px!important;line-height:1}
-}
-@media(min-width:961px){
- .stats-strip{padding:22px 24px}
- .stat-item{gap:14px;padding:4px 16px}
- .stats-icon{width:50px;height:50px}.stats-icon svg{width:30px;height:30px}
- .stat-item strong{font-size:32px!important}
- .stat-item p span:last-child{font-size:21px!important}
-}
-/* slime: clickable desktop+mobile, hearts above HUD */
-.pet-slime{overflow:visible;z-index:130;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.pet-slime::after{content:"";position:absolute;inset:-16px -14px}
-.pet-slime .slime-body{pointer-events:none}
-.pet-slime:hover .slime-body{filter:drop-shadow(3px 4px 0 rgba(16,22,19,.35)) brightness(1.1)}
-.pet-slime:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
-.pet-slime .slime-bubble{position:absolute;left:72%;top:-24px;width:auto;height:auto;padding:3px 9px;background:#fff;color:#ff5964;border:3px solid var(--ink);border-radius:0;box-shadow:3px 3px 0 var(--ink);font-size:18px;line-height:1;opacity:0;transform:scale(.6);transition:.18s;pointer-events:none;animation:none}
-.pet-slime .slime-bubble::before,.pet-slime .slime-bubble::after{display:none}
-.pet-slime.excited .slime-bubble{opacity:1;transform:scale(1)}
-.pet-slime.excited .slime-body{animation:slime-happy .42s ease-in-out infinite}
-@keyframes slime-happy{0%,100%{transform:translateY(0) scale(1.12,.86)}40%{transform:translateY(-16px) scale(.94,1.08)}70%{transform:translateY(-4px) scale(1.04,.96)}}
-.pet-slime .slime-heart{position:absolute;bottom:78%;width:auto;height:auto;background:none;border:none;border-radius:0;box-shadow:none;pointer-events:none;line-height:1;color:#ff5964;text-shadow:2px 2px 0 rgba(16,22,19,.35);opacity:0;animation:slime-heart-float 1.35s ease-out forwards}
-.pet-slime .slime-heart::before,.pet-slime .slime-heart::after{display:none}
-@keyframes slime-heart-float{0%{transform:translate(-50%,0) scale(.7);opacity:0}10%{opacity:1}55%{transform:translate(calc(-50% + var(--sway,0px)),-42px) scale(1.15) rotate(var(--tilt,0deg));opacity:1}100%{transform:translate(calc(-50% + var(--sway2,0px)),-86px) scale(1) rotate(var(--tilt,0deg));opacity:0}}
-@media(prefers-reduced-motion:reduce){.pet-slime.excited .slime-body{animation:none}.pet-slime .slime-heart{animation:none;opacity:1;transform:translate(-50%,-32px)}}
-@media print{.pet-slime .slime-heart{display:none!important}}
-/* night contrast: whole page, explicit readable pairings */
-body.night{background:#07130d;color:#eafff2}
-body.night .hud{background:#062b18;color:#fff8e7}
-body.night .hud nav a,body.night .sound-toggle{color:#8ee6b0}
-body.night .hud nav a:hover,body.night .sound-toggle:hover{background:var(--gold);color:var(--ink)}
-body.night .xp-tag{color:var(--gold)}
-body.night .intro,body.night .loading-screen{background-color:#0b3d24;color:#fff}
-body.night .intro-title{color:#fff}body.night .intro-subtitle,body.night .intro-tap{color:#eafff2}
-body.night .intro-badge{background:var(--gold);color:var(--ink)}
-body.night .speech-bubble{background:#fff;color:var(--ink)}
-body.night .hero{background:#07130d;color:#eafff2}
-body.night .guild-board{background-color:#0a4a29;color:#fff}
-body.night .board-top{background:#073d21}
-body.night .board-kicker{color:var(--gold)}body.night .board-title{color:#fff}
-body.night .board-season{color:#eafff2;background:rgba(255,255,255,.1)}
-body.night .eyebrow{background:var(--gold);color:var(--ink)}
-body.night .hero h1{color:#fff}
-body.night .class-plate{background:#10261a;color:#eafff2}
-body.night .class-plate b{color:#8ee6b0}
-body.night .btn-gold{background:var(--gold);color:var(--ink)}
-body.night .btn-ghost{background:#173324;color:#8ee6b0}
-body.night .status-panel{background:#122b1c;color:#eafff2}
-body.night .status-head{background:var(--ink);color:#fff}
-body.night .status-name{color:#fff}body.night .player-hp{color:#eafff2}
-body.night .stat-row label{color:#eafff2}
-body.night .pct-green{color:#8ee6b0}body.night .pct-gold{color:var(--gold)}body.night .pct-blue{color:#8ec9ff}
-body.night .bar{background:#0b3d24}
-body.night .badge-open{background:#173324;color:#8ee6b0}
-body.night .badge-guild{background:var(--gold);color:var(--ink)}
-body.night .marquee{background:#0a4a29;color:#fff}
-body.night .stats-strip{background:#0c2115;color:#eafff2}
-body.night .stat-item+.stat-item{border-left-color:#2c5c40}
-body.night .stat-item strong{color:#5eeaa0;text-shadow:3px 3px 0 #0a4d2a}
-body.night .stat-item p span:last-child{color:#cfe9d8}
-body.night .section{background:#0c2115;color:#eafff2}
-body.night .chapter-tag{background:var(--green);color:#fff}
-body.night .section-heading h2{color:#f2fff6;text-shadow:2px 2px 0 #14532d}
-body.night .section-heading p{color:#c4ddcd}
-body.night .skill-card{background:#122b1c;color:#eafff2}
-body.night .skill-card h3{color:#f2fff6}body.night .skill-card .unlocked{color:#8ee6b0}
-body.night .quest{background:#122b1c;border-bottom-color:#2c5c40}
-body.night .quest strong{color:#f2fff6}body.night .quest p{color:#c4ddcd}
-body.night .quest-marker{background:var(--gold);color:var(--ink)}
-body.night .quest .quest-no{background:#173a26;color:#8ee6b0;border-color:#2fbf71}
-body.night .quest-locked{background:#12241a;border-color:#33523f}
-body.night .quest-locked .quest-marker{background:#22382b;color:#b9d6c2}
-body.night .quest-locked strong{color:#c9dcd0}body.night .quest-locked p{color:#a9c2b2}
-body.night .quest-locked .quest-no{background:#173324;color:#b9d6c2;border-color:#33523f}
-body.night .research-category>h3,body.night .contribution-group>h3{background:#173a26;color:#eafff2}
-body.night .featured-card{background:#33290f;color:#fff3c4}
-body.night .featured-card h3{color:#fff3c4}body.night .featured-card p{color:#f0e2b6}
-body.night .featured-card .main-quest{background:#ff5964;color:#fff}
-body.night .research-card,body.night .education-card,body.night .other-post-card{background:#122b1c;color:#eafff2}
-body.night .research-card h4,body.night .education-card h3,body.night .other-post-card h3{color:#f2fff6}
-body.night .card-link span{color:#cfe9d8}
-body.night .card-link a{background:var(--green);color:#fff}
-body.night .card-link a:hover{background:var(--gold);color:var(--ink)}
-body.night .party-roster{background:#122b1c;color:#eafff2}
-body.night .p-num{color:#8ee6b0}body.night .p-name{color:#f2fff6}
-body.night .role{background:#173a26;color:#8ee6b0;border-color:#2fbf71}
-body.night .role-1{background:#33290f;border-color:var(--gold-dark);color:#ffd968}
-body.night .role-2{background:#123524;border-color:#2fbf71;color:#8ee6b0}
-body.night .role-3{background:#2a1a44;border-color:#9b5de5;color:#cda6ff}
-body.night .role-4{background:#3d1620;border-color:#ff5964;color:#ff9aa5}
-body.night .role-5{background:#122c44;border-color:#3fa7ff;color:#8ec9ff}
-body.night .party-locked>*{background:#12241a}
-body.night .party-locked .p-num,body.night .p-unknown{color:#a9c2b2}
-body.night .sprite-locked{background:#22382b;border-color:#33523f;color:#b9d6c2}
-body.night .role-locked{background:#173324;border-color:#33523f;color:#b9d6c2}
-body.night .ability-chips span{background:#173324;color:#eafff2}
-body.night .ability-chips span::before{color:var(--gold)}
-body.night .contact{background-color:#0a4a29;color:#fff}
-body.night .section-label{background:var(--gold);color:var(--ink)}
-body.night .contact h2{color:#fff}body.night .contact p{color:#eafff2}
-body.night .social-links a{background:#173324;color:#eafff2}
-body.night .social-links a::before{color:#8ee6b0}
-body.night .social-links a:hover{background:var(--gold);color:var(--ink)}
-body.night .footer-bottom{color:#dff7e7;border-top-color:rgba(255,255,255,.4)}
-body.night .save-point{background:rgba(255,255,255,.08);color:#fff}
-body.night .press-start-btn{background:var(--gold);color:var(--ink)}
-body.night .rpg-dialog{background:#10241a;color:#eafff2}
-body.night .dialog-head h3{color:#f2fff6}
-body.night .dialog-options a,body.night .dialog-options button{background:#173324;color:#eafff2}
-body.night .dialog-options a:hover,body.night .dialog-options button:hover{background:var(--gold);color:var(--ink)}
-body.night .dialog-options p{color:#eafff2}
-body.night .toast{background:var(--ink);color:var(--gold)}
-body.night .levelup-banner{background:rgba(16,22,19,.92);color:var(--gold)}
-body.night .minimap{background:#101613}
-body.night .minimap-toggle{background:#101613;color:var(--gold)}
-body.night .minimap-dots button{background:#173324;color:#eafff2}
-body.night .minimap-dots button:hover{background:var(--gold);color:var(--ink)}
-body.night .slime-bubble{background:#fff;color:#ff5964}
-
-/* ===== approved preview sync: stats/XP/night/queue/weather/slime/map/nav ===== */
-.xp-bar{height:18px;padding:3px 8px}
-.hud{top:18px;margin-top:18px}
-.stat-item strong{font-size:28px!important}
-.stat-item strong [data-count]{font-size:44px;line-height:1}
-.stat-item p span:last-child{font-size:27px!important}
-@media(max-width:700px){.stat-item strong{font-size:22px!important}.stat-item strong [data-count]{font-size:34px}.stat-item p span:last-child{font-size:20px!important}.hud nav{flex-wrap:wrap;justify-content:center;max-width:100%}}
-body.night .research-featured{background:#33290f;color:#fff3c4}
-body.night .research-featured h3{color:#fff3c4}
-body.night .research-featured p{color:#f0e2b6}
-.status-head{white-space:nowrap;font-size:9.5px}
-.status-head>span:first-child{white-space:nowrap}
-@keyframes intro-blink{0%,62%{opacity:1}63%,100%{opacity:.55}}
-.intro-enter{color:var(--gold)}
-.pet-slime{left:20px;width:56px;height:44px}
-@media(max-width:700px){.pet-slime{left:14px;width:48px;height:38px}}
-.minimap{right:18px;max-width:calc(100vw - 36px)}
-@media(max-width:700px){.minimap{right:14px}}
-.research-grid>.research-card:last-child:nth-child(odd){grid-column:auto;justify-self:stretch;width:auto;margin:0}
-.tap-spark{background:#ff2fb3;border-color:#00e5ff;box-shadow:0 0 10px #ff2fb3}
-.tap-spark:nth-child(even){background:#00e5ff;border-color:#ff2fb3}
-.tap-ring{border-color:#ff2fb3;box-shadow:0 0 0 2px #00e5ff}
-body.weather-snow .lantern,body.weather-snow .firefly,body.raining .lantern,body.raining .firefly{display:none!important}
-body:not(.night) .summer-layer{display:block}
-body.night .summer-layer{display:none!important}
-body.weather-snow .summer-layer,body.raining .summer-layer{display:none!important}
-.lightning-bolt{left:6vw;right:auto}
-.hud nav{flex-wrap:wrap}
-
-/* ===== approved preview sync: 4 stats incl. X Followers, bigger =====
-   Four stats in one strip (14+ Research Posts, 5 Project Roles,
-   2 Communities, 1,256 X Followers), each stacked icon / number /
-   label centred so numbers and labels are noticeably bigger
-   without crowding: four even columns on desktop/tablet, 2x2 on
-   phones. */
-.stats-icon-purple{background:var(--purple)}
-.stats-strip{width:min(1180px,calc(100% - 40px));grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
-.stat-item{flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;min-width:0}
-.stat-item p{align-items:center;gap:8px}
-.stat-item strong{letter-spacing:-2px}
-.stat-item:nth-child(4) .stats-icon{animation-delay:-1.8s}
-@media(min-width:961px){
- .stat-item{gap:14px;padding:34px 14px 30px}
- .stats-strip .stats-icon{width:64px;height:64px}
- .stats-strip .stats-icon svg{width:38px;height:38px}
- .stat-item strong{font-size:34px!important}
- .stat-item strong [data-count]{font-size:52px}
- .stat-item p span:last-child{font-size:32px!important;white-space:nowrap}
-}
-@media(min-width:701px) and (max-width:960px){
- .stat-item{gap:12px;padding:28px 8px 24px}
- .stats-strip .stats-icon{width:56px;height:56px}
- .stats-strip .stats-icon svg{width:33px;height:33px}
- .stat-item strong{font-size:30px!important}
- .stat-item strong [data-count]{font-size:clamp(36px,4.6vw,44px)}
- .stat-item p span:last-child{font-size:27px!important;white-space:nowrap}
-}
-@media(max-width:700px){
- .stats-strip{width:calc(100% - 32px);grid-template-columns:repeat(2,minmax(0,1fr))}
- .stat-item{gap:10px;padding:24px 8px 22px}
- .stat-item:nth-child(3){border-left:none}
- .stat-item:nth-child(3),.stat-item:nth-child(4){border-top:3px dashed #c4cec6}
- body.night .stat-item:nth-child(3),body.night .stat-item:nth-child(4){border-top-color:#2c5c40}
- .stats-strip .stats-icon{width:52px;height:52px}
- .stats-strip .stats-icon svg{width:31px;height:31px}
- .stat-item strong{font-size:26px!important}
- .stat-item strong [data-count]{font-size:clamp(32px,9.7vw,40px);letter-spacing:-3px}
- .stat-item p span:last-child{font-size:24px!important}
 }
