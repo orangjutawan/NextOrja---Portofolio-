@@ -1368,3 +1368,44 @@ body.night .summer-layer{display:none!important}
 body.weather-snow .summer-layer,body.raining .summer-layer{display:none!important}
 .lightning-bolt{left:6vw;right:auto}
 .hud nav{flex-wrap:wrap}
+
+/* ===== approved preview sync: 4 stats incl. X Followers, bigger =====
+   Four stats in one strip (14+ Research Posts, 5 Project Roles,
+   2 Communities, 1,256 X Followers), each stacked icon / number /
+   label centred so numbers and labels are noticeably bigger
+   without crowding: four even columns on desktop/tablet, 2x2 on
+   phones. */
+.stats-icon-purple{background:var(--purple)}
+.stats-strip{width:min(1180px,calc(100% - 40px));grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
+.stat-item{flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;min-width:0}
+.stat-item p{align-items:center;gap:8px}
+.stat-item strong{letter-spacing:-2px}
+.stat-item:nth-child(4) .stats-icon{animation-delay:-1.8s}
+@media(min-width:961px){
+ .stat-item{gap:14px;padding:34px 14px 30px}
+ .stats-strip .stats-icon{width:64px;height:64px}
+ .stats-strip .stats-icon svg{width:38px;height:38px}
+ .stat-item strong{font-size:34px!important}
+ .stat-item strong [data-count]{font-size:52px}
+ .stat-item p span:last-child{font-size:32px!important;white-space:nowrap}
+}
+@media(min-width:701px) and (max-width:960px){
+ .stat-item{gap:12px;padding:28px 8px 24px}
+ .stats-strip .stats-icon{width:56px;height:56px}
+ .stats-strip .stats-icon svg{width:33px;height:33px}
+ .stat-item strong{font-size:30px!important}
+ .stat-item strong [data-count]{font-size:clamp(36px,4.6vw,44px)}
+ .stat-item p span:last-child{font-size:27px!important;white-space:nowrap}
+}
+@media(max-width:700px){
+ .stats-strip{width:calc(100% - 32px);grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat-item{gap:10px;padding:24px 8px 22px}
+ .stat-item:nth-child(3){border-left:none}
+ .stat-item:nth-child(3),.stat-item:nth-child(4){border-top:3px dashed #c4cec6}
+ body.night .stat-item:nth-child(3),body.night .stat-item:nth-child(4){border-top-color:#2c5c40}
+ .stats-strip .stats-icon{width:52px;height:52px}
+ .stats-strip .stats-icon svg{width:31px;height:31px}
+ .stat-item strong{font-size:26px!important}
+ .stat-item strong [data-count]{font-size:clamp(32px,9.7vw,40px);letter-spacing:-3px}
+ .stat-item p span:last-child{font-size:24px!important}
+}

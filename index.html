@@ -258,6 +258,10 @@ try{
         <span class="stats-icon stats-icon-blue" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="4" height="4"/><rect x="10" y="2" width="4" height="4"/><rect x="1" y="8" width="6" height="6"/><rect x="9" y="8" width="6" height="6"/></svg></span>
         <p><strong><span data-count="2">2</span></strong><span>Communities</span></p>
     </div>
+    <div class="stat-item" aria-label="1,256 X Followers">
+        <span class="stats-icon stats-icon-purple" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="3" height="3"/><rect x="11" y="2" width="3" height="3"/><rect x="4" y="5" width="3" height="3"/><rect x="9" y="5" width="3" height="3"/><rect x="6" y="7" width="4" height="3"/><rect x="4" y="9" width="3" height="3"/><rect x="9" y="9" width="3" height="3"/><rect x="2" y="12" width="3" height="3"/><rect x="11" y="12" width="3" height="3"/></svg></span>
+        <p><strong><span data-count="1256" data-format="comma">1,256</span></strong><span>X Followers</span></p>
+    </div>
 </div>
 
 <main>
@@ -377,7 +381,7 @@ try{
     </div>
 
     <div class="research-category">
-        <h3>01 — Web3 Project Research</h3>
+        <h3>Web3 Project, On-chain &amp; Data Research</h3>
         <div class="research-grid">
             <article class="research-card">
                 <h4>Project Overview</h4>
@@ -411,12 +415,7 @@ try{
                     <a href="https://x.com/NextOrja/status/2093635897749356545" target="_blank" rel="noopener noreferrer" aria-label="Project Fundamentals di X">▶</a>
                 </div>
             </article>
-        </div>
-    </div>
 
-    <div class="research-category">
-        <h3>02 — On-chain &amp; Data Research</h3>
-        <div class="research-grid">
             <article class="research-card">
                 <h4>Pharos TVL Growth Analysis</h4>
                 <a href="https://x.com/NextOrja/status/2092808910822580399" target="_blank" rel="noopener noreferrer">
@@ -1013,6 +1012,45 @@ try{
         blip(784, 0.2, 0.1, 0.1);
         blip(1047, 0.28, 0.16, 0.1);
     }
+    /* Cute slime squeak: soft sine "boing" sweeping up then
+       settling, two tiny sparkle notes on top. SFX toggle
+       respected; press is a real gesture so it may unlock
+       audio, with retries so a resuming context never
+       swallows the squeak. */
+    function slimeSound() {
+        if (!sfxOn || !ctx) return;
+        duckMusic();
+        var t = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var gain = acquireGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, t);
+        osc.frequency.exponentialRampToValueAtTime(920, t + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(660, t + 0.2);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        releaseOnEnd(osc, [gain]);
+        osc.start(t);
+        osc.stop(t + 0.28);
+        blip(1319, 0.1, 0.09, 0.055, 'sine');
+        blip(1760, 0.18, 0.14, 0.05, 'sine');
+    }
+    window.__nextorjaSlimeSound = function () {
+        if (!sfxOn || !ensureCtx()) return;
+        if (ctx.state === 'running') { slimeSound(); return; }
+        var played = false, attempts = 0;
+        (function go() {
+            if (played || !sfxOn) return;
+            if (ctx.state === 'running' || attempts >= 3) { played = true; slimeSound(); return; }
+            attempts++;
+            var p = ctx.resume();
+            if (p && p.then) p.then(go).catch(function () {});
+            window.setTimeout(go, 120);
+        })();
+    };
     function buzz() {
         try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
     }
@@ -1773,7 +1811,7 @@ try{
                 if (start === null) start = now + index * 120;
                 var p = Math.min(Math.max((now - start) / 900, 0), 1);
                 var value = Math.round(p * target);
-                if (value !== shown) { shown = value; el.textContent = value; }
+                if (value !== shown) { shown = value; el.textContent = el.getAttribute('data-format') === 'comma' ? value.toLocaleString('en-US') : value; }
                 if (p < 1) requestAnimationFrame(tick);
             }
             el.textContent = '0';
@@ -1833,7 +1871,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 /* pet slime press: love bubble + hearts, mouse click and tap alike */
 if(slime){var slimeTimer=0,lastSlimePress=0;
 function spawnHearts(){for(var i=0;i<6;i++){var h=document.createElement('span');h.className='slime-heart';h.textContent='♥';h.style.left=(28+Math.random()*44)+'%';h.style.fontSize=(13+Math.random()*9)+'px';h.style.animationDelay=(i*0.07)+'s';h.style.setProperty('--sway',((Math.random()*36)-18)+'px');h.style.setProperty('--sway2',((Math.random()*52)-26)+'px');h.style.setProperty('--tilt',((Math.random()*36)-18)+'deg');slime.appendChild(h);(function(h){setTimeout(function(){h.remove()},1700)})(h)}}
-function pressSlime(){var now=Date.now();if(now-lastSlimePress<350)return;lastSlimePress=now;slime.classList.add('excited');spawnHearts();clearTimeout(slimeTimer);slimeTimer=setTimeout(function(){slime.classList.remove('excited')},1500)}
+function pressSlime(){var now=Date.now();if(now-lastSlimePress<350)return;lastSlimePress=now;slime.classList.add('excited');spawnHearts();if(window.__nextorjaSlimeSound)window.__nextorjaSlimeSound();clearTimeout(slimeTimer);slimeTimer=setTimeout(function(){slime.classList.remove('excited')},1500)}
 slime.addEventListener('pointerdown',pressSlime);
 slime.addEventListener('click',pressSlime);
 slime.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pressSlime()}});}
@@ -1901,7 +1939,7 @@ if(footer&&'IntersectionObserver' in window){var fo=new IntersectionObserver(fun
 /* BGM variation per section */
 if('IntersectionObserver' in window&&window.__nextorjaSetTempo){var tempos={'skills':1,'experience':.94,'research':1.05,'education':.9,'contact':.96};var so=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&tempos[en.target.id])window.__nextorjaSetTempo(tempos[en.target.id])})},{threshold:.25});Object.keys(tempos).forEach(function(id){var el=document.getElementById(id);if(el)so.observe(el)})}
 /* language EN/ID */
-var dict={'I’m a Web3 content creator and researcher focused on':'Saya kreator konten dan peneliti Web3 yang fokus','exploring crypto projects, on-chain data, and emerging':'menjelajahi proyek kripto, data on-chain, dan ekosistem','ecosystems. I turn complex Web3 topics into clear':'yang sedang berkembang. Saya mengubah topik Web3 yang rumit menjadi','research, educational content, and visual stories.':'riset, konten edukasi, dan cerita visual yang jelas.','CONTENT':'KONTEN','COMMUNITY':'KOMUNITAS','RESEARCH':'RISET','SKILL UNLOCKED':'SKILL TERBUKA','CHARACTER STATUS':'STATUS KARAKTER','PLAYER':'PEMAIN','INDEPENDENT WEB3 CREATOR':'KREATOR WEB3 INDEPENDEN','WEB3 & Crypto Content Creator':'Kreator Konten Web3 & Kripto','tap to copy link':'ketuk untuk salin link','SAVE POINT':'TITIK SIMPAN','LINK COPIED!':'LINK TERSALIN!','QUEST COMPLETE: Portfolio Explored':'MISI SELESAI: Portofolio Dijelajahi','SECRET FOUND!':'RAHASIA DITEMUKAN!','Hi there, welcome!':'Hai, selamat datang!','How are you today?':'Apa kabarmu hari ini?','Hope you\'re doing well!':'Semoga kamu baik-baik saja!','Enjoy!':'Selamat menikmati!','INVENTORY':'INVENTARIS','Choose your quest:':'Pilih misimu:','Share this quest:':'Bagikan misi ini:','▶ Copy link':'▶ Salin link','▶ Share to X':'▶ Bagikan ke X','▶ Share to Telegram':'▶ Bagikan ke Telegram','LOCKED':'TERKUNCI','DONE':'SELESAI','Coming Soon':'Segera Hadir','MUSIC ON':'MUSIK ON','MUSIC OFF':'MUSIK OFF','☾ NIGHT':'☾ MALAM','☀ DAY':'☀ SIANG','MAP':'PETA','PETA':'PETA','SUMMER':'MUSIM PANAS','SNOW':'SALJU','RAIN':'HUJAN','SKILLS':'KEAHLIAN','QUESTS':'MISI','EDUCATION':'EDUKASI','CONTACT':'KONTAK','HIRE ME':'REKRUT SAYA','VIEW RESEARCH ▼':'LIHAT RISET ▼','WHAT I CAN DO':'YANG BISA SAYA LAKUKAN','WEB3 EXPERIENCE':'PENGALAMAN WEB3','RESEARCH':'RISET','PROJECT CONTRIBUTIONS':'KONTRIBUSI PROYEK','OTHER POSTS':'POSTINGAN LAIN','ABOUT ME':'TENTANG SAYA','OPEN TO QUESTS':'TERBUKA UNTUK MISI','Research Posts':'Postingan Riset','Project Roles':'Peran Proyek','Communities':'Komunitas','PRESS START':'TEKAN START','SHARE':'BAGIKAN','Choose your quest:':'Pilih misimu:','tap PRESS ENTER to start':'ketuk PRESS ENTER untuk mulai','Areas where I can contribute across Web3 research,':'Area kontribusi saya di riset Web3,','Open to Web3 opportunities & collaborations.':'Terbuka untuk peluang & kolaborasi Web3.','Research, content, community, and ecosystem contribution.':'Riset, konten, komunitas, dan kontribusi ekosistem.','Web3 Project Research':'Riset Proyek Web3','On-chain Research':'Riset On-chain','Tokenomics Analysis':'Analisis Tokenomics','Educational Content':'Konten Edukasi','Visual Content':'Konten Visual','Community Engagement':'Keterlibatan Komunitas','content, community, and project communication.':'konten, komunitas, dan komunikasi proyek.','Experience contributing to Web3 communities through':'Pengalaman berkontribusi di komunitas Web3 melalui','research, content creation, communication, and':'riset, pembuatan konten, komunikasi, dan','community activities.':'aktivitas komunitas.','Research focused on understanding Web3 projects,':'Riset yang fokus memahami proyek Web3,','their ecosystems, token economics, and on-chain activity.':'ekosistemnya, ekonomi token, dan aktivitas on-chain.','Breaking down Web3 and crypto concepts into simple,':'Menguraikan konsep Web3 dan kripto jadi konten edukasi','accessible educational content.':'yang sederhana dan mudah dipahami.','Selected Web3 projects where I have contributed through':'Proyek Web3 pilihan tempat saya berkontribusi melalui','research, content, community participation, or ecosystem activities.':'riset, konten, partisipasi komunitas, atau aktivitas ekosistem.','Other Web3 content, observations, and ideas outside':'Konten Web3 lain, observasi, dan ide di luar','the main educational and research series.':'seri edukasi dan riset utama.','Featured Case Study: Pharos Network':'Studi Kasus Unggulan: Pharos Network','Web3 Project Ambassador':'Duta Proyek Web3','Community Moderation — Coming Soon':'Moderasi Komunitas — Segera Hadir','01 — Web3 Project Research':'01 — Riset Proyek Web3','02 — On-chain & Data Research':'02 — Riset On-chain & Data',};
+var dict={'I’m a Web3 content creator and researcher focused on':'Saya kreator konten dan peneliti Web3 yang fokus','exploring crypto projects, on-chain data, and emerging':'menjelajahi proyek kripto, data on-chain, dan ekosistem','ecosystems. I turn complex Web3 topics into clear':'yang sedang berkembang. Saya mengubah topik Web3 yang rumit menjadi','research, educational content, and visual stories.':'riset, konten edukasi, dan cerita visual yang jelas.','CONTENT':'KONTEN','COMMUNITY':'KOMUNITAS','RESEARCH':'RISET','SKILL UNLOCKED':'SKILL TERBUKA','CHARACTER STATUS':'STATUS KARAKTER','PLAYER':'PEMAIN','INDEPENDENT WEB3 CREATOR':'KREATOR WEB3 INDEPENDEN','WEB3 & Crypto Content Creator':'Kreator Konten Web3 & Kripto','tap to copy link':'ketuk untuk salin link','SAVE POINT':'TITIK SIMPAN','LINK COPIED!':'LINK TERSALIN!','QUEST COMPLETE: Portfolio Explored':'MISI SELESAI: Portofolio Dijelajahi','SECRET FOUND!':'RAHASIA DITEMUKAN!','Hi there, welcome!':'Hai, selamat datang!','How are you today?':'Apa kabarmu hari ini?','Hope you\'re doing well!':'Semoga kamu baik-baik saja!','Enjoy!':'Selamat menikmati!','INVENTORY':'INVENTARIS','Choose your quest:':'Pilih misimu:','Share this quest:':'Bagikan misi ini:','▶ Copy link':'▶ Salin link','▶ Share to X':'▶ Bagikan ke X','▶ Share to Telegram':'▶ Bagikan ke Telegram','LOCKED':'TERKUNCI','DONE':'SELESAI','Coming Soon':'Segera Hadir','MUSIC ON':'MUSIK ON','MUSIC OFF':'MUSIK OFF','☾ NIGHT':'☾ MALAM','☀ DAY':'☀ SIANG','MAP':'PETA','PETA':'PETA','SUMMER':'MUSIM PANAS','SNOW':'SALJU','RAIN':'HUJAN','SKILLS':'KEAHLIAN','QUESTS':'MISI','EDUCATION':'EDUKASI','CONTACT':'KONTAK','HIRE ME':'REKRUT SAYA','VIEW RESEARCH ▼':'LIHAT RISET ▼','WHAT I CAN DO':'YANG BISA SAYA LAKUKAN','WEB3 EXPERIENCE':'PENGALAMAN WEB3','RESEARCH':'RISET','PROJECT CONTRIBUTIONS':'KONTRIBUSI PROYEK','OTHER POSTS':'POSTINGAN LAIN','ABOUT ME':'TENTANG SAYA','OPEN TO QUESTS':'TERBUKA UNTUK MISI','Research Posts':'Postingan Riset','Project Roles':'Peran Proyek','Communities':'Komunitas','PRESS START':'TEKAN START','SHARE':'BAGIKAN','Choose your quest:':'Pilih misimu:','tap PRESS ENTER to start':'ketuk PRESS ENTER untuk mulai','Areas where I can contribute across Web3 research,':'Area kontribusi saya di riset Web3,','Open to Web3 opportunities & collaborations.':'Terbuka untuk peluang & kolaborasi Web3.','Research, content, community, and ecosystem contribution.':'Riset, konten, komunitas, dan kontribusi ekosistem.','Web3 Project Research':'Riset Proyek Web3','On-chain Research':'Riset On-chain','Tokenomics Analysis':'Analisis Tokenomics','Educational Content':'Konten Edukasi','Visual Content':'Konten Visual','Community Engagement':'Keterlibatan Komunitas','content, community, and project communication.':'konten, komunitas, dan komunikasi proyek.','Experience contributing to Web3 communities through':'Pengalaman berkontribusi di komunitas Web3 melalui','research, content creation, communication, and':'riset, pembuatan konten, komunikasi, dan','community activities.':'aktivitas komunitas.','Research focused on understanding Web3 projects,':'Riset yang fokus memahami proyek Web3,','their ecosystems, token economics, and on-chain activity.':'ekosistemnya, ekonomi token, dan aktivitas on-chain.','Breaking down Web3 and crypto concepts into simple,':'Menguraikan konsep Web3 dan kripto jadi konten edukasi','accessible educational content.':'yang sederhana dan mudah dipahami.','Selected Web3 projects where I have contributed through':'Proyek Web3 pilihan tempat saya berkontribusi melalui','research, content, community participation, or ecosystem activities.':'riset, konten, partisipasi komunitas, atau aktivitas ekosistem.','Other Web3 content, observations, and ideas outside':'Konten Web3 lain, observasi, dan ide di luar','the main educational and research series.':'seri edukasi dan riset utama.','Featured Case Study: Pharos Network':'Studi Kasus Unggulan: Pharos Network','Web3 Project Ambassador':'Duta Proyek Web3','Community Moderation — Coming Soon':'Moderasi Komunitas — Segera Hadir','Web3 Project, On-chain & Data Research':'Riset Proyek Web3, On-chain & Data','X Followers':'Pengikut X',};
 var originals=new Map(),lang='en';
 function applyLang(){var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(function(n){if(!originals.has(n))originals.set(n,n.nodeValue);var orig=originals.get(n),key=orig.trim();if(lang==='id'&&dict[key])n.nodeValue=orig.replace(key,dict[key]);else n.nodeValue=orig});document.documentElement.lang=lang==='id'?'id':'en';var b=$('#lang-toggle');b.textContent=lang==='id'?'ID▸EN':'EN▸ID';b.setAttribute('aria-pressed',String(lang==='id'))}
 $('#lang-toggle').addEventListener('click',function(){lang=lang==='en'?'id':'en';applyLang();setWeather(weatherModes[weatherIdx]);if(window.__nextorjaAboutRetype)window.__nextorjaAboutRetype(lang);toast(lang==='id'?'BAHASA: INDONESIA':'LANGUAGE: ENGLISH')});
