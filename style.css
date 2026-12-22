@@ -1433,16 +1433,16 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
     transform-origin:50% 100%;
 }
 @keyframes avatar-dance{
-    from{transform:translateX(.4%) translateY(0) rotate(-3deg) scale(1,1)}
-    to{transform:translateX(.4%) translateY(-15px) rotate(3deg) scale(.96,1.05)}
+    from{transform:translateX(-2.8%) translateY(0) rotate(-3deg) scale(1,1)}
+    to{transform:translateX(-2.8%) translateY(-15px) rotate(3deg) scale(.96,1.05)}
 }
 .intro-avatar.dancing{
     animation:intro-avatar-dance .36s steps(2) 7 alternate;
     transform-origin:50% 100%;
 }
 @keyframes intro-avatar-dance{
-    from{transform:translateX(-49.6%) translateY(0) rotate(-3deg)}
-    to{transform:translateX(-49.6%) translateY(-7px) rotate(3deg)}
+    from{transform:translateX(-50.3%) translateY(0) rotate(-3deg)}
+    to{transform:translateX(-50.3%) translateY(-7px) rotate(3deg)}
 }
 .secret-toast{
     position:fixed;z-index:360;left:50%;top:74px;
@@ -3122,18 +3122,20 @@ html.tab-hidden *,html.tab-hidden *::before,html.tab-hidden *::after{
    (14px on phones), so the stats strip and every section
    take min(1180px,calc(100% - 40px)) on desktop and
    calc(100% - 28px) on phones. The avatar character sits
-   a touch left inside its image, so both the intro portrait
-   and the Character Status avatar shift right by 0.4% of the
-   image width to sit centred and symmetric in their frames
-   (the intro image is a touch narrower so the shifted hair
-   spike stays inside its frame). */
+   a touch right inside its image, so both the intro portrait
+   (translateX(-50.3%)) and the Character Status avatar
+   (translateX(-2.8%)) sit centred and symmetric in their frames.
+   The intro image is sized by height (104% of its tall frame,
+   bottom clipped by the frame) so the character fills the
+   frame with no empty space above the hair. */
 .section,.stats-strip{width:min(1180px,calc(100% - 40px))}
 @media (max-width:700px){
     .section,.stats-strip{width:calc(100% - 28px)}
 }
-.intro-avatar{width:86%;transform:translateX(-49.6%)}
-.hero-avatar{transform:translateX(.4%)}
-.avatar-frame.sleeping .hero-avatar{transform:translateX(.4%)}
+.intro-avatar{width:auto;height:104%;bottom:-4%;transform:translateX(-50.3%)}
+.hero-avatar{transform:translateX(-2.8%)}
+.avatar-frame.sleeping .hero-avatar{transform:translateX(-2.8%)}
+
 /* Card thumbnails: original .jpg files from the repo (same filenames as before).
    Same 16/9 slot the gradient panels used, so layout never collapses. */
 .thumb-img{

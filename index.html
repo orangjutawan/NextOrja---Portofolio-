@@ -43,7 +43,6 @@ try{
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
 </head>
 <body>
 
@@ -1243,6 +1242,7 @@ try{
     var sfxOn = true;
     function isToggle(el) { return el === musicToggle || el === sfxToggle; }
     var ctx = null;
+    var audioSuspendedForTab = false;
     var lastHover = 0;
     var lastTick = 0;
     var introSoundPlayed = false;
@@ -1258,6 +1258,10 @@ try{
         startMusic(0.9);
     });
     function ensureCtx() {
+        /* never create or wake audio while the tab is hidden —
+           leaving the tab suspends the context (below) and
+           nothing may undo that until the visitor returns */
+        if (document.hidden) return ctx;
         if (!ctx) {
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
@@ -1299,7 +1303,7 @@ try{
        letters never type into a still-waking context. */
     window.__nextorjaUnlockAudio = function () { ensureCtx(); };
     window.__nextorjaWaitAudio = function (cb) {
-        if (!sfxOn) { cb(); return; }
+        if (!sfxOn || document.hidden) { cb(); return; }
         ensureCtx();
         if (!ctx || ctx.state === 'running') { cb(); return; }
         var waited = 0;
@@ -1320,7 +1324,7 @@ try{
        retry if the first resume stalls, so the first-ever press
        on the title screen is never the silent one. */
     function whenRunning(play) {
-        if (!ensureCtx()) return;
+        if (document.hidden || !ensureCtx()) return;
         if (ctx.state === 'running') { play(); return; }
         var played = false;
         function go() {
@@ -1880,7 +1884,7 @@ try{
         }
     }
     function musicScheduler() {
-        if (!ctx || !musicPlaying || !musicOn) return;
+        if (!ctx || !musicPlaying || !musicOn || document.hidden) return;
         var now = ctx.currentTime;
         /* If the main thread stalled (heavy scroll, GC, a
            throttled timer) and the next step is already in
@@ -1917,7 +1921,8 @@ try{
         musicMaster.gain.linearRampToValueAtTime(to, t + seconds);
     }
     function beginMusic(fadeSeconds) {
-        if (!musicPlaying || !musicOn || musicTimer) return;
+        if (!musicPlaying || !musicOn || musicTimer ||
+                document.hidden) return;
         if (!musicMaster) {
             /* master bus, built once and kept: gentle top-end tame,
                then a light compressor that only catches peaks —
@@ -2008,14 +2013,20 @@ try{
         rampMusic(0, 0.25);
     }
     /* Leaving the tab (or backgrounding the browser) auto-stops
-       the music, rain, thunder and section ambience; coming back
-       resumes whatever was on. The MUSIC / SFX toggles are always
-       respected — nothing restarts that the visitor turned off. */
+       ALL sound — music, rain, thunder, section ambience and
+       typing strikes share this one context, so suspending it
+       silences everything at once, including sounds already
+       mid-flight. Coming back resumes whatever was on. The
+       MUSIC / SFX toggles are always respected — nothing
+       restarts that the visitor turned off, and if both are
+       off the context simply stays suspended until a toggle
+       (a real gesture) wakes it via ensureCtx. */
     document.addEventListener('visibilitychange', function () {
         /* freeze every CSS animation while away too, so a
            backgrounded tab holds no compositor work (and the
            page is far less likely to be killed for memory) */
-        root.classList.toggle('tab-hidden', document.hidden);
+        document.documentElement.classList.toggle('tab-hidden',
+            document.hidden);
         if (document.hidden) {
             if (musicPlaying && musicTimer) {
                 window.clearInterval(musicTimer);
@@ -2025,19 +2036,47 @@ try{
             }
             updateRain();
             updateAmbient();
+            if (ctx && (ctx.state === 'running' ||
+                    ctx.state === 'interrupted')) {
+                /* iOS may report 'interrupted' instead of running
+                   when backgrounded — either way, remember to wake
+                   it on return and suspend it now if we can */
+                audioSuspendedForTab = true;
+                if (ctx.state === 'running' && ctx.suspend) {
+                    var sp = ctx.suspend();
+                    if (sp && sp.catch) sp.catch(function () {});
+                }
+            }
             return;
         }
-        updateRain();
-        updateAmbient();
-        if (!entered || !musicOn || !ctx) return;
-        if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
-        if (musicPlaying && !musicTimer) {
-            musicNextTime = ctx.currentTime + 0.06;
-            rampMusic(MUSIC_VOL, 0.3);
-            musicTimer = window.setInterval(musicScheduler, LOOKAHEAD_MS);
-            musicScheduler();
-        } else if (!musicPlaying) {
-            startMusic(0.4);
+        function resumeAudio() {
+            /* rain/ambience first (they check the context is
+               running again), then the theme if it belongs on */
+            updateRain();
+            updateAmbient();
+            if (!entered || !musicOn || !ctx) return;
+            if (musicPlaying && !musicTimer) {
+                musicNextTime = ctx.currentTime + 0.06;
+                rampMusic(MUSIC_VOL, 0.3);
+                musicTimer = window.setInterval(musicScheduler,
+                    LOOKAHEAD_MS);
+                musicScheduler();
+            } else if (!musicPlaying) {
+                startMusic(0.4);
+            }
+        }
+        if (ctx && audioSuspendedForTab && (musicOn || sfxOn) &&
+                ctx.resume) {
+            audioSuspendedForTab = false;
+            var rp = ctx.resume();
+            if (rp && rp.then) {
+                rp.then(resumeAudio).catch(resumeAudio);
+            } else {
+                resumeAudio();
+            }
+        } else {
+            audioSuspendedForTab = false;
+            resumeAudio();
         }
     });
     /* Clear but gentle tick for the scroll-reveal module: one sine
@@ -2111,7 +2150,9 @@ try{
     }
     window.__nextorjaTypeClick = function (ch) {
         if (!ch || ch === '\n' || ch === '\r' || ch === '\t') return;
-        if (!sfxOn) return;
+        /* silent while the tab is hidden — and never resume the
+           suspended context from a typing timer back there */
+        if (!sfxOn || document.hidden) return;
         if (!ctx) {
             /* create it now (suspended until a gesture) so the
                first tap only has to resume it — the strikes then
