@@ -319,7 +319,6 @@ try{
                 <div class="hero-actions">
                     <button type="button" class="btn btn-gold" id="hire-me" aria-haspopup="dialog">HIRE ME</button>
                     <a href="#research" class="btn btn-ghost">VIEW RESEARCH ▼</a>
-                    <button type="button" class="btn btn-ghost" id="share-btn" aria-haspopup="dialog">↗ SHARE</button>
                 </div>
 
             </div>
@@ -1258,10 +1257,29 @@ try{
        or skipped because this session already saw it). The battle
        theme only ever starts once entered, from a user gesture. */
     var entered = document.documentElement.classList.contains('intro-seen');
+    /* onTitle = the title screen is up (first load, or back
+       via PRESS START). It has its own soft theme
+       (MOODS.intro below), separate from every portfolio
+       section theme, starting at the visitor's first touch
+       or key there — browsers block sound before that. */
+    var onTitle = !entered;
     document.addEventListener('nextorja:enter', function () {
         introEnteredAt = performance.now();
         entered = true;
-        startMusic(0.9);
+        onTitle = false;
+        /* PRESS ENTER: the title theme (already sunk under
+           the press, see dipTitleMusic) gives way to the
+           hero boss theme from its first bar as the
+           portfolio fades in — a scene change, not a cut */
+        if (musicPlaying && mood === MOODS.intro) {
+            mood = MOODS.hero;
+            applyTempo();
+            musicStep = 0;
+            if (ctx) musicNextTime = ctx.currentTime + 0.22;
+            rampMusic(MUSIC_VOL, 0.9);
+        } else {
+            startMusic(0.9);
+        }
     });
     function ensureCtx() {
         /* never create or wake audio while the visitor is away —
@@ -1306,6 +1324,10 @@ try{
                a focus/visibility return event was missed */
             if (audioAway && !document.hidden) resumeAudioFromAway();
             ensureCtx();
+            /* first touch/key on the title screen starts its
+               soft theme; startMusic respects the MUSIC
+               toggle and no-ops once it is playing */
+            if (onTitle) startMusic(1.4);
         }, { capture: true, passive: true });
     });
     /* Other modules (intro dialogue, About typewriter) ask here
@@ -1469,6 +1491,29 @@ try{
     if (pressStartBtn) pressStartBtn.addEventListener('click', function () {
         introSoundPlayed = false;
         introSoundPending = false;
+        /* back to the title screen: the section theme dips
+           out and the soft title theme takes its place (or
+           starts, if the portfolio was silent) — the MUSIC
+           toggle still rules, and section ambience stops */
+        onTitle = true;
+        entered = false;
+        updateAmbient();
+        if (musicOn && musicPlaying) {
+            mood = MOODS.intro;
+            applyTempo();
+            musicStep = 0;
+            if (ctx) {
+                musicNextTime = ctx.currentTime + 0.3;
+                rampMusic(MUSIC_VOL * 0.15, 0.18);
+                window.setTimeout(function () {
+                    if (onTitle && musicPlaying && musicOn) {
+                        rampMusic(MUSIC_VOL, 0.8);
+                    }
+                }, 200);
+            }
+        } else if (musicOn) {
+            startMusic(1.2);
+        }
     });
     function buzz() {
         try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
@@ -1530,6 +1575,10 @@ try{
        re-voices on top of whichever theme is playing. */
     /* per bar: [bass root (MIDI), chord tones] */
     var CHORD_SETS = {
+        intro: [         /* C - Am - F - G, title-screen calm */
+            [36, [60, 64, 67, 71]], [45, [57, 60, 64, 67]],
+            [41, [57, 60, 65, 69]], [43, [59, 62, 67, 71]]
+        ],
         hero: [          /* Em - D - C - B, Andalusian descent */
             [40, [64, 67, 71, 76]], [38, [62, 66, 69, 74]],
             [36, [60, 64, 67, 72]], [35, [59, 63, 66, 71]]
@@ -1564,6 +1613,7 @@ try{
         ]
     };
     var MOODS = {
+        intro:         { tempo: 1.55, melody: 'intro',         chords: 'intro',         groove: 'title',  bassGroove: 'half',   lead: 'triangle', leadStyle: 'soft',  leadVol: 0.9,  arp: 0.5,  arpType: 'sine',     arpPattern: [0,-1,2,-1,1,-1], arpOctave: 12, arpLen: 2.6, bass: 0.55, bassType: 'triangle', drums: 0.5,  pad: 1,    padType: 'triangle', stab: 0 },
         hero:          { tempo: 1,    melody: 'hero',          chords: 'hero',          groove: 'boss',    bassGroove: 'gallop', lead: 'sawtooth', leadStyle: 'brass', leadVol: 1,    arp: 1,    arpType: 'sawtooth', arpPattern: [0,1,2,3,2,1],  bass: 1,    bassType: 'sawtooth', drums: 1,    pad: 1,    padType: 'sawtooth', stab: 1 },
         skills:        { tempo: 0.82, melody: 'skills',        chords: 'skills',        groove: 'bounce',  bassGroove: 'hop',    lead: 'square',   leadStyle: 'chip',  leadVol: 0.72, arp: 1.15, arpType: 'square',   arpPattern: [0,2,1,3,2,1],  bass: 0.95, bassType: 'square',   drums: 0.8,  pad: 0.25, padType: 'triangle', stab: 0 },
         experience:    { tempo: 0.92, melody: 'experience',    chords: 'experience',    groove: 'march',   bassGroove: 'march',  lead: 'sawtooth', leadStyle: 'brass', leadVol: 1.05, arp: 0.45, arpType: 'sawtooth', arpPattern: [-1,1,-1,2,-1,1], bass: 1.15, bassType: 'sawtooth', drums: 1.05, pad: 0.6,  padType: 'sawtooth', stab: 0.9 },
@@ -1592,7 +1642,9 @@ try{
     }
     var lastMoodChime = -10;
     window.__nextorjaSetMood = function (name) {
-        if (!MOODS[name] || mood === MOODS[name]) return;
+        /* the title screen keeps its own theme; section
+           themes only take over once entered */
+        if (onTitle || !MOODS[name] || mood === MOODS[name]) return;
         mood = MOODS[name];
         applyTempo();
         if (ctx && musicPlaying && musicOn && entered &&
@@ -1648,6 +1700,7 @@ try{
        on offbeat hats, Quests marches snare on 3 and 9 —
        the rhythm alone tells the sections apart. */
     var GROOVES = {
+        title:   { kick: [0],     kickVol: 0.35, snare: [],     snareVol: 0,    hats: 'none',   timpani: false, crash: false, fill: false, riser: false, stabAt: -1 },
         boss:    { kick: [0,10],   kickVol: 1,   snare: [6],    snareVol: 1,    hats: 'eighth', timpani: true,  crash: true,  fill: true,  riser: true,  stabAt: 9 },
         bounce:  { kick: [0,6],    kickVol: 0.8, snare: [9],    snareVol: 0.45, hats: 'off',    timpani: false, crash: false, fill: false, riser: false, stabAt: -1 },
         march:   { kick: [0,6],    kickVol: 1,   snare: [3,9],  snareVol: 0.8,  hats: 'dotted', timpani: true,  crash: false, fill: false, riser: false, stabAt: 9 },
@@ -1701,6 +1754,12 @@ try{
        tion climbs gently, Party hops cheerfully, Side
        Quests plucks with rests, Contact fanfares up high */
     var MELODIES = {
+        intro: [           /* C major title theme, slow + soft */
+            [76,6],[74,3],[72,3],
+            [72,6],[69,3],[67,3],
+            [69,6],[72,3],[77,3],
+            [74,6],[71,3],[0,3]
+        ],
         hero: MELODY,
         skills: [          /* C major town bounce */
             [76,2],[79,2],[84,2],[79,2],[76,2],[0,2],
@@ -2179,6 +2238,14 @@ try{
         musicMaster.gain.setValueAtTime(musicMaster.gain.value, t);
         musicMaster.gain.linearRampToValueAtTime(to, t + seconds);
     }
+    /* PRESS ENTER: the title theme sinks under the confirm
+       sound and the fade to black; the hero theme then
+       rises in its place on nextorja:enter (above) */
+    function dipTitleMusic() {
+        if (onTitle && musicPlaying && musicOn) {
+            rampMusic(MUSIC_VOL * 0.2, 0.45);
+        }
+    }
     function beginMusic(fadeSeconds) {
         if (!musicPlaying || !musicOn || musicTimer ||
                 document.hidden || audioAway) return;
@@ -2258,7 +2325,17 @@ try{
         musicScheduler();
     }
     function startMusic(fadeSeconds) {
-        if (musicPlaying || !musicOn || !entered || audioAway) return;
+        if (musicPlaying || !musicOn || audioAway) return;
+        if (!entered && !onTitle) return;
+        /* title screen and portfolio each have their own
+           theme: whichever is on screen is what starts */
+        if (onTitle && mood !== MOODS.intro) {
+            mood = MOODS.intro;
+            applyTempo();
+        } else if (!onTitle && mood === MOODS.intro) {
+            mood = MOODS.hero;
+            applyTempo();
+        }
         musicPlaying = true;
         musicPaused = false;
         whenRunning(function () { beginMusic(fadeSeconds); });
@@ -2320,7 +2397,7 @@ try{
                running again), then the theme if it belongs on */
             updateRain();
             updateAmbient();
-            if (!entered || !musicOn || !ctx) return;
+            if ((!entered && !onTitle) || !musicOn || !ctx) return;
             if (musicPlaying && !musicTimer) {
                 musicNextTime = ctx.currentTime + 0.06;
                 rampMusic(MUSIC_VOL, 0.3);
@@ -2868,6 +2945,7 @@ try{
         if (inIntro) {
             var introBtn = event.target.closest ? event.target.closest('#intro-enter') : null;
             if (introBtn) {
+                dipTitleMusic();
                 playEnterSound();
                 buzz();
             } else if (!introBtn && !inIntro.classList.contains('leaving')) {
@@ -2884,8 +2962,9 @@ try{
            portfolio is the gesture that starts the battle theme
            (except the MUSIC toggle itself, which starts/stops it
            on its own — pressing it to turn music off must not
-           start the theme first) */
-        if (el !== musicToggle) startMusic(0.5);
+           start the theme first — and PRESS START, which hands
+           over to the title theme instead) */
+        if (el !== musicToggle && el !== pressStartBtn) startMusic(0.5);
         if (!el) {
             /* pressing anywhere free in the portfolio answers
                with the same press blip (+ buzz) as the title
@@ -2941,6 +3020,7 @@ try{
         ensureCtx();
         var introBtn = event.target.closest ? event.target.closest('#intro-enter') : null;
         if (!introBtn) return;
+        dipTitleMusic();
         playEnterSound();
     });
     document.addEventListener('keydown', function (event) {
@@ -2954,6 +3034,7 @@ try{
             !(event.target.closest &&
               event.target.closest('.intro-choice'))) {
             if (introUp.classList.contains('dialogue-ready')) {
+                dipTitleMusic();
                 playEnterSound();
             } else {
                 whenRunning(pressSound);

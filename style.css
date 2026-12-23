@@ -1,4 +1,3 @@
-
 /* ============================================================
    NEXTORJA QUEST — Pixel RPG theme.
    Hero: green pixel guild leaderboard board on a plain white page.
@@ -3361,7 +3360,6 @@ html.night .party-frame{
     .enemy-float{animation:none;opacity:1}
 }
 @media print{.party-frame,.mini-enemy,.slime-dialog{display:none!important}}
-
 /* Card thumbnails: original .jpg files from the repo (same filenames as before).
    Same 16/9 slot the gradient panels used, so layout never collapses. */
 .thumb-img{
