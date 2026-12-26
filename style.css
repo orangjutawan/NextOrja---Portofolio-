@@ -653,8 +653,9 @@ section[id],footer[id]{scroll-margin-top:84px}
 }
 .avatar-rank{top:10px;left:10px;background:var(--gold);color:var(--ink)}
 .avatar-lv{right:10px;bottom:10px;background:var(--ink);color:var(--gold)}
-/* PLAYER label first, then NEXTORJA + HP hearts under it:
-   3 full hearts + 1 half heart = 3.5 of 4 HP */
+/* PLAYER label first, then NEXTORJA + HP under it; the HP
+   readout is a hospital ECG monitor trace (see the latest
+   CHARACTER STATUS section at the end of this stylesheet) */
 .player-label{
     margin-top:18px;
     font-family:var(--px);font-size:10px;letter-spacing:2px;line-height:1.6;
@@ -669,15 +670,6 @@ section[id],footer[id]{scroll-margin-top:84px}
 .hp-tag{
     padding:4px 7px 3px;background:var(--red);color:#fff;
     border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
-}
-.player-hp .hearts{
-    display:inline-flex;gap:3px;
-    font-size:19px;line-height:1;color:var(--red);
-}
-.player-hp .heart-half{
-    background:linear-gradient(90deg,var(--red) 50%,#f2c9ce 50%);
-    -webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:transparent;
 }
 .status-bars{margin-top:20px}
 .stat{margin-top:18px}
@@ -709,8 +701,10 @@ section[id],footer[id]{scroll-margin-top:84px}
     border:3px solid var(--ink);background:#e7efe9;
     box-shadow:3px 3px 0 rgba(16,22,19,.25);
 }
-/* living bars: JS counts the fill + percentage up on load,
-   then a soft shine keeps sweeping across the filled part.
+/* charging bars: JS fills 0 -> base value with the percentage
+   counting in sync, holds, resets and refills in a loop (see
+   the charging-bars script); a soft shine keeps sweeping
+   across the filled part meanwhile.
    Pulse = white overlay opacity, shine = a translated band:
    transform/opacity only, so the compositor runs them without
    repainting the bars (filter/background-position repainted
@@ -1271,7 +1265,6 @@ a,button,.skill-card,.research-card,.education-card,.other-post-card{
     .player-label{margin-top:15px}
     .status-name{font-size:13px}
     .player-hp{gap:8px}
-    .player-hp .hearts{font-size:17px}
     .stat{margin-top:16px}
     .stat-row label{font-size:10px;letter-spacing:.5px}
     .bar{height:16px}
@@ -7101,6 +7094,19 @@ html.blizzard .rain-dim{opacity:1;background:rgba(225,240,252,.34)}
 html.night.blizzard .rain-dim{background:rgba(150,190,230,.26)}
 html.blizzard .weather-cloud{opacity:.9!important;filter:brightness(.78) saturate(.6)}
 @media print{.season-layer,.hero-season,.cold-breath{display:none!important}}
+/* wide screens: the hero board is much bigger, so the season
+   sprites scale up with it — at phone size they read as specks
+   on a desktop and the season looks absent */
+@media (min-width:921px){
+    .butterfly{width:74px;height:60px}
+    .summer-mote{width:13px;height:13px}
+}
+/* reduced motion: summer motes stay visible as still sparks
+   (their rise animation is off, so give them a resting
+   opacity instead of the animation's) */
+@media (prefers-reduced-motion:reduce){
+    html.summer .summer-mote{opacity:.85}
+}
 
 /* ============================================================
    QUEST BOARD WIDTH + SMALL LIGHTNING (latest)
@@ -7703,8 +7709,895 @@ html.night .contact .save-ground{background:rgba(168,130,47,.40)}
 .q-icon-discord,.soc-discord{background:#5865f2!important}
 .q-icon-email,.soc-email{background:#ffffff!important}
 
-/* Card thumbnails: original .jpg files from the repo (same filenames as before).
-   Same 16/9 slot the gradient panels used, so layout never collapses. */
+
+/* ===== CONTRIBUTIONS 01 · REAL PROJECT LOGOS + LEVEL LINES =====
+   Big, clear real logo of each project at the left of its name
+   (owner-supplied). Ice Blockpad (06) logo is the blue ice
+   cube cropped from the owner's photo of its profile icon,
+   sized the same as the other logos.
+   Rows level (rata): both roster columns split their height
+   into five equal rows, so every dashed separator sits at
+   exactly the same height on the left and right, and every
+   role badge box is the same height too, even when its text
+   wraps to two lines (Pharos). */
+.p-logo{
+    width:48px;height:48px;object-fit:cover;object-position:50% 50%;
+    display:block;flex:0 0 auto;opacity:1;visibility:visible;
+    filter:none;mix-blend-mode:normal;
+    border:3px solid var(--ink);background:#ffffff;
+}
+.sp-6{width:48px;height:48px}
+.party-col{grid-template-columns:36px 60px 170px 264px}
+@media (min-width:1110px){
+    .party-col{grid-template-columns:36px 60px minmax(168px,1fr) minmax(0,1.35fr)}
+}
+@media (min-width:701px){
+    .party-row .role{
+        flex:1;min-height:56px;
+        display:flex;align-items:center;justify-content:center;gap:5px;
+    }
+}
+@media (min-width:1110px){
+    /* side by side: five equal rows in each column, so the
+       dashed lines meet at the same height across the middle */
+    .party-col{grid-auto-rows:1fr}
+}
+@media (max-width:700px){
+    .party-col{grid-template-columns:36px 56px minmax(0,1fr)}
+    .p-logo{width:44px;height:44px}
+    .sp-6{width:44px;height:44px}
+    /* badge boxes one height on phones too, wrapped or not,
+       so the dashed line under each row stays level */
+    .party-row .role{
+        min-height:50px;display:flex;align-items:center;justify-content:center;gap:5px;
+    }
+}
+
+/* ===== CONTRIBUTIONS 01 · EACH SLOT ITS OWN BORDER CARD =====
+   01-10 no longer sit together inside one big roster border:
+   the big frame is gone and every slot is its own bordered
+   card with a gap between cards. Each project logo sits
+   exactly in the middle of its card (pas di tengah) with a
+   subtle in-place float only — no raised offset and no
+   shadow line under the logo. Filled cards 01-05 are
+   clickable and open the role-proof popup; Ice Blockpad
+   (06, Ambassador 3, SCAM) is clickable too, but its tag
+   reads NOTE/KETERANGAN (not PROOF) and its popup holds
+   an explanation instead of a proof screenshot. Locked
+   07-10 stay unclickable with no tag. */
+.party-roster,
+html:not(.night) .section .party-roster,
+html.night .section .party-roster{
+    border:none;background:transparent;background-image:none;
+    box-shadow:none;padding:6px 0 0;column-gap:24px;
+}
+.party-roster::before{display:none}
+.party-col{
+    display:grid;grid-template-columns:minmax(0,1fr);
+    grid-auto-rows:1fr;gap:20px;justify-content:stretch;
+}
+.party-row{
+    position:relative;
+    display:grid;align-items:center;min-height:96px;
+    grid-template-columns:34px 62px minmax(0,1fr) minmax(0,1.25fr);
+    padding:16px 16px 14px;
+    border:3px solid var(--ink);
+    background:linear-gradient(160deg,#fffffb,#fbf8ee);
+    box-shadow:6px 6px 0 var(--green);
+}
+.party-row>*{
+    padding-top:0;padding-bottom:0;
+    border-top:none!important;border-bottom:none!important;
+    background:transparent;
+}
+.party-locked{
+    border-style:dashed;border-color:#9aa79e;
+    background:linear-gradient(160deg,#f6f7f5,#ecefec);
+    box-shadow:6px 6px 0 #c3cec5;
+}
+.party-locked>*{background:transparent}
+/* the logo: centered in the card, gentle float in place
+   (+/-2px around the center, never raised above the border,
+   no shadow underneath); lock icons float the same */
+.p-sprite{position:relative;align-self:center}
+.party-row .sprite{
+    position:relative;z-index:1;
+    box-shadow:none;
+    animation:logo-float 2.8s ease-in-out infinite alternate;
+}
+.party-row .sprite-locked{width:48px;height:48px}
+.party-row .sprite-locked svg{width:20px;height:20px}
+@keyframes logo-float{
+    from{transform:translateY(-2px)}
+    to{transform:translateY(2px)}
+}
+.party-col .party-row:nth-child(2) .sprite{animation-delay:-.55s}
+.party-col .party-row:nth-child(3) .sprite{animation-delay:-1.1s}
+.party-col .party-row:nth-child(4) .sprite{animation-delay:-1.65s}
+.party-col .party-row:nth-child(5) .sprite{animation-delay:-2.2s}
+/* filled cards open the role-proof popup: gold tag hanging
+   on the bottom border so the card content stays centered */
+.party-row[data-proof]{cursor:pointer}
+.party-row[data-proof]:hover,
+.party-row[data-proof]:focus-visible{
+    outline:3px solid var(--gold);outline-offset:2px;
+}
+.proof-hint{
+    position:absolute;right:14px;bottom:-12px;z-index:2;
+    padding:2px 9px 1px;background:var(--gold);color:var(--ink);
+    border:3px solid var(--ink)!important;
+    font-family:var(--vt);font-size:16px;line-height:1.15;letter-spacing:1px;
+    pointer-events:none;
+}
+/* role-proof popup: project head + cropped proof screenshot
+   (dashed placeholder only if a slot has no screenshot) */
+.proof-pop-head{display:flex;align-items:center;gap:14px}
+.proof-pop-logo{
+    flex-shrink:0;width:56px;height:56px;object-fit:cover;display:block;
+    border:3px solid var(--ink);background:#000;
+}
+.proof-pop-name{font-size:21px;font-weight:800;line-height:1.3}
+.proof-pop-role{font-family:var(--vt);font-size:20px;line-height:1.15;color:var(--green)}
+html.night .proof-pop-role{color:#8ee6b0}
+.proof-shot{
+    margin-top:18px;min-height:250px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;padding:26px 18px;text-align:center;
+    border:3px dashed var(--green);background:#eaf7ee;
+}
+.proof-shot svg{width:44px;height:44px;fill:var(--green)}
+.proof-shot strong{font-size:18px;line-height:1.35}
+.proof-shot span{font-family:var(--vt);font-size:19px;line-height:1.2;color:var(--muted)}
+.proof-shot img{display:block;max-width:100%;height:auto}
+.proof-shot.has-shot{min-height:0;padding:10px;border-style:solid;background:#ffffff}
+html.night .proof-shot{background:#173324}
+html.night .proof-shot span{color:#b9d6c2}
+html.night .proof-shot.has-shot{background:#0a1c11}
+/* Ice Blockpad note popup: plain explanation, no screenshot
+   placeholder (the proof screenshot no longer exists) */
+.proof-note{
+    margin:18px 0 0;padding:16px 18px;
+    border:3px solid var(--green);background:#eaf7ee;
+    font-size:16.5px;line-height:1.65;
+}
+html.night .proof-note{background:#173324;border-color:#2fbf71}
+/* Pharos proof popup: button out to the event research post */
+.proof-post-link{
+    display:flex;align-items:center;justify-content:center;
+    margin-top:16px;padding:11px 16px 9px;
+    background:var(--green);color:#ffffff;text-decoration:none;
+    border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    font-family:var(--vt);font-size:22px;line-height:1.15;letter-spacing:1px;
+    transition:transform .08s steps(2),box-shadow .08s steps(2),background .08s;
+}
+.proof-post-link:hover,.proof-post-link:focus-visible{
+    background:var(--gold);color:var(--ink);
+    transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);
+}
+.proof-post-link:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+/* night: cards go dark like the rest of the section */
+html.night .party-row{
+    background:#0a1c11;border-color:#245c39;
+    box-shadow:6px 6px 0 #000000;
+}
+html.night .party-locked{
+    background:#07130c;border-color:#33523f;
+    box-shadow:6px 6px 0 #000000;
+}
+html.night .party-row .sprite{border-color:#000000}
+@media (max-width:1109px){
+    .party-roster{row-gap:20px}
+}
+@media (max-width:700px){
+    .party-col{gap:18px}
+    .party-row{
+        grid-template-columns:30px 54px minmax(0,1fr);
+        min-height:0;padding:15px 13px 13px;
+        box-shadow:5px 5px 0 var(--green);
+    }
+    .party-locked{box-shadow:5px 5px 0 #c3cec5}
+    html.night .party-row,html.night .party-locked{box-shadow:5px 5px 0 #000000}
+    .p-num,.p-sprite{align-self:center}
+    .p-name{padding-bottom:8px}
+    .p-role{grid-column:2/4;padding-top:2px}
+    .party-row .sprite-locked{width:44px;height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+    .party-row .sprite{animation:none}
+}
+
+/* ============================================================
+   CONTRIBUTIONS 01 · ELECTRIC CURRENT (latest)
+   One small gold current runs the filled cards 01-06 in
+   order, never touching locked 07-10. There are NO cables
+   and NO small connector boxes inside a card, and no loop /
+   return cable: the borders that already exist are the
+   conductors. Inside each card the current circles the
+   logo ring first, crosses into the first letter of the
+   project name, passes through the writing letter by
+   letter to the last letter (each letter lights gold as
+   the current passes through it; no wire is drawn through
+   the name), enters the role badge and circles its border,
+   then circles the PROOF / NOTE (KETERANGAN) tag hanging
+   on the bottom border -- the tag itself glows while the
+   current is inside it, so it is never skipped -- and only
+   then circles the whole card border. Only when one card
+   is fully done does it move on, and there is NO static
+   line between one card border and the next at all (the
+   fine thread between borders is removed): between stacked
+   cards only the gold streak itself crosses the empty gap
+   to the next logo, while a jump to a card that is not
+   next to it (05 -> 06 on desktop, and the 06 -> 01
+   restart) fades out and fades back in at the next logo --
+   no long cable ever loops back. The script at the end
+   of the page measures the real logo / name / badge /
+   card geometry, so the route lands exactly at any
+   width. The overlay never blocks taps: the PROOF /
+   NOTE popups keep working.
+============================================================ */
+.party-current-svg{
+    position:absolute;inset:0;z-index:1;
+    width:100%;height:100%;pointer-events:none;overflow:visible;
+}
+.party-current-svg path{
+    fill:none;stroke-linecap:round;stroke-linejoin:round;
+}
+/* NO cables, NO small connector boxes and NO static line
+   between card borders anywhere: only the travelling gold
+   streak is ever drawn */
+/* the PROOF / NOTE tag glows while the current circles it
+   (after the role badge, before the card border), so the
+   proof step reads clearly even though the tag hangs over
+   the card's bottom border */
+.proof-hint{transition:box-shadow .15s ease,filter .15s ease}
+.proof-hint.is-live{
+    filter:brightness(1.16);
+    box-shadow:0 0 0 2px #fff3b0,0 0 16px 5px rgba(255,190,20,.95);
+}
+/* EQUIPMENT icons, matched to their names: WEAPON Story Pen
+   is a smooth detailed quill crossed with a sword (not
+   8-bit), ARMOR Creator Hoodie a real hoodie with hood,
+   drawstrings and kangaroo pocket, ACCESSORY Guild Badge
+   a glowing rune emblem on a stone plaque, TOOL On-chain
+   Potion an RPG potion bottle with a chain link in the
+   liquid. All four share one 48x48 canvas and one display
+   size, symmetric and centred over their labels. */
+.equip-icon svg.equip-art{
+    display:block;width:32px;height:32px;margin:0 auto;
+    shape-rendering:geometricPrecision;fill:none;
+}
+@media (max-width:420px){
+    .equip-icon svg.equip-art{width:27px;height:27px}
+}
+.party-current-svg .pc-light-glow{
+    stroke:var(--gold);stroke-width:9px;opacity:.4;
+    filter:drop-shadow(0 0 6px rgba(255,207,63,.85));
+}
+.party-current-svg .pc-light-mid{
+    stroke:var(--gold);stroke-width:5px;
+    filter:drop-shadow(0 0 4px rgba(255,207,63,.9));
+}
+.party-current-svg .pc-light-core{stroke:#fffbe8;stroke-width:2.5px}
+/* no static wire threads the project name: only the gold
+   streak itself travels letter by letter behind the
+   glyphs (the letters carry z-index 2), so the name
+   stays clean and readable */
+.p-name .pc-letter{
+    position:relative;z-index:2;display:inline-block;
+    transform-origin:50% 60%;
+    transition:color .07s ease-out,text-shadow .07s ease-out,
+               transform .12s ease-out;
+}
+/* EACH letter on its own: while the current is inside that
+   exact letter, the glyph itself fills bright gold, pops a
+   little bigger and glows with a dark-gold edge so it reads
+   clearly on the ivory card; the moment the current leaves
+   it, it drops back and the next letter takes over -- one
+   letter at a time, never the whole name at once. The SCAM
+   stamp stays above the streak and never lights. */
+.p-name .pc-letter.is-live{
+    z-index:3;color:#f2a007;
+    transform:translateY(-1px) scale(1.28);
+    text-shadow:1px 0 0 rgba(122,77,0,.95),
+                -1px 0 0 rgba(122,77,0,.95),
+                0 1px 0 rgba(122,77,0,.95),
+                0 -1px 0 rgba(122,77,0,.95),
+                0 0 9px rgba(255,190,20,1),
+                0 0 20px rgba(255,170,0,.75);
+}
+html.night .p-name .pc-letter.is-live{
+    color:#ffd23f;
+    text-shadow:1px 0 0 rgba(122,77,0,.95),
+                -1px 0 0 rgba(122,77,0,.95),
+                0 1px 0 rgba(122,77,0,.95),
+                0 -1px 0 rgba(122,77,0,.95),
+                0 0 10px rgba(255,210,63,1),
+                0 0 22px rgba(255,190,20,.8);
+}
+.scam-stamp{position:relative;z-index:2;margin-left:7px}
+/* the split letters sit directly in the name row, so the
+   row's flex gap must not space them apart; the stamp keeps
+   its 7px distance through its margin instead */
+.party-row>.p-name-scam{gap:0}
+@media (prefers-reduced-motion:reduce){
+    .party-current-svg .pc-light-glow{opacity:.18}
+    .party-current-svg .pc-light-mid{opacity:.35}
+    .party-current-svg .pc-light-core{opacity:0}
+    .p-name .pc-letter{transition:none}
+}
+
+/* ============================================================
+   CHARACTER STATUS: SQUARE-BLOCK BARS + ECG HP (latest)
+   The RESEARCH / CONTENT / COMMUNITY bars are now rows of
+   small bordered squares, the same model as the WHAT I CAN
+   DO node squares: 25 blocks per bar, lit blocks carry the
+   stat colour, unlit blocks stay ivory (dark at night).
+   89% lights 22 blocks, 92% lights 23, so CONTENT still
+   reads one block higher. The charging-bars script lights
+   them block by block up to that count, holds, empties and
+   refills in the same loop as before.
+   The HP hearts are gone: beside NEXTORJA + HP sits a small
+   hospital-monitor screen, dark with a faint grid, and a
+   bright green ECG heartbeat trace scrolling across it.
+   ============================================================ */
+.status-bars .bar.bar-blocks{
+    display:flex;gap:3px;height:auto;margin-top:8px;
+    border:none;background:transparent;box-shadow:none;overflow:visible;
+}
+html.night .status-bars .bar.bar-blocks,
+html:not(.night) .status-bars .bar.bar-blocks{background:transparent}
+html.night .hero .status-bars .bar.bar-blocks{box-shadow:none}
+.status-bars .bar-blocks i{
+    flex:1 1 0;min-width:0;width:auto;height:15px;
+    border:2px solid var(--ink);background:#f8f3e2;background-image:none;
+    overflow:visible;
+}
+.status-bars .bar-blocks i::before,
+.status-bars .bar-blocks i::after{content:none;animation:none}
+.status-bars .bar-blocks.fill-green i.on{background:var(--green)}
+.status-bars .bar-blocks.fill-gold i.on{background:var(--gold)}
+.status-bars .bar-blocks.fill-blue i.on{background:var(--blue)}
+html.night .status-bars .bar-blocks i{background:#0a1c11;border-color:#8ee6b0}
+html.night .status-bars .bar-blocks.fill-green i.on{background:var(--green-bright);border-color:var(--ink)}
+html.night .status-bars .bar-blocks.fill-gold i.on{background:var(--gold);border-color:var(--ink)}
+html.night .status-bars .bar-blocks.fill-blue i.on{background:var(--blue);border-color:var(--ink)}
+
+/* HP ECG monitor screen */
+.player-hp .ecg{
+    position:relative;display:inline-block;flex:none;
+    width:118px;height:32px;overflow:hidden;
+    background:
+        repeating-linear-gradient(90deg,rgba(47,191,113,.16) 0 1px,transparent 1px 8px),
+        repeating-linear-gradient(0deg,rgba(47,191,113,.16) 0 1px,transparent 1px 8px),
+        #04120a;
+    border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+}
+.player-hp .ecg svg{
+    position:absolute;left:0;top:0;display:block;
+    width:200%;height:100%;
+    animation:ecg-scroll 2.6s linear infinite;
+}
+.player-hp .ecg polyline{
+    fill:none;stroke:#3dff8e;stroke-width:2.4;
+    stroke-linejoin:miter;stroke-linecap:square;
+    filter:drop-shadow(0 0 3px rgba(61,255,142,.85));
+}
+@keyframes ecg-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+html.night .hero .player-hp .ecg{box-shadow:3px 3px 0 #a8822f}
+@media (max-width:920px){
+    .status-bars .bar.bar-blocks{gap:2px}
+    .status-bars .bar-blocks i{height:13px}
+    .player-hp .ecg{width:104px;height:30px}
+}
+@media (prefers-reduced-motion:reduce){
+    .player-hp .ecg svg{animation:none}
+}
+@media print{
+    .player-hp .ecg svg{animation:none}
+}
+
+/* ============================================================
+   ECG RED LINE ONLY + NODE BARS MATCH ICON COLOURS (latest)
+   The HP heartbeat loses its monitor frame entirely: no
+   border, no dark screen, no grid, no shadow — just the red
+   trace scrolling on the panel background, day and night.
+   The WHAT I CAN DO node squares light in the same colour
+   as their card's icon (green / blue / gold / purple / red
+   / teal); unlit squares stay ivory (dark at night) as
+   before, and the NODE label keeps its green.
+   ============================================================ */
+.player-hp .ecg{
+    background:transparent;border:none;box-shadow:none;
+}
+html.night .hero .player-hp .ecg{box-shadow:none}
+.player-hp .ecg polyline{
+    stroke:#e63329;
+    filter:drop-shadow(0 0 3px rgba(230,51,41,.45));
+}
+.skill-grid .skill-card:nth-child(1) .skill-node i:not(.off){background:var(--green)}
+.skill-grid .skill-card:nth-child(2) .skill-node i:not(.off){background:#1f7fd1}
+.skill-grid .skill-card:nth-child(3) .skill-node i:not(.off){background:var(--gold-dark)}
+.skill-grid .skill-card:nth-child(4) .skill-node i:not(.off){background:var(--purple)}
+.skill-grid .skill-card:nth-child(5) .skill-node i:not(.off){background:var(--red)}
+.skill-grid .skill-card:nth-child(6) .skill-node i:not(.off){background:#0e9594}
+
+/* ============================================================
+   ICON GLYPHS IN REAL COLOUR (latest)
+   Same icon shapes and same coloured icon boxes as before --
+   the only change is the glyph itself: no white silhouette.
+   Each glyph takes the real colour of the thing it draws
+   (gold star / crown / flag, yellow pencil, sky-blue
+   magnifier glass, brown signpost, black X, mint chat...).
+   Day only: night keeps its white boxes with the glyph in
+   the box colour, exactly as before. Gloss + shine sweep
+   over the boxes are back as they were. Brand logos and
+   equipment keep their own colours, untouched.
+   Contributions 01 logos float visibly on desktop and
+   phone: a clear rise-and-settle with a soft shadow that
+   grows as the logo lifts, staggered per card.
+============================================================ */
+/* title icons: gold chart on green, brown signpost on gold */
+html:not(.night) .stats-title-icon{color:#ffcf3f}
+html:not(.night) .quest-title-icon{color:#6b3f16}
+/* statistics: gold document, gold crown, mint chat, black X */
+html:not(.night) .stats-list .stats-item:nth-child(1) .stats-icon{color:#ffd968}
+html:not(.night) .stats-list .stats-item:nth-child(2) .stats-icon{color:#ffcf3f}
+html:not(.night) .stats-list .stats-item:nth-child(3) .stats-icon{color:#7ee8c7}
+html:not(.night) .stats-list .stats-item:nth-child(4) .stats-icon{color:#101613}
+/* guild quest board: star, flag, crown, magnifier, book, chat */
+html:not(.night) .quest-papers .quest-paper:nth-child(1) .qp-icon{color:#ffe45e}
+html:not(.night) .quest-papers .quest-paper:nth-child(2) .qp-icon{color:#ffcf3f}
+html:not(.night) .quest-papers .quest-paper:nth-child(3) .qp-icon{color:#ffcf3f}
+html:not(.night) .quest-papers .quest-paper:nth-child(4) .qp-icon{color:#7dd3fc}
+html:not(.night) .quest-papers .quest-paper:nth-child(5) .qp-icon{color:#ffd968}
+html:not(.night) .quest-papers .quest-paper:nth-child(6) .qp-icon{color:#5eead4}
+/* what i can do (+ its popup): magnifier, chain blocks,
+   chart, pencil, picture, chat */
+html:not(.night) .skill-icon.ic-green,html:not(.night) .skill-pop-icon.ic-green{color:#7dd3fc}
+html:not(.night) .skill-icon.ic-blue,html:not(.night) .skill-pop-icon.ic-blue{color:#ffcf3f}
+html:not(.night) .skill-icon.ic-gold,html:not(.night) .skill-pop-icon.ic-gold{color:#166534}
+html:not(.night) .skill-icon.ic-purple,html:not(.night) .skill-pop-icon.ic-purple{color:#ffcf3f}
+html:not(.night) .skill-icon.ic-red,html:not(.night) .skill-pop-icon.ic-red{color:#7dd3fc}
+html:not(.night) .skill-icon.ic-teal,html:not(.night) .skill-pop-icon.ic-teal{color:#ffd968}
+/* contributions logos: clearly floating, desktop + phone */
+.party-row .sprite{
+    animation:logo-float-visible 2.6s ease-in-out infinite alternate;
+    will-change:transform;
+}
+@keyframes logo-float-visible{
+    from{transform:translateY(2px) rotate(-1.1deg);
+        box-shadow:0 3px 4px rgba(16,22,19,.30)}
+    to{transform:translateY(-7px) rotate(1.1deg);
+        box-shadow:0 13px 15px rgba(16,22,19,.32)}
+}
+.party-col .party-row:nth-child(1) .sprite{animation-delay:0s}
+.party-col .party-row:nth-child(2) .sprite{animation-delay:-.52s}
+.party-col .party-row:nth-child(3) .sprite{animation-delay:-1.04s}
+.party-col .party-row:nth-child(4) .sprite{animation-delay:-1.56s}
+.party-col .party-row:nth-child(5) .sprite{animation-delay:-2.08s}
+@media (prefers-reduced-motion:reduce){
+    .party-row .sprite{animation:none}
+}
+
+/* ============================================================
+   NO WHITE EFFECT ON ANY ICON (latest)
+   The glyphs already carry their real colours; what still
+   read as "white" was the effect layer on top of them: the
+   pale gloss across the top of every icon box and the bright
+   shine band sweeping over it. Both are gone now, day and
+   night, on every icon: the guild crest, the STATISTICS and
+   GUILD QUEST BOARD title icons, the four stat icons, the
+   six quest-paper icons (plus each paper's coloured QUEST
+   banner and arrow box), and the six WHAT I CAN DO skill
+   icons. Icon shapes and box colours are exactly as before
+   -- only the white gloss/shine layer is removed. The round
+   pins keep their own colours with no white highlight spot,
+   the quest arrow is gold instead of white, hover no longer
+   brightens an icon toward white, and the night glows around
+   icon boxes are gold/green instead of white. Brand logos
+   (X / Telegram / Discord / Email) and project logos are
+   untouched.
+============================================================ */
+/* gloss + shine sweep: off, on every icon box */
+.title-icon::before,.title-icon::after,
+.guild-crest::before,.guild-crest::after,
+.stats-icon::before,.stats-icon::after,
+.quest-papers .qp-icon::before,.quest-papers .qp-icon::after,
+.skill-icon::before,.skill-icon::after,
+.quest-paper .qp-badge::after,
+.quest-paper .qp-btn::before,.quest-paper .qp-btn::after{
+    content:none!important;display:none!important;animation:none!important;
+}
+/* the coloured QUEST banner loses its pale gloss wash too;
+   its own colour (--qp) stays exactly as it was */
+.quest-paper .qp-badge{background-image:none}
+/* hover no longer washes an icon toward white */
+.skill-card:hover .skill-icon{filter:none}
+.quest-paper:hover .qp-btn,.quest-paper:focus-visible .qp-btn{filter:none}
+/* quest arrow: gold glyph on the paper's own colour box */
+.quest-paper .qp-btn{color:#ffcf3f}
+html.night .quest-papers .qp-btn{color:#ffcf3f}
+/* round pins: their own colour, no white highlight spot */
+.quest-papers .quest-paper::before{
+    background:radial-gradient(circle at 35% 30%,
+        #ffcf3f 0 55%,#e8a812 82%,#b7791f 115%);
+}
+.skill-card::before,.research-card::before,
+.education-card::before,.other-post-card::before{
+    background:radial-gradient(circle at 35% 32%,
+        var(--pin) 0 58%,rgba(0,0,0,.28) 115%);
+}
+.section-heading::before{
+    background:radial-gradient(circle at 35% 32%,
+        #ff5964 0 58%,rgba(0,0,0,.28) 115%);
+}
+.quest::before{
+    background:radial-gradient(circle at 35% 32%,
+        #e8a812 0 58%,rgba(0,0,0,.28) 115%);
+}
+/* share-dialog copy icon: gold glyph (brand marks keep their
+   own explicit fills, so they are not affected) */
+.share-option .q-icon{color:#ffcf3f}
+/* achievement star box: muted-gold frame instead of white */
+.ach-icon{border-color:#a8822f}
+/* rarity stars: the dim star is dim gold, frame gold-tinted */
+.rarity-badge{border-color:rgba(255,207,63,.65)}
+.rarity-badge .stars .dim{color:rgba(255,207,63,.35)}
+/* save crystal: mint facet instead of the white one,
+   and its sparkles are gold */
+.save-crystal svg polygon:nth-child(3){fill:#9ff5d2}
+.save-spark.sp-b{color:var(--gold)}
+/* night: icon glows are gold/green, never white
+   (the white night icon boxes themselves stay as they are) */
+html.night .skill-icon,html.night .skill-pop-icon,
+html.night .quest-marker,html.night .ach-icon{
+    box-shadow:4px 4px 0 #000000,0 0 14px rgba(47,191,113,.40);
+}
+html.night .quest-locked .quest-marker{
+    box-shadow:3px 3px 0 #000000,0 0 10px rgba(47,191,113,.30);
+}
+html.night .quest-papers .quest-paper[aria-expanded="true"] .qp-icon{
+    box-shadow:4px 4px 0 #a8822f,0 0 0 3px var(--gold),
+               0 0 18px rgba(47,191,113,.45);
+}
+html.night .guild-crest{
+    box-shadow:5px 5px 0 #a8822f,0 0 14px rgba(255,207,63,.55);
+    animation-name:crest-bob-night-gold;
+}
+@keyframes crest-bob-night-gold{
+    0%,100%{transform:translateY(0);
+        box-shadow:5px 5px 0 #a8822f,0 0 14px rgba(255,207,63,.55)}
+    50%{transform:translateY(-4px);
+        box-shadow:5px 9px 0 #a8822f,0 0 26px rgba(255,207,63,.85)}
+}
+html.night .stats-strip .title-icon,
+html.night .quest-board .title-icon{
+    animation-name:title-icon-bob-night-gold;
+}
+@keyframes title-icon-bob-night-gold{
+    from{transform:translateY(0);
+        box-shadow:4px 4px 0 #a8822f,0 0 12px rgba(47,191,113,.45)}
+    to{transform:translateY(-5px);
+        box-shadow:4px 4px 0 #a8822f,0 0 24px rgba(255,207,63,.80)}
+}
+
+/* ============================================================
+   WHITE GLYPHS: STATISTICS + QUEST BOARD ONLY (latest)
+   The logo/glyph inside every STATISTICS icon (title icon +
+   the four stat icons) and every GUILD QUEST BOARD icon
+   (title icon, the six quest-paper icons and their arrow
+   boxes) is white again. Icon shapes and box colours are
+   unchanged, and the gloss/shine layer stays off. The guild
+   leaderboard crest keeps its current colours, untouched,
+   and so do the skill icons and brand logos. Day only:
+   at night these boxes are white, so their glyphs keep the
+   box colour there or they would vanish white-on-white.
+============================================================ */
+html:not(.night) .stats-title-icon,
+html:not(.night) .quest-title-icon,
+html:not(.night) .stats-list .stats-item:nth-child(n) .stats-icon,
+html:not(.night) .quest-papers .quest-paper:nth-child(n) .qp-icon,
+html:not(.night) .quest-papers .quest-paper .qp-btn{
+    color:#ffffff;
+}
+
+/* ============================================================
+   WHITE SKILL GLYPHS + RESEARCH / LOGO SHADOWS (latest)
+   1. WHAT I CAN DO skill icons (and their popup) join the
+      white glyphs: the logo inside each coloured skill box
+      is white again, same as STATISTICS and the quest
+      board. Box colours and shapes unchanged. Day only:
+      at night the boxes are white, so the glyph keeps the
+      box colour there.
+   2. RESEARCH (QUEST 04 · MAIN QUEST) gets its shadow
+      effect back, clearly visible like the other quests:
+      the paper itself, its icon, its MAIN QUEST banner
+      and its arrow box all cast the same hard offset
+      shadow plus a soft drop underneath. The featured
+      MAIN QUEST card inside the Research section and its
+      red badge cast theirs too.
+   3. Contributions project logos cast a clear floating
+      shadow on desktop and phone alike: a hard offset
+      plus a soft drop that grows as the logo lifts, and
+      the shadow stays even if the float is paused.
+   Nothing else changes.
+============================================================ */
+/* 1. what i can do: white glyphs in the coloured boxes */
+html:not(.night) .skill-icon.ic-green,html:not(.night) .skill-pop-icon.ic-green,
+html:not(.night) .skill-icon.ic-blue,html:not(.night) .skill-pop-icon.ic-blue,
+html:not(.night) .skill-icon.ic-gold,html:not(.night) .skill-pop-icon.ic-gold,
+html:not(.night) .skill-icon.ic-purple,html:not(.night) .skill-pop-icon.ic-purple,
+html:not(.night) .skill-icon.ic-red,html:not(.night) .skill-pop-icon.ic-red,
+html:not(.night) .skill-icon.ic-teal,html:not(.night) .skill-pop-icon.ic-teal{
+    color:#ffffff;
+}
+/* 2. research main quest: shadow on paper, icon, banner, arrow */
+html:not(.night) .quest-papers .quest-paper[data-target="research"]{
+    box-shadow:6px 8px 0 rgba(16,22,19,.38),0 14px 18px rgba(16,22,19,.16);
+}
+html:not(.night) .quest-papers .quest-paper[data-target="research"]:hover,
+html:not(.night) .quest-papers .quest-paper[data-target="research"]:focus-visible{
+    box-shadow:8px 14px 0 rgba(16,22,19,.34),0 18px 22px rgba(16,22,19,.18);
+}
+html:not(.night) .quest-papers .quest-paper[data-target="research"] .qp-icon{
+    box-shadow:5px 5px 0 var(--ink),0 10px 14px rgba(16,22,19,.30);
+}
+html:not(.night) .quest-papers .quest-paper[data-target="research"][aria-expanded="true"] .qp-icon{
+    box-shadow:5px 5px 0 var(--ink),0 0 0 3px var(--gold),0 10px 14px rgba(16,22,19,.30);
+}
+html:not(.night) .quest-papers .quest-paper[data-target="research"] .qp-badge{
+    box-shadow:4px 4px 0 var(--gold),0 8px 12px rgba(16,22,19,.22);
+}
+html:not(.night) .quest-papers .quest-paper[data-target="research"] .qp-btn{
+    box-shadow:5px 5px 0 var(--ink),0 8px 12px rgba(16,22,19,.26);
+}
+@media (max-width:700px){
+    html:not(.night) .quest-papers .quest-paper[data-target="research"] .qp-badge{
+        box-shadow:3px 3px 0 var(--gold),0 7px 10px rgba(16,22,19,.22);
+    }
+}
+/* night: same shadows in the night quest colours */
+html.night .quest-papers .quest-paper[data-target="research"]{
+    box-shadow:6px 8px 0 rgba(168,130,47,.55),0 0 22px rgba(255,255,255,.22);
+}
+html.night .quest-papers .quest-paper[data-target="research"] .qp-icon{
+    box-shadow:4px 4px 0 #a8822f,0 0 14px rgba(47,191,113,.35);
+}
+html.night .quest-papers .quest-paper[data-target="research"] .qp-badge{
+    box-shadow:4px 4px 0 var(--gold),0 8px 12px rgba(0,0,0,.45);
+}
+html.night .quest-papers .quest-paper[data-target="research"] .qp-btn{
+    box-shadow:5px 5px 0 #a8822f;
+}
+/* the featured MAIN QUEST card in the Research section */
+html:not(.night) .section .research-featured{
+    box-shadow:8px 8px 0 var(--gold-dark),0 14px 18px rgba(16,22,19,.16);
+}
+.research-featured .main-quest{
+    box-shadow:4px 4px 0 var(--ink),0 8px 12px rgba(16,22,19,.24);
+}
+/* 3. contributions logos: clear floating shadow, desktop + phone */
+.party-row .p-logo{
+    box-shadow:5px 5px 0 rgba(16,22,19,.55),0 12px 16px rgba(16,22,19,.35);
+    animation:logo-float-shadow 2.6s ease-in-out infinite alternate;
+    will-change:transform;
+}
+@keyframes logo-float-shadow{
+    from{transform:translateY(2px) rotate(-1.1deg);
+        box-shadow:4px 4px 0 rgba(16,22,19,.55),0 7px 10px rgba(16,22,19,.38)}
+    to{transform:translateY(-7px) rotate(1.1deg);
+        box-shadow:6px 6px 0 rgba(16,22,19,.45),0 18px 20px rgba(16,22,19,.40)}
+}
+html.night .party-row .p-logo{
+    box-shadow:5px 5px 0 #a8822f,0 12px 16px rgba(0,0,0,.65);
+    animation-name:logo-float-shadow-night;
+}
+@keyframes logo-float-shadow-night{
+    from{transform:translateY(2px) rotate(-1.1deg);
+        box-shadow:4px 4px 0 #a8822f,0 7px 10px rgba(0,0,0,.65)}
+    to{transform:translateY(-7px) rotate(1.1deg);
+        box-shadow:6px 6px 0 #a8822f,0 18px 20px rgba(0,0,0,.70)}
+}
+@media (prefers-reduced-motion:reduce){
+    .party-row .p-logo{animation:none}
+}
+
+/* ============================================================
+   WHAT I CAN DO QUEST ICON: WHITE + RANDOM HP ECG (latest)
+   1. The WHAT I CAN DO quest-paper logo/glyph is white on
+      its orange box, like the other quest-board icons --
+      not yellow. The skill icons below it stay white too.
+      Day only: at night the box is white, so the glyph
+      keeps its orange there or it would vanish.
+   2. The HP red ECG trace no longer loops one identical
+      beat: the script at the end of the page draws it live,
+      hospital-monitor style, at a calm normal resting rate
+      with wide spacing -- only about two beats on screen --
+      and every beat randomised slightly: the gap before it,
+      the spike height and depth, the small P/T waves and
+      the QRS width all vary a little, never identical and
+      never hurried. Still just the red line: no border,
+      no monitor screen.
+============================================================ */
+html:not(.night) .quest-papers .quest-paper[data-target="skills"] .qp-icon{
+    color:#ffffff;
+}
+/* live-drawn trace fills the HP slot; the old scrolling
+   two-identical-beats loop is off */
+.player-hp .ecg svg{
+    width:100%;animation:none;
+}
+.player-hp .ecg polyline{stroke-width:2}
+
+/* ============================================================
+   NIGHT SHADOW AUDIT — EVERY SECTION (latest)
+   Full day+night check, phone + desktop: intro/loading, hero
+   + equipment, STATISTICS, GUILD QUEST BOARD, every opened
+   section, Contributions logos, footer and dialogs.
+   Already right at night and left alone: the big borders'
+   own outer shadows (normal black / green+black), the muted
+   gold inner shadows of hero/statistics/quest board/footer,
+   the contribution logo float shadow, chapter-tag and
+   quest-badge gold shadows, and every glow (lanterns,
+   fireflies, crystals, cables, ECG).
+   What was sunk: hard black/grey shadows sitting on the
+   near-black night panels inside the opened sections,
+   dialogs, intro and floating pieces — invisible against
+   their background. Those turn the same muted gold
+   (#a8822f, or its rgba form for the soft paper shadows),
+   keeping every exact offset and glow. Day mode is
+   untouched: every rule below is html.night only.
+============================================================ */
+/* --- intro + loading --- */
+html.night .intro-frame{box-shadow:8px 8px 0 rgba(168,130,47,.55)}
+html.night .intro-bubble,html.night .intro-bubble-2,
+html.night .intro-bubble-3,html.night .intro-bubble-4,
+html.night .intro-choice{box-shadow:5px 5px 0 rgba(168,130,47,.55)}
+html.night .intro-badge{box-shadow:4px 4px 0 #a8822f}
+html.night .intro-skip{box-shadow:4px 4px 0 rgba(168,130,47,.65)}
+html.night .intro-title{
+    text-shadow:3px 3px 0 #a8822f,0 0 22px rgba(47,191,113,.65)}
+html.night .intro-enter{
+    text-shadow:2px 2px 0 #a8822f,0 0 14px rgba(255,207,63,.55)}
+html.night .intro.pressed .intro-enter{box-shadow:4px 4px 0 #a8822f}
+html.night .intro-shadow{background:rgba(0,0,0,.55)}
+html.night .intro-coin{
+    filter:drop-shadow(3px 3px 0 rgba(168,130,47,.55))}
+html.night .loading-bar{box-shadow:5px 5px 0 rgba(168,130,47,.65)}
+html.night .loading-star{text-shadow:3px 3px 0 #a8822f}
+html.night .loading-text{text-shadow:2px 2px 0 #a8822f}
+/* --- opened sections: heading paper + cards + pins --- */
+html.night .section .section-heading{
+    box-shadow:7px 8px 0 rgba(168,130,47,.55)}
+html.night .section .section-heading::before{
+    box-shadow:2px 3px 0 rgba(168,130,47,.55)}
+html.night .section .section-heading h2{
+    text-shadow:2px 2px 0 #a8822f,0 0 18px rgba(47,191,113,.70)}
+html.night .section .skill-card,html.night .section .research-card,
+html.night .section .education-card,
+html.night .section .other-post-card,
+html.night .section .quest{
+    box-shadow:5px 7px 0 rgba(168,130,47,.55)}
+html.night .section .skill-card::before,
+html.night .section .research-card::before,
+html.night .section .education-card::before,
+html.night .section .other-post-card::before,
+html.night .section .quest::before{
+    box-shadow:2px 3px 0 rgba(168,130,47,.55)}
+html.night .section .skill-grid .skill-card:hover,
+html.night .section .research-grid .research-card:hover,
+html.night .section .education-grid .education-card:hover,
+html.night .section .posts-grid .other-post-card:hover{
+    box-shadow:8px 13px 0 rgba(168,130,47,.45)}
+html.night .section .skill-grid .skill-card:active,
+html.night .section .research-grid .research-card:active,
+html.night .section .education-grid .education-card:active,
+html.night .section .posts-grid .other-post-card:active,
+html.night .section .skill-grid .skill-card.is-pressed,
+html.night .section .research-grid .research-card.is-pressed,
+html.night .section .education-grid .education-card.is-pressed,
+html.night .section .posts-grid .other-post-card.is-pressed{
+    box-shadow:3px 4px 0 rgba(168,130,47,.55)}
+html.night .section .skill-icon{
+    box-shadow:4px 4px 0 #a8822f,0 0 14px rgba(47,191,113,.40)}
+html.night .section .skill-card:hover .skill-icon{
+    box-shadow:6px 6px 0 #a8822f,0 0 18px rgba(255,207,63,.65)}
+html.night .section .quest-marker{
+    box-shadow:4px 4px 0 #a8822f,0 0 14px rgba(47,191,113,.40)}
+html.night .section .quest-locked .quest-marker{
+    box-shadow:3px 3px 0 rgba(168,130,47,.65),
+               0 0 10px rgba(47,191,113,.30)}
+html.night .section .research-category>h3,
+html.night .section .contribution-group>h3,
+html.night .section .ability-chips span{
+    box-shadow:4px 5px 0 rgba(168,130,47,.55)}
+html.night .section .research-featured{
+    box-shadow:6px 8px 0 rgba(168,130,47,.60)}
+html.night .section .research-featured .main-quest{
+    box-shadow:4px 4px 0 #a8822f,0 8px 12px rgba(0,0,0,.45)}
+html.night .section .rarity-badge{
+    box-shadow:3px 3px 0 rgba(168,130,47,.65)}
+html.night .section .card-link a{box-shadow:4px 4px 0 #a8822f}
+html.night .section .card-link a:hover{box-shadow:2px 2px 0 #a8822f}
+html.night .section .card-link a:active,
+html.night .section .card-link a.is-pressed{
+    box-shadow:0 0 0 #a8822f}
+/* --- contributions party cards (logos already gold) --- */
+html.night .section .party-row{box-shadow:6px 6px 0 #a8822f}
+html.night .section .party-locked{
+    box-shadow:6px 6px 0 rgba(168,130,47,.50)}
+@media (max-width:700px){
+    html.night .section .party-row{box-shadow:5px 5px 0 #a8822f}
+    html.night .section .party-locked{
+        box-shadow:5px 5px 0 rgba(168,130,47,.50)}
+}
+/* --- dialogs: outer green shadow stays, inner goes gold --- */
+html.night .quest-avatar{box-shadow:4px 4px 0 #a8822f}
+html.night .quest-option,html.night .share-option{
+    box-shadow:5px 5px 0 #a8822f}
+html.night .quest-option:hover,html.night .quest-option:focus-visible,
+html.night .share-option:hover,html.night .share-option:focus-visible{
+    box-shadow:3px 3px 0 #a8822f}
+html.night .quest-option:active,html.night .share-option:active{
+    box-shadow:0 0 0 #a8822f}
+html.night .quest-option .q-icon,html.night .share-option .q-icon{
+    box-shadow:3px 3px 0 #a8822f}
+html.night .skill-pop-icon{
+    box-shadow:4px 4px 0 #a8822f,0 0 14px rgba(47,191,113,.40)}
+html.night .proof-post-link{box-shadow:4px 4px 0 #a8822f}
+html.night .proof-post-link:hover,
+html.night .proof-post-link:focus-visible{
+    box-shadow:2px 2px 0 #a8822f}
+html.night .proof-post-link:active{box-shadow:0 0 0 #a8822f}
+/* --- footer social icons (cards already gold) --- */
+html.night .contact .soc-icon{box-shadow:3px 3px 0 #a8822f}
+/* --- floating pieces on the near-black page --- */
+html.night .press-start{box-shadow:4px 4px 0 #a8822f}
+html.night .press-start:hover{box-shadow:2px 2px 0 #a8822f}
+html.night .press-start:active,html.night .press-start.is-pressed{
+    box-shadow:0 0 0 #a8822f}
+html.night .minimap-toggle{
+    box-shadow:4px 4px 0 rgba(168,130,47,.65)}
+html.night .minimap-panel{
+    box-shadow:5px 5px 0 rgba(168,130,47,.65)}
+html.night .ambient-chip{
+    box-shadow:4px 4px 0 rgba(168,130,47,.65)}
+html.night .achievement{
+    box-shadow:6px 6px 0 rgba(168,130,47,.60)}
+html.night .ach-icon{
+    box-shadow:4px 4px 0 #a8822f,0 0 14px rgba(47,191,113,.40)}
+html.night .secret-toast,html.night .copy-toast{
+    box-shadow:5px 5px 0 rgba(168,130,47,.60)}
+html.night .levelup-banner{
+    box-shadow:8px 8px 0 rgba(168,130,47,.60),
+               0 0 34px rgba(255,207,63,.65)}
+html.night .levelup-title{text-shadow:3px 3px 0 #a8822f}
+html.night .slime-bubble,html.night .slime-say,
+html.night .slime-event-say{
+    box-shadow:3px 3px 0 rgba(168,130,47,.65)}
+html.night .slime-dialog{
+    box-shadow:4px 4px 0 rgba(168,130,47,.65)}
+html.night .party-frame{
+    box-shadow:2px 2px 0 rgba(168,130,47,.60)}
+html.night .pet-slime svg.slime-main{
+    filter:drop-shadow(3px 4px 0 rgba(168,130,47,.50))}
+html.night .pet-slime:hover svg.slime-main{
+    filter:drop-shadow(3px 4px 0 rgba(168,130,47,.50))
+           brightness(1.1)}
+html.night .mini-enemy svg{
+    filter:drop-shadow(3px 4px 0 rgba(168,130,47,.50))}
+html.night .sparkle{
+    box-shadow:0 0 12px 3px rgba(255,47,179,.9),
+               3px 3px 0 rgba(168,130,47,.55)}
+html.night .sparkle.s2{
+    box-shadow:0 0 12px 3px rgba(255,255,255,.95),
+               3px 3px 0 rgba(168,130,47,.55)}
+html.night .sparkle.s3{
+    box-shadow:0 0 12px 3px rgba(255,47,179,.9),
+               3px 3px 0 rgba(168,130,47,.55)}
+html.night .sparkle.s4{
+    box-shadow:0 0 12px 3px rgba(0,229,255,.9),
+               3px 3px 0 rgba(168,130,47,.55)}
 .thumb-img{
     display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
     border:3px solid var(--ink);border-radius:6px;background:var(--paper-2);
