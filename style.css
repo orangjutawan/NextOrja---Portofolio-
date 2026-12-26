@@ -575,6 +575,7 @@ section[id],footer[id]{scroll-margin-top:84px}
 }
 .hero .class-plate b{color:var(--green);font-weight:400}
 .hero .class-plate::before{content:"CLASS ▸ ";color:var(--gold-dark)}
+html[lang="id"] .hero .class-plate::before{content:"KELAS ▸ "}
 
 /* dialogue / about card on the board */
 .about-me{
@@ -8598,6 +8599,125 @@ html.night .sparkle.s3{
 html.night .sparkle.s4{
     box-shadow:0 0 12px 3px rgba(0,229,255,.9),
                3px 3px 0 rgba(168,130,47,.55)}
+
+/* ============================================================
+   NIGHT BORDER LINES VISIBLE (latest)
+   At night the card/section outlines were ink or very dark
+   green (#17452a / #245c39 / #2c5c40) sitting on near-black
+   panels — on the quest board the white papers' ink edge
+   merged into the dark board, and inside the opened
+   sections the heading box and every card edge sank into
+   the background. Primary outlines now use a muted gold
+   line (#c9a24b, brighter than the #a8822f night shadow so
+   the line itself reads on a phone, still dimmer than the
+   bright --gold), secondary inner lines a clear green
+   (#3fae6a), and locked/dashed lines a visible sage.
+   Coloured fills and their ink edges on white paper (quest
+   badges/buttons, white icon boxes, role badges, brand
+   logos) already read clearly and are untouched, as are
+   all backgrounds, shadows and day mode: html.night only.
+============================================================ */
+/* --- outer boards + panels on the near-black page --- */
+html.night .hud{border-bottom-color:#c9a24b}
+html.night .guild-board,html.night .stats-strip,
+html.night .quest-board,html.night .section{
+    border-color:#c9a24b}
+html.night .guild-board::before{border-color:rgba(201,162,75,.55)}
+html.night .board-top{border-bottom-color:#c9a24b}
+html.night .marquee{border-bottom-color:#c9a24b}
+html.night .contact{border-top-color:#c9a24b}
+html.night .contact::before{border-bottom-color:#c9a24b}
+/* --- hero: class plate, about card, character status --- */
+html.night .hero .class-plate,html.night .about-me,
+html.night .status-panel{border-color:#c9a24b}
+html.night .about-me h3{border-color:#c9a24b}
+html.night .status-head{border-bottom-color:#c9a24b}
+html.night .avatar-frame{border-color:#c9a24b}
+html.night .bar{border-color:#3fae6a}
+html.night .stat-row::after,html.night .status-badges{
+    border-color:#3fae6a}
+html.night .badge-open,html.night .btn-ghost{border-color:#3fae6a}
+html.night .equipment{border-top-color:#3fae6a}
+html.night .equip-slot{border-color:#3fae6a}
+html.night .equip-icon{border-color:#c9a24b}
+/* --- statistics + quest board title plates --- */
+html.night .title-plate,
+html.night .stats-strip .title-plate{border-color:#c9a24b}
+html.night .stats-item + .stats-item{border-left-color:#3fae6a}
+/* --- quest board papers: gold edge reads on both the white
+       paper and the dark board; the open paper keeps its
+       brighter gold ring on top of it --- */
+html.night .quest-papers .quest-paper:nth-child(n){
+    border-color:#c9a24b}
+html.night .quest-papers .quest-paper[aria-expanded="true"]{
+    border-color:#ffcf3f}
+html.night .quest-papers .quest-paper::before{border-color:#8a6a1f}
+/* --- opened sections: heading box + every card --- */
+html.night .section .section-heading,
+html.night main .section:nth-child(even) .section-heading{
+    border-color:#c9a24b}
+html.night .section .skill-card:nth-child(n),
+html.night .section .research-card:nth-child(n),
+html.night .section .education-card:nth-child(n),
+html.night .section .other-post-card:nth-child(n),
+html.night .section .quest:nth-child(n){
+    border-color:#c9a24b}
+html.night .section .research-featured{border-color:#c9a24b}
+html.night .section .research-category>h3,
+html.night .section .contribution-group>h3{border-color:#3fae6a}
+html.night .section .ability-chips span:nth-child(n){
+    border-color:#3fae6a}
+html.night .stair-icon{border-color:#3fae6a}
+html.night .thumb{border-color:#c9a24b}
+html.night .card-link a{border-color:#c9a24b}
+/* pins + tape edges on the dark section ground */
+html.night .section-heading::before,
+html.night .skill-card::before,html.night .research-card::before,
+html.night .education-card::before,
+html.night .other-post-card::before,
+html.night .quest::before{border-color:#8a6a1f}
+html.night .section-heading::after,
+html.night .skill-card:nth-child(even)::after,
+html.night .research-card:nth-child(even)::after,
+html.night .education-card:nth-child(even)::after,
+html.night .other-post-card:nth-child(even)::after,
+html.night .research-featured::before{
+    border-left-color:rgba(201,162,75,.85);
+    border-right-color:rgba(201,162,75,.85)}
+/* skill node squares + quest-log badges */
+html.night .skill-node i{border-color:#3fae6a}
+html.night .quest .quest-no{border-color:#2fbf71}
+/* locked rows stay dimmer than the rest, but readable */
+html.night .section .quest-locked,
+html.night .quest-locked:last-child{border-color:#6f8f7c}
+html.night .quest-locked .quest-no{border-color:#6f8f7c}
+/* --- contributions: party cards, logos, locked slots --- */
+html.night .party-row{border-color:#c9a24b}
+html.night .party-locked{border-color:#6f8f7c}
+html.night .party-row .sprite{border-color:#c9a24b}
+html.night .sprite-locked{border-color:#6f8f7c}
+html.night .role-locked{border-color:#6f8f7c}
+/* --- footer social cards --- */
+html.night .social-links a{border-color:#3fae6a}
+html.night .footer-bottom{border-top-color:#3fae6a}
+/* --- dialogs, popups, minimap, floating pieces --- */
+html.night .quest-dialog,html.night .px-dialog{border-color:#c9a24b}
+html.night .quest-option,html.night .share-option{
+    border-color:#3fae6a}
+html.night .quest-avatar{border-color:#3fae6a}
+html.night .proof-pop-logo{border-color:#c9a24b}
+html.night .proof-shot{border-color:#3fae6a}
+html.night .skill-pop-effect{border-color:#3fae6a}
+html.night .minimap-toggle,html.night .minimap-panel{
+    border-color:#c9a24b}
+html.night .minimap .weather-chip{border-color:#3fae6a}
+html.night .minimap-dot i{border-color:#6f8f7c}
+html.night .loading-bar{border-color:#c9a24b}
+html.night .intro-frame{border-color:#c9a24b}
+@media (max-width:700px){
+    html.night .stats-item:nth-child(3),
+    html.night .stats-item:nth-child(4){border-top-color:#3fae6a}
+}
 .thumb-img{
     display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
     border:3px solid var(--ink);border-radius:6px;background:var(--paper-2);

@@ -732,7 +732,7 @@ try{
             <h3>Crypto 101 — Episode 12</h3>
             <a href="https://x.com/NextOrja/status/2112139702270857248" target="_blank" rel="noopener noreferrer">
                 <img class="thumb-img" src="crypto-101-restaking.jpg" alt="Apa Itu Restaking" loading="lazy">
-                </a>
+            </a>
             <div class="card-link">
                 <span>Crypto 101 — Apa Itu Restaking?</span>
                 <a href="https://x.com/NextOrja/status/2112139702270857248" target="_blank" rel="noopener noreferrer" aria-label="Crypto 101 Episode 12 di X">▶</a>
@@ -743,7 +743,7 @@ try{
             <h3>Crypto 101 — Episode 10</h3>
             <a href="https://x.com/NextOrja/status/2096914283519205597" target="_blank" rel="noopener noreferrer">
                 <img class="thumb-img" src="crypto-101-staking.jpg" alt="Apa Itu Staking?" loading="lazy">
-                </a>
+            </a>
             <div class="card-link">
                 <span>Crypto 101 — Apa Itu Staking?</span>
                 <a href="https://x.com/NextOrja/status/2096914283519205597" target="_blank" rel="noopener noreferrer" aria-label="Crypto 101 Episode 10 di X">▶</a>
@@ -754,7 +754,7 @@ try{
             <h3>Crypto 101 — Episode 8</h3>
             <a href="https://x.com/NextOrja/status/2091867495183667440" target="_blank" rel="noopener noreferrer">
                 <img class="thumb-img" src="crypto-101-gas-fee.jpg" alt="Apa Itu Gas Fee?" loading="lazy">
-                </a>
+            </a>
             <div class="card-link">
                 <span>Crypto 101 — Apa Itu Gas Fee?</span>
                 <a href="https://x.com/NextOrja/status/2091867495183667440" target="_blank" rel="noopener noreferrer" aria-label="Crypto 101 Episode 8 di X">▶</a>
@@ -765,7 +765,7 @@ try{
             <h3>Crypto 101 — Episode 7</h3>
             <a href="https://x.com/NextOrja/status/2089307300909769163" target="_blank" rel="noopener noreferrer">
                 <img class="thumb-img" src="crypto-101-cryptocurrency.jpg" alt="Apa Itu Cryptocurrency?" loading="lazy">
-                </a>
+            </a>
             <div class="card-link">
                 <span>Crypto 101 — Apa Itu Cryptocurrency?</span>
                 <a href="https://x.com/NextOrja/status/2089307300909769163" target="_blank" rel="noopener noreferrer" aria-label="Crypto 101 Episode 7 di X">▶</a>
@@ -847,7 +847,7 @@ try{
             <h3>PopDEX Fees &amp; Revenue Growth</h3>
             <a href="https://x.com/NextOrja/status/2130597203484037433" target="_blank" rel="noopener noreferrer">
                 <img class="thumb-img" src="popdex-fees-revenue-analysis.jpg" alt="PopDEX Is Growing" loading="lazy">
-                </a>
+            </a>
             <div class="card-link">
                 <span>PopDEX · Data Insights</span>
                 <a href="https://x.com/NextOrja/status/2130597203484037433" target="_blank" rel="noopener noreferrer" aria-label="PopDEX Fees and Revenue Growth di X">▶</a>
@@ -858,7 +858,7 @@ try{
             <h3>ResolverBuddy: Pros &amp; Cons</h3>
             <a href="https://x.com/NextOrja/status/2131713569452683706" target="_blank" rel="noopener noreferrer">
                 <img class="thumb-img" src="resolverbuddy-pros-cons.jpg" alt="Resolver Buddy" loading="lazy">
-                </a>
+            </a>
             <div class="card-link">
                 <span>Melee · User Experience Analysis</span>
                 <a href="https://x.com/NextOrja/status/2131713569452683706" target="_blank" rel="noopener noreferrer" aria-label="ResolverBuddy Pros and Cons di X">▶</a>
@@ -869,7 +869,7 @@ try{
             <h3>KieDex Tokenomics Breakdown</h3>
             <a href="https://x.com/NextOrja/status/2114907092356354552" target="_blank" rel="noopener noreferrer">
                 <img class="thumb-img" src="kiedex-tokenomics-breakdown.jpg" alt="$KDX Tokenomics Breakdown" loading="lazy">
-                </a>
+            </a>
             <div class="card-link">
                 <span>KieDex · Tokenomics Insights</span>
                 <a href="https://x.com/NextOrja/status/2114907092356354552" target="_blank" rel="noopener noreferrer" aria-label="KieDex Tokenomics Breakdown di X">▶</a>
@@ -880,7 +880,7 @@ try{
             <h3>DAC Chain — EVM Compatibility</h3>
             <a href="https://x.com/NextOrja/status/2106897382910857245" target="_blank" rel="noopener noreferrer">
                 <img class="thumb-img" src="dac-chain-evm-compatible.jpg" alt="EVM Compatible" loading="lazy">
-                </a>
+            </a>
             <div class="card-link">
                 <span>DAC Chain · Ecosystem Insights</span>
                 <a href="https://x.com/NextOrja/status/2106897382910857245" target="_blank" rel="noopener noreferrer" aria-label="DAC Chain EVM Compatibility di X">▶</a>
@@ -1444,8 +1444,12 @@ try{
         onTitle = false;
         /* PRESS ENTER changes nothing — if the theme (summer
            by day, calm at night) is already playing it just
-           keeps playing, no crossfade, no restart, no dip. */
-        if (!musicPlaying) startMusic(0.9);
+           keeps playing, no crossfade, no restart, no dip.
+           kickMusic also revives a start that was abandoned
+           while the context was still waking (musicPlaying
+           set, but no timer ever began), so entering never
+           lands in silence with MUSIC ON. */
+        kickMusic(0.9);
     });
     function ensureCtx() {
         /* never create or wake audio while the visitor is away —
@@ -1456,6 +1460,15 @@ try{
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
             ctx = new AC();
+            /* If a resume() asked for outside a gesture (return
+               to tab, PRESS ENTER fade) only lands later, the
+               moment the context actually runs is the moment
+               the theme must (re)start — never wait for the
+               visitor to discover the MUSIC toggle. kickMusic
+               itself respects MUSIC OFF, hidden and away. */
+            ctx.onstatechange = function () {
+                if (ctx && ctx.state === 'running') kickMusic(0.4);
+            };
             /* silent blip inside the unlocking gesture: some mobile
                browsers only fully unlock output after a source has
                actually started during a user interaction */
@@ -1485,21 +1498,37 @@ try{
        clicks be audible from the first letter after a choice. */
     ['pointerdown', 'touchstart', 'pointerup', 'touchend',
      'keydown', 'click'].forEach(function (type) {
-        document.addEventListener(type, function () {
+        document.addEventListener(type, function (event) {
             /* a real touch/key means the visitor is back even if
                a focus/visibility return event was missed */
             if (audioAway && !document.hidden) resumeAudioFromAway();
             ensureCtx();
-            /* first touch/key on the title screen starts its
-               soft theme; startMusic respects the MUSIC
-               toggle and no-ops once it is playing */
-            if (onTitle) startMusic(1.4);
+            /* EVERY real gesture re-asks for the theme, title
+               screen and portfolio alike: the first tap/key
+               starts it (summer by day, calm at night), and a
+               later tap revives it if an earlier start was
+               abandoned while the context was waking or an
+               interruption suspended it — MUSIC ON must never
+               sit silent until the toggle is pressed. Two
+               exceptions, both handled by their own flip a
+               beat later in this same gesture: the MUSIC
+               toggle (starting here would blip before an OFF
+               flip stops it) and the DAY/NIGHT toggle (its
+               flip starts/crossfades to the NEW mode's theme,
+               not the one still on screen). */
+            var t = event.target;
+            if (t && t.closest &&
+                    t.closest('#music-toggle, #night-toggle')) return;
+            kickMusic(onTitle ? 1.4 : 0.5);
         }, { capture: true, passive: true });
     });
     /* Other modules (intro dialogue, About typewriter) ask here
        before they start typing after a press, so the first
        letters never type into a still-waking context. */
-    window.__nextorjaUnlockAudio = function () { ensureCtx(); };
+    window.__nextorjaUnlockAudio = function () {
+        ensureCtx();
+        kickMusic(onTitle ? 1.4 : 0.5);
+    };
     window.__nextorjaWaitAudio = function (cb) {
         if (!sfxOn || document.hidden || audioAway) { cb(); return; }
         ensureCtx();
@@ -1539,6 +1568,99 @@ try{
             if (retry && retry.then) retry.then(go).catch(function () {});
             window.setTimeout(go, 350);
         }, 250);
+    }
+    /* ---- Music start/resume, made un-stickable ----
+       The old failure: startMusic set musicPlaying = true
+       BEFORE the context was running, and whenRunning gave
+       up after ~600ms if resume() stalled or was rejected
+       (pointerdown not honoured as the unlocking gesture,
+       an OS interruption, a slow wake). From then on every
+       startMusic no-opped on musicPlaying, so MUSIC ON sat
+       silent — day and night alike — until the visitor
+       pressed the toggle OFF and ON to reset the flag.
+       kickMusic is the one entry point every gesture, the
+       enter event, the day/night flip and the context's
+       own statechange now call: it starts the theme if it
+       never started, resumes/begins it if the flag says
+       playing but no timer/master is actually sounding,
+       and no-ops while it genuinely plays. MUSIC OFF,
+       hidden tab and away always win. (musicTimer /
+       musicMaster / beginMusic are declared with the theme
+       below; by the time any gesture lands they exist.) */
+    var musicWatchdog = null;
+    function resumeOrBeginMusic(fadeSeconds) {
+        if (!musicOn || !musicPlaying || document.hidden ||
+                audioAway || !ctx || ctx.state !== 'running') return;
+        if (musicTimer && musicMaster) return; /* sounding */
+        if (musicTimer && !musicMaster) {
+            /* a timer with no bus behind it can only throw /
+               stay silent — drop it and build properly */
+            window.clearInterval(musicTimer);
+            musicTimer = null;
+        }
+        if (musicMaster && musicBus) {
+            /* graph already built (paused for a hidden tab,
+               or a start that died after building): pick the
+               loop back up where the mode's theme left off */
+            musicNextTime = ctx.currentTime + 0.06;
+            rampMusic(MUSIC_VOL, 0.3);
+            musicTimer = window.setInterval(musicScheduler,
+                LOOKAHEAD_MS);
+            musicScheduler();
+        } else {
+            beginMusic(fadeSeconds || 0.4);
+        }
+    }
+    /* Bounded retry for a start whose resume() is still in
+       flight: re-ask a few times a second for ~5s, then
+       stop — the next gesture / statechange re-kicks, so
+       nothing polls forever and nothing wakes audio while
+       the visitor is away or the music is off. */
+    function armMusicWatchdog(fadeSeconds) {
+        if (musicWatchdog) return;
+        var ticks = 0;
+        musicWatchdog = window.setInterval(function () {
+            ticks++;
+            if (!musicOn || !musicPlaying || document.hidden ||
+                    audioAway || (musicTimer && musicMaster) ||
+                    ticks > 25) {
+                window.clearInterval(musicWatchdog);
+                musicWatchdog = null;
+                return;
+            }
+            ensureCtx();
+            resumeOrBeginMusic(fadeSeconds);
+        }, 200);
+    }
+    function kickMusic(fadeSeconds) {
+        if (!musicOn || document.hidden || audioAway) return;
+        if (!entered && !onTitle) return;
+        ensureCtx();
+        if (!ctx) return;
+        if (!musicPlaying) { startMusic(fadeSeconds); return; }
+        if (musicTimer && musicMaster) {
+            /* sounding, or suspended/interrupted with the
+               timer alive: ensureCtx above already asked for
+               resume, the scheduler holds while not running
+               and resyncs on wake. Only a master gain stuck
+               at exactly 0 (an interrupted fade) needs help. */
+            if (ctx.state === 'running' &&
+                    musicMaster.gain.value <= 0.0001) {
+                rampMusic(MUSIC_VOL, 0.3);
+            }
+            return;
+        }
+        /* flag says playing, nothing is sounding: revive it
+           now if we can, otherwise the moment the context
+           runs (whenRunning + watchdog + statechange) */
+        if (ctx.state === 'running') {
+            resumeOrBeginMusic(fadeSeconds);
+        } else {
+            whenRunning(function () {
+                resumeOrBeginMusic(fadeSeconds);
+            });
+            armMusicWatchdog(fadeSeconds);
+        }
     }
     /* Gain-node pool: every voice needs its own envelope gain,
        but creating fresh nodes for every note (dozens a second)
@@ -1666,7 +1788,7 @@ try{
         onTitle = true;
         entered = false;
         updateAmbient();
-        if (musicOn && !musicPlaying) startMusic(1.2);
+        kickMusic(1.2);
     });
     function buzz() {
         try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
@@ -1921,12 +2043,22 @@ try{
        hidden tab, or not started yet, the mood simply
        becomes the right one so the next start (toggle,
        return to tab, first touch) plays the theme for the
-       mode on screen. The MUSIC toggle and the away
-       auto-stop are untouched: this never starts or stops
-       anything by itself. */
+       mode on screen. The flip is itself a user gesture,
+       so it also kicks the theme: if MUSIC is ON but
+       nothing is actually sounding (never started, a start
+       abandoned while the context woke, suspended by an
+       interruption), the new mode's theme starts/resumes
+       right here — flipping DAY/NIGHT must never leave
+       silence that only the MUSIC toggle can fix. MUSIC
+       OFF and the away auto-stop still win inside
+       kickMusic, and while the theme genuinely plays the
+       kick no-ops behind the crossfade. */
     window.__nextorjaSetNightMusic = function (on) {
         var next = on ? MOODS.night : MOODS['season-summer'];
-        if (next === mood && !pendingMood) return;
+        if (next === mood && !pendingMood) {
+            kickMusic(0.4);
+            return;
+        }
         if (musicPlaying && musicTimer && ctx &&
                 ctx.state === 'running' && musicMaster &&
                 musicBus) {
@@ -1935,6 +2067,7 @@ try{
             mood = next;
             pendingMood = null;
             fadeVoice = null;
+            musicStep = 0; /* new theme from its first bar */
             /* a crossfade interrupted by leaving the tab may
                have left the voice bus part-faded; the master
                is silent while stopped/paused, so restoring
@@ -1945,6 +2078,7 @@ try{
             }
             applyTempo();
         }
+        kickMusic(0.4);
     };
     /* lookahead scheduling: a 50ms timer keeps notes queued
        0.18s ahead on the audio clock, so a busy main thread
@@ -2489,7 +2623,12 @@ try{
         }
     }
     function musicScheduler() {
-        if (!ctx || !musicPlaying || !musicOn || document.hidden ||
+        /* never schedule into a suspended/interrupted context
+           (its clock is frozen — notes would pile up at one
+           instant) or without a master bus; on wake the
+           resync below skips the missed steps cleanly */
+        if (!ctx || ctx.state !== 'running' || !musicMaster ||
+                !musicPlaying || !musicOn || document.hidden ||
                 audioAway) return;
         var now = ctx.currentTime;
         /* If the main thread stalled (heavy scroll, GC, a
@@ -2662,11 +2801,19 @@ try{
         musicPlaying = true;
         musicPaused = false;
         whenRunning(function () { beginMusic(fadeSeconds); });
+        /* if that first resume stalls/rejects, keep re-asking
+           briefly instead of leaving musicPlaying stuck true
+           with no timer (the silent-MUSIC-ON bug) */
+        armMusicWatchdog(fadeSeconds);
     }
     function stopMusic() {
         pendingMood = null;
         fadeVoice = null;
         musicPlaying = false;
+        if (musicWatchdog) {
+            window.clearInterval(musicWatchdog);
+            musicWatchdog = null;
+        }
         musicPaused = false;
         if (musicTimer) { window.clearInterval(musicTimer); musicTimer = null; }
         /* the bus (master + delay + compressor) stays built; just
@@ -2692,6 +2839,10 @@ try{
        first wins, the rest are no-ops via audioAway. */
     function stopAudioForAway() {
         audioAway = true;
+        if (musicWatchdog) {
+            window.clearInterval(musicWatchdog);
+            musicWatchdog = null;
+        }
         if (musicTimer) {
             window.clearInterval(musicTimer);
             musicTimer = null;
@@ -2714,7 +2865,10 @@ try{
     function resumeAudioFromAway() {
         if (!audioAway || document.hidden) return;
         audioAway = false;
+        var resumed = false;
         function resumeAudio() {
+            if (resumed) return;
+            resumed = true;
             /* left again before the context finished waking:
                stay silent, the next return restarts things */
             if (audioAway || document.hidden) return;
@@ -2724,11 +2878,18 @@ try{
             updateAmbient();
             if ((!entered && !onTitle) || !musicOn || !ctx) return;
             if (musicPlaying && !musicTimer) {
-                musicNextTime = ctx.currentTime + 0.06;
-                rampMusic(MUSIC_VOL, 0.3);
-                musicTimer = window.setInterval(musicScheduler,
-                    LOOKAHEAD_MS);
-                musicScheduler();
+                /* resumeOrBeginMusic, not a bare timer: if the
+                   graph was never built (left before the first
+                   start landed) a timer alone scheduled into
+                   a null bus and stuck silent. If the context
+                   is still waking, kickMusic's whenRunning +
+                   watchdog + statechange land it the moment
+                   it runs. */
+                if (ctx.state === 'running') {
+                    resumeOrBeginMusic(0.4);
+                } else {
+                    kickMusic(0.4);
+                }
             } else if (!musicPlaying) {
                 startMusic(0.4);
             }
@@ -2739,6 +2900,16 @@ try{
             var rp = ctx.resume();
             if (rp && rp.then) {
                 rp.then(resumeAudio).catch(resumeAudio);
+                /* resume() outside a gesture can stay pending
+                   indefinitely (focus/visibility return is not
+                   user activation): don't let the theme wait
+                   on that promise — after a beat, kick anyway.
+                   While suspended the scheduler holds and
+                   nothing sounds; the visitor's next tap (or
+                   the statechange when resume finally lands)
+                   brings it in. Leaving again still auto-stops
+                   everything via stopAudioForAway. */
+                window.setTimeout(resumeAudio, 700);
             } else {
                 resumeAudio();
             }
@@ -3414,7 +3585,7 @@ try{
            on its own — pressing it to turn music off must not
            start the theme first — and PRESS START, which hands
            over to the title theme instead) */
-        if (el !== musicToggle && el !== pressStartBtn) startMusic(0.5);
+        if (el !== musicToggle && el !== pressStartBtn) kickMusic(0.5);
         if (!el) {
             /* pressing anywhere free in the portfolio answers
                with the same press blip (+ buzz) as the title
@@ -3495,8 +3666,11 @@ try{
         }
         if (event.key !== 'Enter' && event.key !== ' ') return;
         var el = event.target.closest ? event.target.closest('a, button') : null;
-        if (!el || isToggle(el)) return;
-        startMusic(0.5);
+        /* DAY/NIGHT excluded like the sound toggles: its click
+           flip kicks the NEW mode's theme, starting here on
+           keydown would blip the old one first */
+        if (!el || isToggle(el) || el.id === 'night-toggle') return;
+        kickMusic(0.5);
         whenRunning(pressSound);
     });
     /* faint hover tick, mouse only, and only once the visitor has
@@ -3533,11 +3707,14 @@ try{
     wireToggle(musicToggle, function () {
         musicOn = !musicOn;
         musicToggle.setAttribute('aria-pressed', String(musicOn));
-        musicToggle.setAttribute('aria-label', musicOn ? 'Music on. Turn music off' : 'Music off. Turn music on');
-        musicToggle.textContent = document.documentElement.lang === 'id' ? (musicOn ? '♪ MUSIK ON' : '♪ MUSIK OFF') : (musicOn ? '♪ MUSIC ON' : '♪ MUSIC OFF');
+        var idLang = document.documentElement.lang === 'id';
+        musicToggle.setAttribute('aria-label', idLang
+            ? (musicOn ? 'Musik menyala. Matikan musik' : 'Musik mati. Nyalakan musik')
+            : (musicOn ? 'Music on. Turn music off' : 'Music off. Turn music on'));
+        musicToggle.textContent = idLang ? (musicOn ? '♪ MUSIK NYALA' : '♪ MUSIK MATI') : (musicOn ? '♪ MUSIC ON' : '♪ MUSIC OFF');
         whenRunning(pressSound); /* confirm first, so it can't duck the fade-in */
         if (musicOn) {
-            startMusic(0.4);
+            kickMusic(0.4);
         } else {
             stopMusic();
         }
@@ -3547,8 +3724,11 @@ try{
     wireToggle(sfxToggle, function () {
         sfxOn = !sfxOn;
         sfxToggle.setAttribute('aria-pressed', String(sfxOn));
-        sfxToggle.setAttribute('aria-label', sfxOn ? 'Sound effects on. Turn sound effects off' : 'Sound effects off. Turn sound effects on');
-        sfxToggle.textContent = sfxOn ? 'SFX ON' : 'SFX OFF';
+        var idLang = document.documentElement.lang === 'id';
+        sfxToggle.setAttribute('aria-label', idLang
+            ? (sfxOn ? 'Efek suara menyala. Matikan efek suara' : 'Efek suara mati. Nyalakan efek suara')
+            : (sfxOn ? 'Sound effects on. Turn sound effects off' : 'Sound effects off. Turn sound effects on'));
+        sfxToggle.textContent = idLang ? (sfxOn ? 'EFEK NYALA' : 'EFEK MATI') : (sfxOn ? 'SFX ON' : 'SFX OFF');
         var ambChip = document.getElementById('ambient-chip');
         if (ambChip) ambChip.classList.toggle('muted', !sfxOn);
         updateRain();
@@ -3629,7 +3809,8 @@ try{
             if (isNaN(target)) return;
             function fmt(n) {
                 return comma
-                    ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+                    ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g,
+                        document.documentElement.lang === 'id' ? '.' : ',')
                     : String(n);
             }
             el.innerHTML = '0' + (suffix ? '<span class="stats-plus">' + suffix + '</span>' : '');
@@ -3706,8 +3887,10 @@ try{
     function sync() {
         var on = document.documentElement.classList.contains('night');
         toggle.setAttribute('aria-pressed', String(on));
-        toggle.setAttribute('aria-label', on ? 'Night mode on. Turn night mode off' : 'Night mode off. Turn night mode on');
         var idLang = document.documentElement.lang === 'id';
+        toggle.setAttribute('aria-label', idLang
+            ? (on ? 'Mode malam menyala. Matikan mode malam' : 'Mode malam mati. Nyalakan mode malam')
+            : (on ? 'Night mode on. Turn night mode off' : 'Night mode off. Turn night mode on'));
         toggle.textContent = on ? (idLang ? '☾ MALAM' : '☾ NIGHT') : (idLang ? '☀ SIANG' : '☀ DAY');
         if (themeMeta) themeMeta.setAttribute('content', on ? '#0b3d24' : '#16834a');
     }
@@ -4359,7 +4542,7 @@ try{
     }
     function copyLink() {
         function done() {
-            showToast(t('★ LINK COPIED! ★', '★ LINK TERSALIN! ★'));
+            showToast(t('★ LINK COPIED! ★', '★ TAUTAN TERSALIN! ★'));
             if (window.__nextorjaFx) window.__nextorjaFx('coin');
         }
         function fallback() {
@@ -4400,6 +4583,8 @@ try{
             return $$('.quest-close, .px-body button, .px-body a[href]', backdrop);
         }
         function open() {
+            closeBtn.setAttribute('aria-label',
+                t('Close dialog', 'Tutup dialog'));
             lastFocus = document.activeElement;
             backdrop.hidden = false;
             root.classList.add('quest-open');
@@ -4437,14 +4622,15 @@ try{
 
     /* ---------- share button + save point ---------- */
     var shareDialog = makeDialog('★ SHARE PORTFOLIO');
-    var shareText = 'NextOrja — Web3 & Crypto Content Creator';
     function renderShare() {
+        var shareText = t('NextOrja — Web3 & Crypto Content Creator',
+            'NextOrja — Kreator Konten Web3 & Crypto');
         shareDialog.head.textContent = t('★ SHARE PORTFOLIO', '★ BAGIKAN PORTOFOLIO');
         shareDialog.body.innerHTML =
             '<div class="share-options">' +
             '<button type="button" class="share-option" id="share-copy">' +
             '<span class="q-icon" style="background:var(--green)" aria-hidden="true">⧉</span>' +
-            '<span><strong>' + t('Copy Link', 'Salin Link') + '</strong>' +
+            '<span><strong>' + t('Copy Link', 'Salin Tautan') + '</strong>' +
             '<small>orangjutawan.github.io/NextOrja---Portofolio-</small></span></button>' +
             '<a class="share-option" target="_blank" rel="noopener noreferrer" href="https://x.com/intent/post?text=' +
             encodeURIComponent(shareText) + '&url=' + encodeURIComponent(SITE_URL) + '">' +
@@ -4473,29 +4659,29 @@ try{
 
     /* ---------- skill inventory popup ---------- */
     var SKILLS = [
-        { rarity: ['EPIC SKILL', 'KEAHLIAN EPIC'], type: ['Research', 'Riset'],
+        { rarity: ['EPIC SKILL', 'KEAHLIAN EPIK'], type: ['Research', 'Riset'],
           desc: ['Deep dives into Web3 projects — what they build, how the ecosystem works, and where the value flows.',
                  'Bedah mendalam proyek Web3 — apa yang mereka bangun, bagaimana ekosistemnya bekerja, dan ke mana nilainya mengalir.'],
           effect: ['Effect: +Clarity on any project', 'Efek: +Kejelasan untuk proyek apa pun'] },
-        { rarity: ['EPIC SKILL', 'KEAHLIAN EPIC'], type: ['On-chain Data', 'Data On-chain'],
+        { rarity: ['EPIC SKILL', 'KEAHLIAN EPIK'], type: ['On-chain Data', 'Data On-chain'],
           desc: ['Reading wallets, TVL, and transaction activity to see what is really happening on-chain, beyond the hype.',
                  'Membaca wallet, TVL, dan aktivitas transaksi untuk melihat apa yang sebenarnya terjadi on-chain, di balik hype.'],
           effect: ['Effect: Reveals hidden on-chain signals', 'Efek: Mengungkap sinyal on-chain tersembunyi'] },
-        { rarity: ['RARE SKILL', 'KEAHLIAN RARE'], type: ['Analysis', 'Analisis'],
+        { rarity: ['RARE SKILL', 'KEAHLIAN LANGKA'], type: ['Analysis', 'Analisis'],
           desc: ['Breaking down token supply, allocation, vesting, and incentives in plain, easy-to-follow language.',
-                 'Menguraikan suplai token, alokasi, vesting, dan insentif dengan bahasa yang sederhana dan mudah diikuti.'],
+                 'Menguraikan pasokan token, alokasi, vesting, dan insentif dengan bahasa yang sederhana dan mudah diikuti.'],
           effect: ['Effect: +Understanding of token value', 'Efek: +Pemahaman nilai token'] },
-        { rarity: ['RARE SKILL', 'KEAHLIAN RARE'], type: ['Education', 'Edukasi'],
+        { rarity: ['RARE SKILL', 'KEAHLIAN LANGKA'], type: ['Education', 'Edukasi'],
           desc: ['The Crypto 101 series: complex crypto concepts turned into simple, beginner-friendly lessons, one episode at a time.',
-                 'Seri Crypto 101: konsep crypto yang kompleks diubah jadi pelajaran sederhana ramah pemula, satu episode sekali jalan.'],
+                 'Seri Crypto 101: konsep crypto yang kompleks diubah jadi pelajaran sederhana yang ramah untuk pemula, satu episode dalam satu waktu.'],
           effect: ['Effect: Beginners level up faster', 'Efek: Pemula naik level lebih cepat'] },
-        { rarity: ['RARE SKILL', 'KEAHLIAN RARE'], type: ['Content', 'Konten'],
+        { rarity: ['RARE SKILL', 'KEAHLIAN LANGKA'], type: ['Content', 'Konten'],
           desc: ['Visual stories and graphics that make research easy to understand at a glance and easy to share.',
                  'Cerita visual dan grafis yang membuat riset mudah dipahami sekilas dan mudah dibagikan.'],
           effect: ['Effect: +Reach on every post', 'Efek: +Jangkauan di setiap postingan'] },
-        { rarity: ['EPIC SKILL', 'KEAHLIAN EPIC'], type: ['Community', 'Komunitas'],
+        { rarity: ['EPIC SKILL', 'KEAHLIAN EPIK'], type: ['Community', 'Komunitas'],
           desc: ['Keeping communities active and welcoming — discussion, events, member support, and ecosystem participation.',
-                 'Menjaga komunitas tetap aktif dan ramah — diskusi, event, dukungan member, dan partisipasi ekosistem.'],
+                 'Menjaga komunitas tetap aktif dan ramah — diskusi, acara, dukungan anggota, dan partisipasi ekosistem.'],
           effect: ['Effect: +Party morale and growth', 'Efek: +Semangat dan pertumbuhan party'] }
     ];
     var skillDialog = makeDialog('★ INVENTORY');
@@ -4573,7 +4759,7 @@ try{
         var isPharos = num === '05';
         proofDialog.head.textContent = isNote
             ? t('★ NOTE', '★ KETERANGAN') + ' · ' + num
-            : t('★ ROLE PROOF', '★ BUKTI ROLE') + ' · ' + num;
+            : t('★ ROLE PROOF', '★ BUKTI PERAN') + ' · ' + num;
         proofDialog.body.innerHTML =
             '<div class="proof-pop-head">' +
             (logo ? '<img class="proof-pop-logo" alt="">' : '') +
@@ -4601,40 +4787,40 @@ try{
         }
         $('.proof-pop-name', proofDialog.body).textContent = name;
         $('.proof-pop-role', proofDialog.body).textContent =
-            t('Role: ', 'Role: ') + role;
+            t('Role: ', 'Peran: ') + role;
         if (isNote) {
             $('.proof-note', proofDialog.body).textContent = t(
                 'I held the Ambassador 3 role before this project was proven to be a scam. I have since left its Discord, so a proof screenshot is no longer available.',
-                'Saya memegang role Ambassador 3 sebelum project ini terbukti scam. Saya sudah keluar dari Discord-nya, jadi screenshot bukti sudah tidak tersedia lagi.');
+                'Saya memegang peran Duta 3 sebelum proyek ini terbukti penipuan (scam). Saya sudah keluar dari Discord-nya, jadi tangkapan layar buktinya sudah tidak tersedia lagi.');
         } else if (isPharos && PHAROS_EVENT_POST) {
             $('.proof-note', proofDialog.body).textContent = t(
                 'My Pharos research posts in the Research section are my proof of joining the Storyteller event. This #PharosStoryteller post is one of them — open it to see the post itself.',
-                'Postingan riset Pharos saya di bagian Research adalah bukti saya ikut event Storyteller. Postingan #PharosStoryteller ini salah satunya — buka untuk melihat postingannya langsung.');
+                'Postingan riset Pharos saya di bagian Riset adalah bukti saya ikut acara Storyteller. Postingan #PharosStoryteller ini salah satunya — buka untuk melihat postingannya langsung.');
             var postLink = $('.proof-post-link', proofDialog.body);
             postLink.textContent = t('▶ VIEW POST', '▶ LIHAT POSTINGAN');
             postLink.setAttribute('aria-label', t(
                 'View the Pharos Storyteller event post on X',
-                'Lihat postingan event Pharos Storyteller di X'));
+                'Lihat postingan acara Pharos Storyteller di X'));
         } else if (isPharos) {
             $('.proof-shot strong', proofDialog.body).textContent =
                 t('Event post link coming soon',
-                  'Link postingan event menyusul');
+                  'Tautan postingan acara menyusul');
             $('.proof-shot span', proofDialog.body).textContent =
                 t('My Pharos research posts in the Research section are my proof of joining the Storyteller event. The link to my #PharosStoryteller post will be placed here.',
-                  'Postingan riset Pharos saya di bagian Research adalah bukti saya ikut event Storyteller. Link postingan #PharosStoryteller saya akan dipasang di sini.');
+                  'Postingan riset Pharos saya di bagian Riset adalah bukti saya ikut acara Storyteller. Tautan postingan #PharosStoryteller saya akan dipasang di sini.');
         } else if (shot) {
             var shotImg = $('.proof-shot img', proofDialog.body);
             shotImg.src = shot;
-            shotImg.alt = t('Proof screenshot of the ', 'Screenshot bukti role ') +
+            shotImg.alt = t('Proof screenshot of the ', 'Tangkapan layar bukti peran ') +
                 role + t(' role at ', ' di ') + name;
         } else {
             $('.proof-shot strong', proofDialog.body).textContent =
                 t('Proof screenshot coming soon',
-                  'Screenshot bukti menyusul');
+                  'Tangkapan layar bukti menyusul');
             $('.proof-shot span', proofDialog.body).textContent =
                 t('The screenshot proving the ' + role + ' role at ' + name +
                   ' will be placed here.',
-                  'Screenshot bukti role ' + role + ' di ' + name +
+                  'Tangkapan layar bukti peran ' + role + ' di ' + name +
                   ' akan dipasang di sini.');
         }
         proofDialog.open();
@@ -5832,13 +6018,15 @@ try{
         [".hud nav a[href=\"#experience\"]", "QUESTS", "MISI"],
         [".hud nav a[href=\"#education\"]", "EDUCATION", "EDUKASI"],
         [".hud nav a[href=\"#contact\"]", "CONTACT", "KONTAK"],
+        ["#share-btn-nav", "SHARE", "BAGIKAN"],
+        ["#intro-skip", "SKIP \u25b6\u25b6", "LEWATI \u25b6\u25b6"],
         [".intro-badge", "◆ WEB3 ADVENTURE ★", "◆ PETUALANGAN WEB3 ★"],
         [".intro-subtitle", "Web3 & Crypto Content Creator", "Kreator Konten Web3 & Crypto"],
         ["#intro-enter", "▶ PRESS ENTER", "▶ TEKAN ENTER"],
         [".intro-tap", "tap PRESS ENTER to start", "ketuk TEKAN ENTER untuk mulai"],
         [".intro-choice",
          ["I’m good, thanks!", "Great, how about you?"],
-         ["Aku baik, makasih!", "Hebat! Kamu gimana?"]],
+         ["Aku baik, makasih!", "Baik banget! Kamu gimana?"]],
         [".board-kicker", "WEB3 ADVENTURE", "PETUALANGAN WEB3"],
         [".board-title", "GUILD LEADERBOARD", "PAPAN PERINGKAT GUILD"],
         [".loading-text", "LOADING QUEST...", "MEMUAT MISI..."],
@@ -5849,7 +6037,7 @@ try{
          "Apa kabar hari ini?<br>Semoga kamu <span class=\"bubble2-well\">baik-baik saja!</span>", "html"],
         [".intro-bubble-3", "Enjoy!", "Selamat menikmati!"],
         [".intro-bubble-4", "I’m great too,<br>thanks for asking!",
-         "Aku juga hebat,<br>makasih udah nanya!", "html"],
+         "Aku juga baik,<br>makasih udah nanya!", "html"],
         [".research-card h4",
          ["Project Overview", "Ecosystem Research", "Project Fundamentals", "Pharos TVL Growth Analysis", "Market Research", "Tokenomics Analysis"],
          ["Gambaran Proyek", "Riset Ekosistem", "Fundamental Proyek", "Analisis Pertumbuhan TVL Pharos", "Riset Pasar", "Analisis Tokenomics"]],
@@ -5871,7 +6059,7 @@ try{
         [".about-me h3", "ABOUT ME", "TENTANG SAYA"],
         [".about-me .about-typed",
          "I’m a Web3 content creator and researcher focused on exploring crypto projects, on-chain data, and emerging ecosystems. I turn complex Web3 topics into clear research, educational content, and visual stories.",
-         "Saya kreator konten dan peneliti Web3 yang fokus mengeksplorasi proyek crypto, data on-chain, dan ekosistem yang sedang berkembang. Saya mengubah topik Web3 yang kompleks menjadi riset yang jelas, konten edukasi, dan cerita visual."],
+         "Saya kreator konten dan peneliti Web3 yang berfokus mengeksplorasi proyek crypto, data on-chain, dan ekosistem yang sedang berkembang. Saya mengubah topik Web3 yang kompleks menjadi riset yang mudah dipahami, konten edukasi, dan cerita visual."],
         ["#hire-me", "HIRE ME", "REKRUT SAYA"],
         [".hero-actions a[href=\"#research\"]", "VIEW RESEARCH ▼", "LIHAT RISET ▼"],
         ["#share-btn", "↗ SHARE", "↗ BAGIKAN"],
@@ -5882,6 +6070,9 @@ try{
         [".stat:nth-child(2) label", "CONTENT", "KONTEN"],
         [".stat:nth-child(3) label", "COMMUNITY", "KOMUNITAS"],
         [".equipment-title", "EQUIPMENT", "PERLENGKAPAN"],
+        [".equip-name",
+         ["Story Pen", "Creator Hoodie", "Guild Badge", "On-chain Potion"],
+         ["Pena Cerita", "Hoodie Kreator", "Lencana Guild", "Ramuan On-chain"]],
         [".equip-kind",
          ["WEAPON", "ARMOR", "ACCESSORY", "TOOL"],
          ["SENJATA", "ARMOR", "AKSESORI", "ALAT"]],
@@ -5905,9 +6096,14 @@ try{
         [".quest-paper .qp-title",
          ["WHAT I CAN DO", "EXPERIENCE", "CONTRIBUTIONS", "RESEARCH", "EDUCATION", "OTHER POSTS"],
          ["YANG BISA SAYA LAKUKAN", "PENGALAMAN", "KONTRIBUSI", "RISET", "EDUKASI", "POSTINGAN LAIN"]],
+        [".quest-paper .qp-badge",
+         ["QUEST 01 \u00b7 SKILL TREE", "QUEST 02 \u00b7 QUEST LOG", "QUEST 03 \u00b7 PARTY QUEST",
+          "QUEST 04 \u00b7 MAIN QUEST", "QUEST 05 \u00b7 TUTORIAL", "QUEST 06 \u00b7 SIDE QUEST"],
+         ["MISI 01 \u00b7 POHON KEAHLIAN", "MISI 02 \u00b7 CATATAN MISI", "MISI 03 \u00b7 MISI PARTY",
+          "MISI 04 \u00b7 MISI UTAMA", "MISI 05 \u00b7 TUTORIAL", "MISI 06 \u00b7 MISI SAMPINGAN"]],
         [".quest-paper .qp-count",
          ["6/6 SKILL", "4/4 QUEST", "6/6 ROLE", "6/6 POST", "4/4 POST", "4/4 POST"],
-         ["6/6 SKILL", "4/4 QUEST", "6/6 PERAN", "6/6 POST", "4/4 POST", "4/4 POST"]],
+         ["6/6 KEAHLIAN", "4/4 MISI", "6/6 PERAN", "6/6 POSTINGAN", "4/4 POSTINGAN", "4/4 POSTINGAN"]],
         [".quest-paper .qp-desc",
          ["Research, content & community skills I bring to Web3 projects.",
           "Ambassador & community roles across Web3 ecosystems.",
@@ -5915,17 +6111,17 @@ try{
           "Deep dives into Web3 projects, ecosystems & tokenomics.",
           "Crypto 101: Web3 basics explained simply for beginners.",
           "Other Web3 content, observations & ideas."],
-         ["Skill riset, konten & komunitas yang saya bawa ke proyek Web3.",
-          "Peran ambassador & komunitas di berbagai ekosistem Web3.",
-          "Proyek & guild yang sudah saya kontribusikan sejauh ini.",
+         ["Keahlian riset, konten & komunitas yang saya bawa ke proyek Web3.",
+          "Peran duta & komunitas di berbagai ekosistem Web3.",
+          "Proyek & guild tempat saya berkontribusi sejauh ini.",
           "Bedah mendalam proyek Web3, ekosistem & tokenomics.",
-          "Crypto 101: dasar Web3 dijelaskan simpel buat pemula.",
+          "Crypto 101: dasar Web3 dijelaskan dengan sederhana untuk pemula.",
           "Konten, pengamatan & ide Web3 lainnya."]],
         ["#skills .chapter-tag", "CH.01 — SKILL TREE", "CH.01 — POHON KEAHLIAN"],
         ["#skills .section-heading h2", "WHAT I CAN DO", "YANG BISA SAYA LAKUKAN"],
         ["#skills .section-heading p",
          "Areas where I can contribute across Web3 research, content, community, and project communication.",
-         "Area di mana saya bisa berkontribusi dalam riset Web3, konten, komunitas, dan komunikasi proyek."],
+         "Bidang tempat saya bisa berkontribusi dalam riset Web3, konten, komunitas, dan komunikasi proyek."],
         [".skill-card h3",
          ["Web3 Project Research", "On-chain Research", "Tokenomics Analysis", "Educational Content", "Visual Content", "Community Engagement"],
          ["Riset Proyek Web3", "Riset On-chain", "Analisis Tokenomics", "Konten Edukasi", "Konten Visual", "Keterlibatan Komunitas"]],
@@ -5935,7 +6131,7 @@ try{
          ["Crypto 101 — Apa Itu Restaking?", "Crypto 101 — Apa Itu Staking?", "Crypto 101 — Apa Itu Gas Fee?", "Crypto 101 — Apa Itu Cryptocurrency?"]],
         ["#other-posts .other-post-card h3",
          ["PopDEX Fees & Revenue Growth", "ResolverBuddy: Pros & Cons", "KieDex Tokenomics Breakdown", "DAC Chain — EVM Compatibility"],
-         ["Pertumbuhan Fee & Pendapatan PopDEX", "ResolverBuddy: Kelebihan & Kekurangan", "Bedah Tokenomics KieDex", "DAC Chain — Kompatibilitas EVM"]],
+         ["Pertumbuhan Biaya & Pendapatan PopDEX", "ResolverBuddy: Kelebihan & Kekurangan", "Bedah Tokenomics KieDex", "DAC Chain — Kompatibilitas EVM"]],
         ["#experience .chapter-tag", "CH.02 — QUEST LOG", "CH.02 — CATATAN MISI"],
         ["#experience .section-heading h2", "WEB3 EXPERIENCE", "PENGALAMAN WEB3"],
         ["#experience .section-heading p",
@@ -5950,10 +6146,10 @@ try{
          "Program Goonfluencer · Partisipasi komunitas · Pembuatan konten · Aktivitas ekosistem"],
         [".quest-list .quest:nth-child(3) p",
          "Telegram Community — Head Officer · Community management · Member engagement",
-         "Komunitas Telegram — Head Officer · Pengelolaan komunitas · Keterlibatan member"],
+         "Komunitas Telegram — Head Officer · Pengelolaan komunitas · Keterlibatan anggota"],
         [".quest-list .quest:nth-child(4) p",
          "Telegram Community — Admin · Community management · Member engagement",
-         "Komunitas Telegram — Admin · Pengelolaan komunitas · Keterlibatan member"],
+         "Komunitas Telegram — Admin · Pengelolaan komunitas · Keterlibatan anggota"],
         [".quest-list .quest:nth-child(5) p",
          "Community Moderation — Coming Soon", "Moderasi Komunitas — Segera Hadir"],
         ["#research .chapter-tag", "CH.04 — QUEST BOARD", "CH.04 — PAPAN MISI"],
@@ -5973,7 +6169,7 @@ try{
         ["#education .section-heading h2", "EDUCATION", "EDUKASI"],
         ["#education .section-heading p",
          "Breaking down Web3 and crypto concepts into simple, accessible educational content.",
-         "Menguraikan konsep Web3 dan crypto menjadi konten edukasi yang sederhana dan mudah diakses."],
+         "Menguraikan konsep Web3 dan crypto menjadi konten edukasi yang sederhana dan mudah dipahami."],
         ["#contributions .chapter-tag", "CH.03 — PARTY & GUILDS", "CH.03 — PARTY & GUILD"],
         ["#contributions .section-heading h2", "PROJECT CONTRIBUTIONS", "KONTRIBUSI PROYEK"],
         ["#contributions .section-heading p",
@@ -5981,7 +6177,7 @@ try{
          "Proyek Web3 pilihan tempat saya berkontribusi lewat riset, konten, partisipasi komunitas, atau aktivitas ekosistem."],
         [".contribution-group > h3",
          ["01 — EXAMPLES OF PROJECTS I'VE PARTICIPATED IN", "02 — COMMUNITY CONTRIBUTOR"],
-         ["01 — CONTOH PROYEK YANG SAYA IKUTI", "02 — KONTRIBUTOR KOMUNITAS"]],
+         ["01 — PROYEK YANG PERNAH SAYA IKUTI", "02 — KONTRIBUTOR KOMUNITAS"]],
         [".proof-hint", "▶ PROOF", "▶ BUKTI"],
         [".note-hint", "▶ NOTE", "▶ KETERANGAN"],
         [".ability-chips .stair-step > span",
@@ -5992,22 +6188,27 @@ try{
         ["#other-posts .section-heading p",
          "Other Web3 content, observations, and ideas outside the main educational and research series.",
          "Konten, pengamatan, dan ide Web3 lain di luar seri edukasi dan riset utama."],
-        [".section-label", "★ NEW QUEST — LET'S CONNECT", "★ MISI BARU — MARI TERHUBUNG"],
+        [".section-label", "★ NEW QUEST — LET'S CONNECT", "★ MISI BARU — AYO TERHUBUNG"],
         [".contact h2", "Open to Web3 opportunities & collaborations.", "Terbuka untuk peluang & kolaborasi Web3."],
         [".contact-inner > p", "Research, content, community, and ecosystem contribution.",
          "Riset, konten, komunitas, dan kontribusi ekosistem."],
         [".save-label", "◆ SAVE POINT ◆", "◆ TITIK SIMPAN ◆"],
-        [".save-hint", "Tap to copy the portfolio link", "Ketuk untuk menyalin link portofolio"],
+        [".save-hint", "Tap to copy the portfolio link", "Ketuk untuk menyalin tautan portofolio"],
         [".footer-bottom span", "© 2026 NextOrja — Web3 Research, Content & Community",
          "© 2026 NextOrja — Riset, Konten & Komunitas Web3"],
         [".quest-head > span", "★ NEW QUEST", "★ MISI BARU"],
-        ["#quest-title", "What? You want to hire me?", "Apa? Kamu mau memperkerjakanku?"],
+        ["#quest-title", "What? You want to hire me?", "Apa? Kamu mau merekrutku?"],
         [".quest-options .quest-option:nth-child(3) small", "Join the server", "Gabung ke server"],
         [".quest-hint", "Pick one to start the quest <i aria-hidden=\"true\">▼</i>",
          "Pilih satu untuk memulai misi <i aria-hidden=\"true\">▼</i>", "html"],
         [".ach-kicker", "ACHIEVEMENT UNLOCKED", "PENCAPAIAN TERBUKA"],
         [".ach-title", "Quest Complete: Portfolio Explored", "Misi Selesai: Portofolio Dijelajahi"],
         [".levelup-title", "★ LEVEL UP! ★", "★ NAIK LEVEL! ★"],
+        [".secret-toast", "★ SECRET FOUND! +100 COINS ★", "★ RAHASIA DITEMUKAN! +100 KOIN ★"],
+        [".slime-bubble", "Hello!", "Halo!"],
+        [".rarity-badge .element",
+         ["◆ EARTH", "◆ LEAF", "◆ STONE", "◆ WAVE", "◆ GOLD", "◆ GEM"],
+         ["◆ TANAH", "◆ DAUN", "◆ BATU", "◆ OMBAK", "◆ EMAS", "◆ PERMATA"]],
         ["#press-start", "PRESS START ▶", "TEKAN START ▶"]
     ];
     var langToggle = document.getElementById('lang-toggle');
@@ -6173,12 +6374,113 @@ try{
                 lang === 'id' ? 'Switch language to English' : 'Ganti bahasa ke Indonesia');
         }
         var musicT = document.getElementById('music-toggle');
-        if (musicT) musicT.textContent = t(
-            musicT.getAttribute('aria-pressed') === 'true' ? '♪ MUSIC ON' : '♪ MUSIC OFF',
-            musicT.getAttribute('aria-pressed') === 'true' ? '♪ MUSIK ON' : '♪ MUSIK OFF');
+        if (musicT) {
+            var musicPressed = musicT.getAttribute('aria-pressed') === 'true';
+            musicT.textContent = t(
+                musicPressed ? '♪ MUSIC ON' : '♪ MUSIC OFF',
+                musicPressed ? '♪ MUSIK NYALA' : '♪ MUSIK MATI');
+            musicT.setAttribute('aria-label', musicPressed
+                ? t('Music on. Turn music off', 'Musik menyala. Matikan musik')
+                : t('Music off. Turn music on', 'Musik mati. Nyalakan musik'));
+        }
+        var sfxT = document.getElementById('sfx-toggle');
+        if (sfxT) {
+            var sfxPressed = sfxT.getAttribute('aria-pressed') === 'true';
+            sfxT.textContent = t(
+                sfxPressed ? 'SFX ON' : 'SFX OFF',
+                sfxPressed ? 'EFEK NYALA' : 'EFEK MATI');
+            sfxT.setAttribute('aria-label', sfxPressed
+                ? t('Sound effects on. Turn sound effects off',
+                    'Efek suara menyala. Matikan efek suara')
+                : t('Sound effects off. Turn sound effects on',
+                    'Efek suara mati. Nyalakan efek suara'));
+        }
         var nightT = document.getElementById('night-toggle');
-        if (nightT) nightT.textContent = root.classList.contains('night')
-            ? t('☾ NIGHT', '☾ MALAM') : t('☀ DAY', '☀ SIANG');
+        if (nightT) {
+            var nightOn = root.classList.contains('night');
+            nightT.textContent = nightOn
+                ? t('☾ NIGHT', '☾ MALAM') : t('☀ DAY', '☀ SIANG');
+            nightT.setAttribute('aria-label', nightOn
+                ? t('Night mode on. Turn night mode off',
+                    'Mode malam menyala. Matikan mode malam')
+                : t('Night mode off. Turn night mode on',
+                    'Mode malam mati. Nyalakan mode malam'));
+        }
+        /* every remaining label follows the language too:
+           intro, HUD, status, board, cards, dialogs, footer */
+        function setAria(sel, en, id) {
+            var el = $(sel);
+            if (el) el.setAttribute('aria-label', t(en, id));
+        }
+        setAria('#loading-screen', 'Loading quest', 'Memuat misi');
+        setAria('#intro',
+            "NextOrja — Web3 Adventure. Hi there, welcome! How are you today? Hope you're doing well! Pick a reply, then press Enter or tap PRESS ENTER to open the portfolio.",
+            'NextOrja — Petualangan Web3. Halo, selamat datang! Apa kabar hari ini? Semoga kamu baik-baik saja! Pilih balasan, lalu tekan Enter atau ketuk TEKAN ENTER untuk membuka portofolio.');
+        setAria('.intro-choices', 'Reply to NextOrja', 'Balas NextOrja');
+        setAria('#intro-skip', 'Skip the intro chat and enter the portfolio',
+            'Lewati obrolan pembuka dan masuk ke portofolio');
+        setAria('#xp-bar', 'Page scroll progress', 'Kemajuan gulir halaman');
+        setAria('.hud nav', 'Menu', 'Menu');
+        setAria('#share-btn-nav', 'Share portfolio', 'Bagikan portofolio');
+        setAria('.status-panel', 'Character status', 'Status karakter');
+        setAria('.ecg', 'HP heartbeat', 'Detak jantung HP');
+        setAria('.stats-list', 'Portfolio statistics', 'Statistik portofolio');
+        setAria('.quest-board', 'Guild quest board', 'Papan misi guild');
+        setAria('#quest-close', 'Close dialog', 'Tutup dialog');
+        setAria('#achievement-close', 'Dismiss achievement', 'Tutup pencapaian');
+        setAria('#press-start', 'Press Start — back to the title screen',
+            'Tekan Start — kembali ke layar judul');
+        $$('.hero-avatar').forEach(function (img) {
+            img.alt = t('NextOrja Avatar', 'Avatar NextOrja');
+        });
+        var barAria = [
+            t('Research 89%', 'Riset 89%'),
+            t('Content 92%', 'Konten 92%'),
+            t('Community 89%', 'Komunitas 89%')
+        ];
+        $$('.status-bars .bar').forEach(function (el, i) {
+            if (barAria[i]) el.setAttribute('aria-label', barAria[i]);
+        });
+        $$('.skill-node').forEach(function (el, i) {
+            var num = '0' + (i + 1);
+            el.setAttribute('aria-label',
+                t('Skill node ', 'Simpul keahlian ') + (i + 1));
+            Array.prototype.forEach.call(el.childNodes, function (node) {
+                if (node.nodeType === 3)
+                    node.nodeValue = t('NODE ', 'SIMPUL ') + num;
+            });
+        });
+        var rarityAria = [
+            t('Rarity 4 of 5, earth element', 'Kelangkaan 4 dari 5, elemen tanah'),
+            t('Rarity 5 of 5, leaf element', 'Kelangkaan 5 dari 5, elemen daun'),
+            t('Rarity 4 of 5, stone element', 'Kelangkaan 4 dari 5, elemen batu'),
+            t('Rarity 5 of 5, wave element', 'Kelangkaan 5 dari 5, elemen ombak'),
+            t('Rarity 4 of 5, gold element', 'Kelangkaan 4 dari 5, elemen emas'),
+            t('Rarity 5 of 5, gem element', 'Kelangkaan 5 dari 5, elemen permata')
+        ];
+        $$('.rarity-badge').forEach(function (el, i) {
+            if (rarityAria[i]) el.setAttribute('aria-label', rarityAria[i]);
+        });
+        /* card links announce the (translated) card title */
+        [['#research .research-card', 'h4'],
+         ['#education .education-card', 'h3'],
+         ['#other-posts .other-post-card', 'h3']].forEach(function (pair) {
+            $$(pair[0]).forEach(function (card) {
+                var title = $(pair[1], card);
+                var link = $('.card-link a', card);
+                if (title && link) link.setAttribute('aria-label',
+                    title.textContent.trim() + t(' on X', ' di X'));
+            });
+        });
+        $$('.party-row[data-proof]').forEach(function (el) {
+            var num = el.getAttribute('data-proof');
+            el.setAttribute('aria-label', num === '06'
+                ? t('View note for slot ', 'Lihat keterangan slot ') + num
+                : t('View role proof for slot ',
+                    'Lihat bukti peran slot ') + num);
+        });
+        var followerNum = $('.stats-number[data-format="comma"]');
+        if (followerNum) followerNum.textContent = t('1,256', '1.256');
         updateWeatherChip();
         if (retype && aboutStarted &&
                 !root.classList.contains('intro-lock')) {
@@ -6326,6 +6628,11 @@ try{
             });
         }, { rootMargin: '-38% 0px -52% 0px', threshold: 0 });
         areaEls.forEach(function (el) { areaObserver.observe(el); });
+    }
+    if ('MutationObserver' in window) {
+        new MutationObserver(function () {
+            if (slime) slime.classList.remove('saying');
+        }).observe(root, { attributes: true, attributeFilter: ['lang'] });
     }
     document.addEventListener('nextorja:enter', function () {
         applyAmbient();
@@ -6488,7 +6795,7 @@ try{
         frame.setAttribute('aria-label',
             'Slime HP ' + Math.round(hp) + '/' + party.hpMax +
             ', MP ' + Math.round(mp) + '/' + party.mpMax +
-            ', ' + party.coins + ' coins');
+            ', ' + party.coins + (langId() ? ' koin' : ' coins'));
     }
     function addCoins(n) {
         party.coins += n;
@@ -6545,14 +6852,14 @@ try{
             { label: ['Lots of research!', 'Banyak riset!'],
               reply: ['Wow, shiny knowledge!', 'Wah, ilmu berkilau!'] },
             { label: ['Not yet…', 'Belum…'],
-              reply: ['Keep scrolling, hero!', 'Terus scroll, pahlawan!'] }
+              reply: ['Keep scrolling, hero!', 'Terus gulir, pahlawan!'] }
           ] },
         { q: ['How is NextOrja?', 'NextOrja gimana?'],
           choices: [
             { label: ['A great creator!', 'Kreator hebat!'],
               reply: ['Hehe, I agree! ♥', 'Hehe, aku setuju! ♥'] },
             { label: ['Hire him!', 'Rekrut dia!'],
-              reply: ['Press HIRE ME up top!', 'Pencet HIRE ME di atas!'] }
+              reply: ['Press HIRE ME up top!', 'Pencet REKRUT SAYA di atas!'] }
           ] }
     ];
     var WEATHER_DIALOGS = {
@@ -6652,9 +6959,11 @@ try{
         dialog = document.createElement('div');
         dialog.className = 'slime-dialog';
         dialog.setAttribute('role', 'group');
-        dialog.setAttribute('aria-label', 'Slime dialog');
+        dialog.setAttribute('aria-label',
+            langId() ? 'Dialog slime' : 'Slime dialog');
         dialog.innerHTML =
-            '<button type="button" class="slime-dialog-close" aria-label="Close">×</button>' +
+            '<button type="button" class="slime-dialog-close" aria-label="' +
+            (langId() ? 'Tutup' : 'Close') + '">×</button>' +
             '<p class="slime-dialog-q"></p>' +
             '<div class="slime-dialog-choices"></div>';
         slime.appendChild(dialog);
@@ -6848,6 +7157,13 @@ try{
         new MutationObserver(function () {
             renderParty();
             renderEnemyTag();
+            if (dialog) {
+                dialog.setAttribute('aria-label',
+                    langId() ? 'Dialog slime' : 'Slime dialog');
+                var dlgClose = dialog.querySelector('.slime-dialog-close');
+                if (dlgClose) dlgClose.setAttribute('aria-label',
+                    langId() ? 'Tutup' : 'Close');
+            }
             if (dialogSet && !dialogAnswered &&
                     slime && slime.classList.contains('talking')) {
                 renderDialog();
@@ -7297,6 +7613,11 @@ try{
         if (root.classList.contains('season-spring')) return 'spring';
         if (root.classList.contains('season-autumn')) return 'autumn';
         return '';
+    }
+    if ('MutationObserver' in window) {
+        new MutationObserver(function () {
+            slime.classList.remove('event-saying');
+        }).observe(root, { attributes: true, attributeFilter: ['lang'] });
     }
     var lastState = '';
     function checkSeason(force) {
